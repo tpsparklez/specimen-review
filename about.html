@@ -2,61 +2,72 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>About — The Specimen Review</title>
+    <meta name="description" content="About The Specimen Review, a poetry publication bridging the humanities and the sciences.">
+    <meta property="og:title" content="About — The Specimen Review">
+    <meta property="og:description" content="About The Specimen Review, a poetry publication bridging the humanities and the sciences.">
+    <meta property="og:image" content="https://thespecimenreview.org/images/tree.webp">
+    <link rel="icon" href="images/leaf2-sm.webp">
+    <link rel="preload" href="fonts/im-fell-english-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/courier-prime-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-root="">
 
-<nav>
-    <a href="index.html">Home</a>
-    <a href="about.html">About</a>
-    <a href="submit.html">Submissions</a>
-    <a href="issue1.html">Issues</a>
-    <a href= "garden.html">Garden</a>
-</nav>
+<a class="visually-hidden" href="#main">Skip to content</a>
 
-<main class="about-page">
+<header class="site-header">
+    <a class="wordmark" href="index.html">The Specimen Review</a>
+    <nav class="site-nav" aria-label="Main">
+        <ul>
+            <li><a href="garden.html">Garden</a></li>
+            <li><a href="issue1.html">Issues</a></li>
+            <li><a href="about.html" aria-current="page">About</a></li>
+            <li><a href="submit.html" class="nav-submit">Submit</a></li>
+        </ul>
+    </nav>
+</header>
 
+<main id="main" class="page prose">
     <h1>About</h1>
 
-    <p>
+    <p class="lede">
         <em>The Specimen Review</em> is a poetry publication dedicated to STEM disciplines and bridging the gap
         between humanities and life sciences. All molecules are welcome!
     </p>
 
     <p>
         The name <em>Specimen</em> reflects our interest in proving that the objectivity
-         of a specimen can be transfigured into poetry. Whether in paleontology, 
-         organic chemistry, or agriculture, poetry becomes both a bridge of 
-         knowledge and an intimate lesson for all.
+        of a specimen can be transfigured into poetry. Whether in paleontology,
+        organic chemistry, or agriculture, poetry becomes both a bridge of
+        knowledge and an intimate lesson for all.
     </p>
 
-    <section>
-        <h2>Our Mission</h2>
-        <p>
-            We aim to create a space for poems of all natures (literally). We welcome the 
-            voices of scientists, creatives, and those whose poetic niches are underrepresented in contemporary media.
-            <em>The Specimen Review</em> welcomes both emerging and established voices. Please
-            take a look at our submission categories.
-        </p>
-    </section>
+    <h2>Our mission</h2>
+    <p>
+        We aim to create a space for poems of all natures (literally). We welcome the
+        voices of scientists, creatives, and those whose poetic niches are underrepresented in contemporary media.
+        <em>The Specimen Review</em> welcomes both emerging and established voices. Please
+        take a look at our <a href="garden.html">submission categories</a>.
+    </p>
 
-    <section>
-        <h2>Editors</h2>
-        <p>
-            To be Announced 
-        </p>
-    </section>
+    <h2>Editors</h2>
+    <p>To be announced.</p>
 
-    <section>
-        <h2>Contact</h2>
-        <p>
-            For general inquiries, please contact us at:<br>
-            <strong>thespecimenreview@gmail.com</strong>
-        </p>
-    </section>
-
+    <h2 id="contact">Contact</h2>
+    <p>
+        For general inquiries, write to us at
+        <a href="mailto:thespecimenreview@gmail.com">thespecimenreview@gmail.com</a>.
+    </p>
 </main>
 
+<footer class="site-footer">
+    <p><em>The Specimen Review</em>, est. 2025</p>
+    <p><a href="mailto:thespecimenreview@gmail.com">thespecimenreview@gmail.com</a></p>
+</footer>
+
+<script src="js/poems.js"></script>
+<script src="js/site.js"></script>
 </body>
 </html>

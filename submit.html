@@ -2,63 +2,164 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Submit — The Specimen Review</title>
+    <meta name="description" content="Submit poems to The Specimen Review.">
+    <meta property="og:title" content="Submit — The Specimen Review">
+    <meta property="og:description" content="Submit poems to The Specimen Review.">
+    <meta property="og:image" content="https://thespecimenreview.org/images/tree.webp">
+    <link rel="icon" href="images/leaf2-sm.webp">
+    <link rel="preload" href="fonts/im-fell-english-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/courier-prime-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-root="">
 
-<nav>
-    <a href="index.html">Home</a>
-    <a href="about.html">About</a>
-    <a href="submit.html">Submissions</a>
-    <a href="issue1.html">Issues</a>
-    <a href= "garden.html">Garden</a>
-</nav>
+<a class="visually-hidden" href="#main">Skip to content</a>
 
-<main class="submit-page">
+<header class="site-header">
+    <a class="wordmark" href="index.html">The Specimen Review</a>
+    <nav class="site-nav" aria-label="Main">
+        <ul>
+            <li><a href="garden.html">Garden</a></li>
+            <li><a href="issue1.html">Issues</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="submit.html" class="nav-submit" aria-current="page">Submit</a></li>
+        </ul>
+    </nav>
+</header>
 
+<main id="main" class="page" style="max-width: 72rem">
     <h1>Submissions</h1>
-
-    <p>
+    <p class="lede">
         <em>The Specimen Review</em> invites poets to submit work that attends closely
-        to their targeted discipline for chance to be selected for publication.
+        to their targeted discipline for a chance to be selected for publication.
     </p>
 
-    <section>
-        <h2>Guidelines</h2>
-        <ul>
-            <li>Please list your discipline/ category you would like to be reviewed under</li>
-            <li>Optional brief third-person bio (50 words max)</li>
-            <li>Simultaneous submissions are welcome</li>
-        </ul>
-    </section>
+    <div class="submit-layout">
+        <aside class="prose">
+            <h2>Guidelines</h2>
+            <ul>
+                <li>Tell us which discipline you would like your work reviewed under.</li>
+                <li>Include an optional brief third-person bio (50 words max).</li>
+                <li>Send poems as a single PDF or Word file.</li>
+                <li>Simultaneous submissions are welcome. Just let us know if a poem is accepted elsewhere.</li>
+            </ul>
 
-    <section>
-        <h2>Reading Period</h2>
-        <p>
-            We read submissions on a rolling basis. Responses are generally sent within 1-2 weeks.
-        </p>
-    </section>
+            <h2>Reading period</h2>
+            <p>We read submissions on a rolling basis. Responses are generally sent within 1&ndash;2 weeks.</p>
 
-   <section>
-    <h2>Submit Your Work</h2>
-    <p>Please use the form below to submit your poems (PDF or Word). All submissions are saved securely via Google Forms.</p>
+            <h2>Rights</h2>
+            <p>Upon publication, <em>The Specimen Review</em> requests first publication rights.
+               All rights revert to the author upon publication.</p>
+        </aside>
 
-    <!-- Google Form Embed -->
-    <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSdkOSYMIunTiQoYciiaSvfalasf6SS8uPsusxt4Fqg6zJ0VJw/viewform?embedded=true" width="640" height="800" 
-    frameborder="0" marginheight="0" marginwidth="0">Loading…</iframe>
-</section>
+        <div>
+            <form class="form" id="submission-form" novalidate>
+                <p class="notice" id="setup-notice" hidden>
+                    Online submissions are being set up. Until then, please email your poems to
+                    <a href="mailto:thespecimenreview@gmail.com">thespecimenreview@gmail.com</a>.
+                </p>
 
+                <fieldset>
+                    <legend>About you</legend>
 
-    <section>
-        <h2>Rights</h2>
-        <p>
-            Upon publication, <em>The Specimen Review</em> requests first publication rights.
-            All rights revert to the author upon publication.
-        </p>
-    </section>
+                    <div class="field">
+                        <label for="name">Name</label>
+                        <span class="hint" id="name-hint">As you'd like it to appear if published.</span>
+                        <input type="text" id="name" name="name" autocomplete="name" required aria-describedby="name-hint">
+                    </div>
 
+                    <div class="field">
+                        <label for="email">Email</label>
+                        <span class="hint" id="email-hint">We'll send a confirmation and our reply here.</span>
+                        <input type="email" id="email" name="email" autocomplete="email" required aria-describedby="email-hint">
+                    </div>
+
+                    <div class="field">
+                        <label for="bio">Bio <span class="optional">(optional)</span></label>
+                        <span class="hint" id="bio-hint">Third person, 50 words max.</span>
+                        <textarea id="bio" name="bio" rows="4" aria-describedby="bio-hint bio-count"></textarea>
+                        <span class="word-count" id="bio-count" aria-live="polite">0 / 50 words</span>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Your poems</legend>
+
+                    <div class="field">
+                        <label for="titles">Poem titles</label>
+                        <span class="hint" id="titles-hint">Separate multiple titles with commas.</span>
+                        <input type="text" id="titles" name="titles" required aria-describedby="titles-hint">
+                    </div>
+
+                    <div class="field">
+                        <label for="discipline">Discipline</label>
+                        <select id="discipline" name="discipline" required>
+                            <option value="">Choose a discipline</option>
+                    <option value="Agriculture">Agriculture</option>
+                    <option value="Archaeology">Archaeology</option>
+                    <option value="Astrology">Astrology</option>
+                    <option value="Astronomy">Astronomy</option>
+                    <option value="Biology">Biology</option>
+                    <option value="Chemistry">Chemistry</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Medicine">Medicine</option>
+                    <option value="Neuroscience">Neuroscience</option>
+                    <option value="Paleontology">Paleontology</option>
+                    <option value="Physics">Physics</option>
+                    <option value="Zoology">Zoology</option>
+                            <option value="Other / not sure">Other or not sure</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <span class="field-label" id="file-label">Manuscript</span>
+                        <label class="dropzone" id="dropzone">
+                            <input type="file" id="file" name="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required aria-labelledby="file-label" aria-describedby="file-status">
+                            <span class="drop-main" id="file-status">Choose a file or drop it here</span>
+                            <span class="drop-sub">PDF or Word, up to 10 MB</span>
+                        </label>
+                    </div>
+
+                    <label class="check">
+                        <input type="checkbox" name="simultaneous" id="simultaneous">
+                        <span>These poems are also under consideration elsewhere.</span>
+                    </label>
+                    <label class="check">
+                        <input type="checkbox" name="agree" id="agree" required>
+                        <span>I've read the guidelines and the rights terms.</span>
+                    </label>
+                </fieldset>
+
+                <!-- spam trap: real people never see or fill this -->
+                <div class="honeypot" aria-hidden="true">
+                    <label for="website">Leave this empty</label>
+                    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                </div>
+
+                <button class="button" type="submit" id="send">Send submission</button>
+                <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+            </form>
+
+            <div class="form receipt" id="receipt" hidden tabindex="-1">
+                <h2>Submission received</h2>
+                <p>Your submission number is</p>
+                <span class="accession" id="accession"></span>
+                <p>We've emailed a confirmation to <strong id="receipt-email"></strong>.
+                   You'll hear from us within 1&ndash;2 weeks.</p>
+                <p><a href="garden.html">Walk the Garden</a> while you wait.</p>
+            </div>
+        </div>
+    </div>
 </main>
 
+<footer class="site-footer">
+    <p><em>The Specimen Review</em>, est. 2025</p>
+    <p><a href="mailto:thespecimenreview@gmail.com">thespecimenreview@gmail.com</a></p>
+</footer>
+
+<script src="js/submit.js"></script>
 </body>
 </html>

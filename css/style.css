@@ -1,118 +1,482 @@
+/* ==========================================================
+   The Specimen Review — stylesheet
+   A herbarium sheet: pale sage paper, typewritten labels,
+   and the hand-painted tree.
+   ========================================================== */
+
+/* ---------- Fonts (self-hosted, SIL Open Font License) ---------- */
+@font-face { font-family: "Courier Prime"; src: url("../fonts/courier-prime-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("../fonts/courier-prime-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("../fonts/courier-prime-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("../fonts/courier-prime-latin-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "IM Fell English"; src: url("../fonts/im-fell-english-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IM Fell English"; src: url("../fonts/im-fell-english-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+
+/* ---------- Colors and type ---------- */
+:root {
+    --paper:  #ECEEE5;   /* herbarium sheet */
+    --sheet:  #F8F8F2;   /* labels, form fields */
+    --ink:    #1E2620;   /* typewriter ink, green-black */
+    --moss:   #2F5D3A;   /* from the tree's darker leaves */
+    --lichen: #BCCAA8;   /* from the tree's pale leaves */
+    --bark:   #4B2F24;   /* from the trunk */
+    --faded:  #565D52;   /* secondary text */
+    --rule:   #9AA592;
+
+    --serif: "IM Fell English", "Iowan Old Style", Georgia, serif;
+    --mono:  "Courier Prime", "Courier New", Courier, monospace;
+
+    --measure: 62ch;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+[hidden] { display: none !important; }
+
 body {
-    font-family: "Courier New", Courier, monospace;
-    background-color: #fafafa;
-    color: #222;
-    margin: 40px;
-    line-height: 1.6;
-}
-
-nav {
-    margin-bottom: 40px;
-}
-
-nav a {
-    margin-right: 20px;
-    text-decoration: none;
-    color: #222;
-}
-
-nav a:hover {
-    text-decoration: underline;
-}
-
-h1, h2 {
-    font-weight: normal;
-}
-.poem-link {
-    text-decoration: none;
-    color: inherit;
-    display: block;
-    
-}
-
-.poem-title {
-    font-style: italic;
-    font-size: 1.05em;
-    font-weight: bold;
-}
-
-.poem-author {
-    display: block;
-    font-size: 0.85em;
-    margin-top: 0.2em;
-}
-
-.poem-date {
-    display: block;
-    font-size: 0.8em;
-    color: #666;
-}
-
-.search-box {
-    width: 100%;
-    max-width: 500px;
-    padding: 8px 10px;
-    margin: 1.5em 0;
-    font-family: inherit;
-    font-size: 1em;
-    box-sizing: border-box;
-}
-
-.homepage-container {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--ink);
+    background-color: var(--paper);
+    /* a faint paper grain */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .25 0 0 0 0 .2 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    min-height: 100vh;
     display: flex;
-    flex-direction: row;
-    align-items: flex-start;
+    flex-direction: column;
+}
+
+h1, h2, h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    line-height: 1.1;
+    margin: 0 0 0.5em;
+}
+h1 { font-size: clamp(2.6rem, 6vw, 4.25rem); letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); margin-top: 2.2em; }
+h3 { font-size: 1.35rem; }
+
+p { margin: 0 0 1.1em; max-width: var(--measure); }
+
+a { color: var(--moss); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { color: var(--bark); }
+
+:focus-visible { outline: 2px dashed var(--moss); outline-offset: 3px; }
+
+em { font-style: italic; }
+
+.visually-hidden {
+    position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---------- Header and navigation ---------- */
+.site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
     justify-content: space-between;
-    position: relative; 
-    padding: 40px;
+    gap: 0.75rem 2rem;
+    padding: 1.5rem clamp(1.25rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--rule);
 }
 
-.content-wrapper {
-    max-width: 600px;  
+.wordmark {
+    font-family: var(--serif);
+    font-size: 1.45rem;
+    color: var(--ink);
+    text-decoration: none;
+}
+.wordmark:hover { color: var(--moss); }
+
+.site-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.6rem;
+}
+.site-nav a {
+    color: var(--ink);
+    text-decoration: none;
+    padding-bottom: 2px;
+}
+.site-nav a:hover { color: var(--moss); }
+.site-nav a[aria-current="page"] {
+    text-decoration: underline wavy var(--moss);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+}
+.site-nav .nav-submit {
+    border: 1px solid var(--ink);
+    padding: 0.15rem 0.7rem;
+}
+.site-nav .nav-submit:hover { background: var(--ink); color: var(--paper); }
+.site-nav .nav-submit[aria-current="page"] { background: var(--ink); color: var(--paper); text-decoration: none; }
+
+/* ---------- Page frame ---------- */
+main {
+    flex: 1;
+    width: 100%;
+    padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 5vw, 4rem) 5rem;
+}
+.page { max-width: 46rem; }
+
+.lede {
+    font-size: 1.15rem;
+    color: var(--faded);
 }
 
+/* ---------- Footer ---------- */
+.site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding: 1.5rem clamp(1.25rem, 5vw, 4rem);
+    border-top: 1px solid var(--rule);
+    font-size: 0.875rem;
+    color: var(--faded);
+}
+.site-footer p { margin: 0; }
+
+/* ---------- Home ---------- */
+.home {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 380px);
+    gap: 2rem clamp(2rem, 6vw, 6rem);
+    align-items: start;
+}
+
+.home-intro h1 {
+    font-size: clamp(3.2rem, 9vw, 7rem);
+    line-height: 0.92;
+    margin-bottom: 0.35em;
+    max-width: 8ch;
+}
+.home-intro .lede { font-size: 1.25rem; margin-bottom: 1.8rem; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.8rem 1.4rem; align-items: center; }
+
+.button {
+    display: inline-block;
+    font: inherit;
+    font-weight: 700;
+    color: var(--paper);
+    background: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 0.6rem 1.25rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+.button:hover { background: var(--moss); border-color: var(--moss); color: var(--paper); }
+.button[disabled] { opacity: 0.6; cursor: progress; }
+
+.latest { margin-top: 3.5rem; }
+.latest h2 { margin-top: 0; }
+
+/* the tree */
 .tree-container {
-    position: absolute;
-    top: 0px;
-    right: 40px;
-    width: 300px;
-    z-index: 0;
-    transform: translateZ(0);
-}
-
-.tree {
-    display: block;
+    position: relative;
+    justify-self: end;
     width: 100%;
-    height: auto;
+    max-width: 380px;
 }
+.tree { display: block; width: 100%; height: auto; }
 
-.leaves {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-}
-
+.leaves { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
 .leaf {
     position: absolute;
-    width: 50px;
-    opacity: 0.85;
-    pointer-events: none;
+    width: 26px;
+    opacity: 0;
     animation: fall linear infinite;
 }
-
-.leaf-1 { top: 20px; left: 60px; animation-duration: 14s; }
-.leaf-2 { top: 30px; left: 180px; animation-duration: 16s; }
-.leaf-3 { top: 25px; left: 120px; animation-duration: 18s; }
+.leaf-1 { top: 22%; left: 20%; animation-duration: 15s; animation-delay: 1s; }
+.leaf-2 { top: 18%; left: 68%; animation-duration: 18s; animation-delay: 6s; }
+.leaf-3 { top: 26%; left: 45%; animation-duration: 21s; animation-delay: 11s; }
+.leaf-4 { top: 15%; left: 82%; animation-duration: 17s; animation-delay: 14s; width: 22px; }
 
 @keyframes fall {
-    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-    100% { transform: translateY(400px) rotate(360deg); opacity: 0; }
+    0%   { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+    6%   { opacity: 0.95; }
+    50%  { transform: translate(-28px, 260px) rotate(160deg); }
+    85%  { opacity: 0.9; }
+    100% { transform: translate(14px, 560px) rotate(320deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .leaf { animation: none; opacity: 0; }
+}
+
+/* ---------- Specimen labels (poem listings) ----------
+   Modeled on herbarium labels: a double-ruled box with
+   typed fields.                                           */
+.labels {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 1.25rem;
+}
+
+.label {
+    position: relative;
+    display: block;
+    height: 100%;
+    padding: 1rem 1.1rem 0.9rem;
+    background: var(--sheet);
+    border: 3px double var(--rule);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color 0.15s, transform 0.15s;
+}
+.label:hover { border-color: var(--moss); color: var(--ink); transform: translateY(-2px); }
+.label:hover .label-title { color: var(--moss); }
+
+.label-no {
+    position: absolute;
+    top: 0.65rem;
+    right: 0.9rem;
+    font-size: 0.8rem;
+    color: var(--faded);
+}
+
+.label-title {
+    display: block;
+    font-family: var(--serif);
+    font-size: 1.4rem;
+    line-height: 1.15;
+    margin: 0 3.2rem 0.7rem 0;
+}
+
+.label dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.1rem 0.8rem;
+    font-size: 0.875rem;
+    border-top: 1px solid var(--lichen);
+    padding-top: 0.55rem;
+}
+.label dt { font-family: var(--serif); font-style: italic; color: var(--faded); font-size: 0.95rem; }
+.label dd { margin: 0; }
+
+.empty {
+    border: 1px dashed var(--rule);
+    padding: 1.25rem 1.4rem;
+    color: var(--faded);
+    max-width: var(--measure);
+}
+
+/* ---------- Search ---------- */
+.search {
+    display: block;
+    width: 100%;
+    max-width: 30rem;
+    margin: 1.5rem 0 2rem;
+    padding: 0.6rem 0.8rem;
+    font: inherit;
+    color: var(--ink);
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    border-radius: 0;
+}
+.search:focus { border-color: var(--moss); outline: none; box-shadow: 0 0 0 2px var(--lichen); }
+
+/* ---------- Garden ---------- */
+.beds {
+    list-style: none;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    border-top: 1px solid var(--rule);
+    border-left: 1px solid var(--rule);
+}
+.beds li { border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+
+.bed {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    height: 100%;
+    min-height: 8.5rem;
+    padding: 1.1rem 1.2rem;
+    color: var(--ink);
+    text-decoration: none;
+}
+.bed:hover { background: var(--sheet); color: var(--ink); }
+.bed-name { font-family: var(--serif); font-size: 1.55rem; line-height: 1.1; }
+.bed:hover .bed-name { color: var(--moss); }
+.bed-count { margin-top: auto; font-size: 0.875rem; color: var(--faded); }
+.bed-count .sprouts { color: var(--moss); letter-spacing: 0.15em; margin-right: 0.4rem; }
+.bed.is-fallow .bed-name { color: var(--faded); }
+.bed:not(.is-fallow) .bed-name { color: var(--moss); }
+
+/* ---------- Poem page ---------- */
+.poem-page { max-width: 44rem; }
+.poem-page .back { font-size: 0.9rem; }
+
+.poem-page h1 {
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    margin: 1.5rem 0 0.3rem;
+}
+.poem-byline {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--faded);
+    margin-bottom: 2.5rem;
 }
 
 .poem-text {
     white-space: pre-wrap;
     tab-size: 4;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    overflow-x: auto;
+}
+
+.poem-label {
+    margin-top: 3.5rem;
+    max-width: 24rem;
+}
+.poem-label .label:hover { transform: none; }
+
+.author-bio {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.9375rem;
+    color: var(--faded);
+}
+.author-bio h2 { font-size: 1.35rem; margin: 0 0 0.6rem; color: var(--ink); }
+
+/* ---------- About / Submit prose ---------- */
+.prose ul { padding-left: 1.2rem; max-width: var(--measure); }
+.prose li { margin-bottom: 0.4rem; }
+.prose li::marker { color: var(--moss); }
+
+/* ---------- Submission form ---------- */
+.submit-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 20rem) minmax(0, 40rem);
+    gap: 2rem clamp(2rem, 6vw, 5rem);
+    align-items: start;
+    margin-top: 3rem;
+}
+.submit-layout aside h2:first-child { margin-top: 0; }
+.submit-layout aside h2 { font-size: 1.45rem; margin-top: 1.8rem; }
+.submit-layout aside p, .submit-layout aside li { font-size: 0.9375rem; }
+
+.form {
+    background: var(--sheet);
+    border: 3px double var(--rule);
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+}
+
+.form fieldset { border: 0; padding: 0; margin: 0 0 2rem; }
+.form legend {
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    padding: 0;
+    margin-bottom: 1rem;
+}
+
+.field { margin-bottom: 1.25rem; }
+.field label, .field .field-label { display: block; font-weight: 700; margin-bottom: 0.3rem; }
+.field .hint { display: block; font-size: 0.85rem; color: var(--faded); margin: -0.15rem 0 0.4rem; }
+.optional { font-weight: 400; color: var(--faded); }
+
+.form input[type="text"],
+.form input[type="email"],
+.form select,
+.form textarea {
+    width: 100%;
+    font: inherit;
+    color: var(--ink);
+    background: var(--paper);
+    border: 0;
+    border-bottom: 1px solid var(--ink);
+    border-radius: 0;
+    padding: 0.5rem 0.6rem;
+}
+.form textarea { min-height: 7rem; resize: vertical; border: 1px solid var(--rule); border-bottom-color: var(--ink); }
+.form select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%); background-position: right 1rem center, right 0.65rem center; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 2rem; }
+.form input:focus, .form select:focus, .form textarea:focus { outline: none; background-color: #fff; box-shadow: 0 2px 0 var(--moss); }
+
+.form [aria-invalid="true"] { box-shadow: 0 2px 0 #9b2c1f; }
+.field-error { display: block; color: #9b2c1f; font-size: 0.875rem; margin-top: 0.3rem; }
+
+.word-count { display: block; text-align: right; font-size: 0.8rem; color: var(--faded); margin-top: 0.25rem; }
+.word-count.over { color: #9b2c1f; font-weight: 700; }
+
+/* file drop */
+.dropzone {
+    position: relative;
+    display: block;
+    border: 1px dashed var(--ink);
+    background: var(--paper);
+    padding: 1.4rem 1.2rem;
+    text-align: center;
+    font-weight: 400;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+.dropzone:hover, .dropzone.is-over { background: #fff; border-color: var(--moss); }
+.dropzone:focus-within { outline: 2px dashed var(--moss); outline-offset: 3px; }
+.dropzone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.dropzone .drop-main { display: block; font-weight: 700; }
+.dropzone .drop-sub { display: block; font-size: 0.85rem; color: var(--faded); }
+.dropzone.has-file { border-style: solid; border-color: var(--moss); background: #fff; }
+.dropzone.has-file .drop-main { color: var(--moss); }
+
+.check { display: flex; gap: 0.7rem; align-items: flex-start; margin-bottom: 0.8rem; font-size: 0.95rem; }
+.check input { margin-top: 0.3rem; accent-color: var(--moss); width: 1.05rem; height: 1.05rem; flex: none; }
+
+.honeypot { position: absolute; left: -9999px; }
+
+.form-status { margin-top: 1rem; font-size: 0.95rem; }
+.form-status.error { color: #9b2c1f; }
+
+.notice {
+    border-left: 3px solid var(--bark);
+    background: var(--paper);
+    padding: 0.8rem 1rem;
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+}
+
+.receipt { text-align: left; }
+.receipt h2 { margin-top: 0; }
+.receipt .accession {
+    display: inline-block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    border: 3px double var(--moss);
+    color: var(--moss);
+    padding: 0.3rem 0.9rem;
+    margin: 0.4rem 0 1.2rem;
+    transform: rotate(-1.5deg);
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 860px) {
+    .home { grid-template-columns: 1fr; }
+    .tree-container { order: -1; justify-self: center; max-width: 170px; margin-bottom: -0.5rem; }
+    .home-intro h1 { max-width: none; }
+    .submit-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 520px) {
+    body { font-size: 1rem; }
+    .site-header { padding-top: 1.1rem; padding-bottom: 1.1rem; }
+    .site-nav ul { gap: 0.25rem 1.1rem; }
+    .poem-text { font-size: 0.95rem; }
 }

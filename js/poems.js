@@ -1,0 +1,33 @@
+/*
+  THE CATALOG — every published poem and every discipline lives here.
+
+  To publish a new poem:
+    1. Copy poems/_template.html, rename it, and paste in the poem.
+    2. Add one entry to POEMS below (newest can go anywhere; the site sorts by date).
+  The home page, the Garden counts, and each discipline page update on their own.
+*/
+
+const DISCIPLINES = [
+    { id: "agriculture",  name: "Agriculture",      blurb: "Poems grown from the soil." },
+    { id: "archaeology",  name: "Archaeology",      blurb: "Poems that dig into the past." },
+    { id: "astrology",    name: "Astrology",        blurb: "Poems from the stars." },
+    { id: "astronomy",    name: "Astronomy",        blurb: "Poems exploring the cosmos." },
+    { id: "biology",      name: "Biology",          blurb: "Poems exploring living systems, from cellular processes and molecular interactions to organisms and ecosystems." },
+    { id: "chemistry",    name: "Chemistry",        blurb: "Poems engaging chemical structures, reactions, and molecular thought." },
+    { id: "compsci",      name: "Computer Science", blurb: "Poems that explore algorithms, code, computation, and the logic underlying digital systems." },
+    { id: "mathematics",  name: "Mathematics",      blurb: "Poems that intersect with math." },
+    { id: "medicine",     name: "Medicine",         blurb: "Poems examining the human body, clinical practice, and the science of healing." },
+    { id: "neuroscience", name: "Neuroscience",     blurb: "Poems exploring the brain and cognition." },
+    { id: "paleontology", name: "Paleontology",     blurb: "Poems digging into the history of life through fossils and ancient organisms." },
+    { id: "physics",      name: "Physics",          blurb: "Poems investigating fundamental physics principles." },
+    { id: "zoology",      name: "Zoology",          blurb: "Poems analyzing animal morphology, behavior, physiology, and ecological dynamics." }
+];
+
+// date is YEAR-MONTH-DAY. "no" is the specimen number shown on the label.
+const POEMS = [
+    { no: 1, title: "Resonance Structures",                  author: "Tessa Pyun",        discipline: "chemistry",   date: "2025-12-30", file: "resonance-structures.html" },
+    { no: 2, title: "A Summer Day Near 45 Degrees Latitude", author: "Robert K. Mueller", discipline: "chemistry",   date: "2026-04-25", file: "A_summer_day_near.html" },
+    { no: 3, title: "Romance in Fragments",                  author: "Robert K. Mueller", discipline: "chemistry",   date: "2026-04-25", file: "romance_in_fragments.html" },
+    { no: 4, title: "Cobwebbed Porcelain",                   author: "Robert K. Mueller", discipline: "chemistry",   date: "2026-04-25", file: "cobwebbed_porcelain.html" },
+    { no: 5, title: "Large Numbers' Dream",                  author: "Sarthak Dassarma",  discipline: "mathematics", date: "2026-05-24", file: "largenumbers.html" }
+];

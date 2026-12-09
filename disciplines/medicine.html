@@ -2,52 +2,50 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Medicine — The Specimen Review</title>
+    <meta name="description" content="Medicine poems from The Specimen Review. Poems examining the human body, clinical practice, and the science of healing.">
+    <meta property="og:title" content="Medicine — The Specimen Review">
+    <meta property="og:description" content="Medicine poems from The Specimen Review. Poems examining the human body, clinical practice, and the science of healing.">
+    <meta property="og:image" content="https://thespecimenreview.org/images/tree.webp">
+    <link rel="icon" href="../images/leaf2-sm.webp">
+    <link rel="preload" href="../fonts/im-fell-english-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../fonts/courier-prime-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../css/style.css">
 </head>
-<body>
+<body data-root="../">
 
-<nav>
-    <a href="../index.html">Home</a>
-    <a href="../garden.html">Garden</a>
-</nav>
+<a class="visually-hidden" href="#main">Skip to content</a>
 
-<main class="discipline-page">
+<header class="site-header">
+    <a class="wordmark" href="../index.html">The Specimen Review</a>
+    <nav class="site-nav" aria-label="Main">
+        <ul>
+            <li><a href="../garden.html" aria-current="page">Garden</a></li>
+            <li><a href="../issue1.html">Issues</a></li>
+            <li><a href="../about.html">About</a></li>
+            <li><a href="../submit.html" class="nav-submit">Submit</a></li>
+        </ul>
+    </nav>
+</header>
 
+<main id="main" class="page" style="max-width: 72rem">
+    <p><a href="../garden.html">The Garden</a></p>
     <h1>Medicine</h1>
+    <p class="lede">Poems examining the human body, clinical practice, and the science of healing.</p>
 
-    <p class="discipline-description">
-        Poems examining the human body, clinical practice, and the science of healing.
+    <label class="visually-hidden" for="search">Search medicine poems by title or poet</label>
+    <input class="search" type="search" id="search" placeholder="Search by poem title or poet" autocomplete="off">
 
-    <!-- Search -->
-    <input
-        type="text"
-        id="searchInput"
-        placeholder="Search by poem title or author"
-        onkeyup="searchPoems()"
-        class="search-box"
-    >
-
-    <!-- Poem list -->
-    <ul id="poemList" class="poem-list">
-
-       
-
-    </ul>
-
+    <ul class="labels" data-list="discipline" data-discipline="medicine"></ul>
 </main>
 
-<script>
-function searchPoems() {
-    const input = document.getElementById("searchInput").value.toLowerCase();
-    const poems = document.querySelectorAll("#poemList li");
+<footer class="site-footer">
+    <p><em>The Specimen Review</em>, est. 2025</p>
+    <p><a href="mailto:thespecimenreview@gmail.com">thespecimenreview@gmail.com</a></p>
+</footer>
 
-    poems.forEach(poem => {
-        const text = poem.innerText.toLowerCase();
-        poem.style.display = text.includes(input) ? "" : "none";
-    });
-}
-</script>
-
+<script src="../js/poems.js"></script>
+<script src="../js/site.js"></script>
 </body>
 </html>

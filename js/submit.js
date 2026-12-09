@@ -6,7 +6,7 @@
 */
 
 // Paste the Web App URL from Apps Script here (it ends in /exec).
-const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbxlDb1jqRB5KltqJ7u5yAAkiY5oDXPL0M73Z3DSMMx4NaOa-W113UFrlCzul5__22dX/exec";
+const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbznZQBK8WF5FfZoHgTygO-oE3TBR2fMC2ZMalOQ25c7997HA2Ngp3RQ-tzt0CMm81oZ/exec";
 
 const EDITOR_EMAIL = "thespecimenreview@gmail.com";
 const MAX_MB = 10;

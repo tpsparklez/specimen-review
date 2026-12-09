@@ -2,49 +2,63 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Garden — The Specimen Review</title>
+    <meta name="description" content="Poems from The Specimen Review, organized by scientific discipline.">
+    <meta property="og:title" content="The Garden — The Specimen Review">
+    <meta property="og:description" content="Poems from The Specimen Review, organized by scientific discipline.">
+    <meta property="og:image" content="https://thespecimenreview.org/images/tree.webp">
+    <link rel="icon" href="images/leaf2-sm.webp">
+    <link rel="preload" href="fonts/im-fell-english-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/courier-prime-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-root="">
 
-<nav>
-    <a href="index.html">Home</a>
-    <a href="about.html">About</a>
-    <a href="submit.html">Submissions</a>
-    <a href="issue1.html">Issues</a>
-    <a href="garden.html">Garden</a>
-</nav>
+<a class="visually-hidden" href="#main">Skip to content</a>
 
-<main class="garden-page">
+<header class="site-header">
+    <a class="wordmark" href="index.html">The Specimen Review</a>
+    <nav class="site-nav" aria-label="Main">
+        <ul>
+            <li><a href="garden.html" aria-current="page">Garden</a></li>
+            <li><a href="issue1.html">Issues</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="submit.html" class="nav-submit">Submit</a></li>
+        </ul>
+    </nav>
+</header>
 
+<main id="main" class="page" style="max-width: 72rem">
     <h1>The Garden</h1>
-
-    <p>
-        A curated garden of disciplines.  
-        Each bed contains work that attends closely to its field. Please contact us
-        if you feel the Garden needs a new category planted.
+    <p class="lede">
+        A curated garden of disciplines. Each bed contains work that attends closely to its field.
+        Please <a href="about.html#contact">contact us</a> if you feel the Garden needs a new category planted.
     </p>
 
-    <section class="discipline-list">
-        <ul>
-            <li><a href="disciplines/agriculture.html">Agriculture</a></li>
-            <li><a href="disciplines/archaeology.html">Archaeology</a></li>
-            <li><a href="disciplines/astrology.html">Astrology</a></li>
-            <li><a href="disciplines/astronomy.html">Astronomy</a></li>
-            <li><a href="disciplines/biology.html">Biology</a></li>
-            <li><a href="disciplines/chemistry.html">Chemistry</a></li>
-            <li><a href="disciplines/compsci.html">Computer Science</a></li>
-            <li><a href="disciplines/mathematics.html">Mathematics</a></li>
-            <li><a href="disciplines/medicine.html">Medicine</a></li>
-            <li><a href="disciplines/neuroscience.html">Neuroscience</a></li>
-            <li><a href="disciplines/paleontology.html">Paleontology</a></li>
-            <li><a href="disciplines/physics.html">Physics</a></li>
-            <li><a href="disciplines/zoology.html">Zoology</a></li>
-
-        </ul>
-    </section>
-
+    <ul class="beds" data-list="beds">
+        <li><a class="bed" href="disciplines/agriculture.html"><span class="bed-name">Agriculture</span></a></li>
+        <li><a class="bed" href="disciplines/archaeology.html"><span class="bed-name">Archaeology</span></a></li>
+        <li><a class="bed" href="disciplines/astrology.html"><span class="bed-name">Astrology</span></a></li>
+        <li><a class="bed" href="disciplines/astronomy.html"><span class="bed-name">Astronomy</span></a></li>
+        <li><a class="bed" href="disciplines/biology.html"><span class="bed-name">Biology</span></a></li>
+        <li><a class="bed" href="disciplines/chemistry.html"><span class="bed-name">Chemistry</span></a></li>
+        <li><a class="bed" href="disciplines/compsci.html"><span class="bed-name">Computer Science</span></a></li>
+        <li><a class="bed" href="disciplines/mathematics.html"><span class="bed-name">Mathematics</span></a></li>
+        <li><a class="bed" href="disciplines/medicine.html"><span class="bed-name">Medicine</span></a></li>
+        <li><a class="bed" href="disciplines/neuroscience.html"><span class="bed-name">Neuroscience</span></a></li>
+        <li><a class="bed" href="disciplines/paleontology.html"><span class="bed-name">Paleontology</span></a></li>
+        <li><a class="bed" href="disciplines/physics.html"><span class="bed-name">Physics</span></a></li>
+        <li><a class="bed" href="disciplines/zoology.html"><span class="bed-name">Zoology</span></a></li>
+    </ul>
 </main>
 
+<footer class="site-footer">
+    <p><em>The Specimen Review</em>, est. 2025</p>
+    <p><a href="mailto:thespecimenreview@gmail.com">thespecimenreview@gmail.com</a></p>
+</footer>
+
+<script src="js/poems.js"></script>
+<script src="js/site.js"></script>
 </body>
 </html>

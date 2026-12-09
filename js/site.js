@@ -1,0 +1,108 @@
+/*
+  Builds the poem lists from js/poems.js.
+  Any element with data-list="latest" or data-list="discipline"
+  (plus data-discipline="chemistry") gets filled in automatically.
+*/
+
+// Pages inside /disciplines and /poems need "../" to reach the root.
+const ROOT = document.body.dataset.root || "";
+
+function formatDate(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
+}
+
+function disciplineName(id) {
+    const found = DISCIPLINES.find(d => d.id === id);
+    return found ? found.name : id;
+}
+
+function padNo(n) {
+    return "No. " + String(n).padStart(3, "0");
+}
+
+// One herbarium-style label for one poem.
+function labelHTML(poem) {
+    return `
+        <li data-search="${(poem.title + " " + poem.author).toLowerCase()}">
+            <a class="label" href="${ROOT}poems/${poem.file}">
+                <span class="label-no">${padNo(poem.no)}</span>
+                <span class="label-title">${poem.title}</span>
+                <dl>
+                    <dt>Poet</dt><dd>${poem.author}</dd>
+                    <dt>Discipline</dt><dd>${disciplineName(poem.discipline)}</dd>
+                    <dt>Published</dt><dd>${formatDate(poem.date)}</dd>
+                </dl>
+            </a>
+        </li>`;
+}
+
+function newestFirst(a, b) {
+    return b.date.localeCompare(a.date) || b.no - a.no;
+}
+
+// Home page: the most recent poems.
+document.querySelectorAll('[data-list="latest"]').forEach(list => {
+    const count = Number(list.dataset.count || 3);
+    list.innerHTML = [...POEMS].sort(newestFirst).slice(0, count).map(labelHTML).join("");
+});
+
+// Discipline pages: every poem in that discipline, with search.
+document.querySelectorAll('[data-list="discipline"]').forEach(list => {
+    const id = list.dataset.discipline;
+    const poems = POEMS.filter(p => p.discipline === id).sort(newestFirst);
+    const search = document.getElementById("search");
+
+    if (poems.length === 0) {
+        list.outerHTML = `<p class="empty">Nothing has been planted in this bed yet.
+            Have a poem about ${disciplineName(id).toLowerCase()}?
+            <a href="${ROOT}submit.html">Send it to us</a>.</p>`;
+        if (search) search.hidden = true;
+        return;
+    }
+
+    list.innerHTML = poems.map(labelHTML).join("");
+
+    if (search) {
+        search.addEventListener("input", () => {
+            const q = search.value.trim().toLowerCase();
+            list.querySelectorAll("li").forEach(li => {
+                li.hidden = q && !li.dataset.search.includes(q);
+            });
+        });
+    }
+});
+
+// Garden: one bed per discipline, with a count of poems.
+document.querySelectorAll('[data-list="beds"]').forEach(list => {
+    list.innerHTML = DISCIPLINES.map(d => {
+        const n = POEMS.filter(p => p.discipline === d.id).length;
+        const count = n === 0
+            ? "Not yet planted"
+            : `<span class="sprouts" aria-hidden="true">${"❦".repeat(Math.min(n, 6))}</span>${n} ${n === 1 ? "poem" : "poems"}`;
+        return `
+            <li>
+                <a class="bed${n === 0 ? " is-fallow" : ""}" href="disciplines/${d.id}.html">
+                    <span class="bed-name">${d.name}</span>
+                    <span class="bed-count">${count}</span>
+                </a>
+            </li>`;
+    }).join("");
+});
+
+// Poem pages: the specimen label under the poem.
+document.querySelectorAll('[data-poem-label]').forEach(box => {
+    const file = location.pathname.split("/").pop();
+    const poem = POEMS.find(p => p.file === file);
+    if (poem) {
+        box.innerHTML = `<ul class="labels">${labelHTML(poem)}</ul>`;
+        box.querySelector("a").href = `${ROOT}disciplines/${poem.discipline}.html`;
+        box.querySelector("a").setAttribute("aria-label", `More ${disciplineName(poem.discipline)} poems`);
+    }
+});
+
+// Discipline pages: fill in the blurb from the catalog.
+document.querySelectorAll('[data-blurb]').forEach(el => {
+    const d = DISCIPLINES.find(x => x.id === el.dataset.blurb);
+    if (d) el.textContent = d.blurb;
+});

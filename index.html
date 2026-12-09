@@ -2,45 +2,66 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Specimen Review</title>
+    <meta name="description" content="A poetry publication in the life sciences.">
+    <meta property="og:title" content="The Specimen Review">
+    <meta property="og:description" content="A poetry publication in the life sciences.">
+    <meta property="og:image" content="https://thespecimenreview.org/images/tree.webp">
+    <link rel="icon" href="images/leaf2-sm.webp">
+    <link rel="preload" href="fonts/im-fell-english-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/courier-prime-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-root="">
 
-    <nav>
-            <a href="index.html">Home</a>
-            <a href="about.html">About</a>
-            <a href="submit.html">Submissions</a>
-            <a href="issue1.html">Issues</a>
-            <a href="garden.html">Garden</a>
-        </nav>
+<a class="visually-hidden" href="#main">Skip to content</a>
 
-<div class="homepage-container">
-    <div class="content-wrapper">
-        <header>
-            <h1>The Specimen Review</h1>
-            <p>A poetry publication in the life sciences.</p>
-        </header>
+<header class="site-header">
+    <a class="wordmark" href="index.html">The Specimen Review</a>
+    <nav class="site-nav" aria-label="Main">
+        <ul>
+            <li><a href="garden.html">Garden</a></li>
+            <li><a href="issue1.html">Issues</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="submit.html" class="nav-submit">Submit</a></li>
+        </ul>
+    </nav>
+</header>
 
-        <main>
-            <section>
-                <h2>Latest Work</h2>
-                <p>Selected poems from our most recent issue.</p>
-            </section>
-        </main>
+<main id="main" class="home">
+    <div class="home-intro">
+        <h1>The Specimen Review</h1>
+        <p class="lede">A poetry publication in the life sciences.</p>
+        <div class="actions">
+            <a class="button" href="garden.html">Walk the Garden</a>
+            <a href="submit.html">Submit your poems</a>
+        </div>
+
+        <section class="latest" aria-labelledby="latest-heading">
+            <h2 id="latest-heading">Latest work</h2>
+            <p>Selected poems from our most recent additions.</p>
+            <ul class="labels" data-list="latest" data-count="3"></ul>
+        </section>
     </div>
 
-    <!-- Right column: tree + leaves -->
-    <div class="tree-container">
-        <img src="images/tree.png" class="tree" alt="Tree">
+    <div class="tree-container" aria-hidden="true">
+        <img src="images/tree.webp" class="tree" alt="" width="800" height="1400">
         <div class="leaves">
-            <img src="images/leaf1.png" class="leaf leaf-1" alt="">
-            <img src="images/leaf2.png" class="leaf leaf-2" alt="">
-            <img src="images/leaf1.png" class="leaf leaf-3" alt="">
+            <img src="images/leaf1-sm.webp" class="leaf leaf-1" alt="">
+            <img src="images/leaf2-sm.webp" class="leaf leaf-2" alt="">
+            <img src="images/leaf3-sm.webp" class="leaf leaf-3" alt="">
+            <img src="images/leaf1-sm.webp" class="leaf leaf-4" alt="">
         </div>
     </div>
+</main>
 
-</div>
+<footer class="site-footer">
+    <p><em>The Specimen Review</em>, est. 2025</p>
+    <p><a href="mailto:thespecimenreview@gmail.com">thespecimenreview@gmail.com</a></p>
+</footer>
 
+<script src="js/poems.js"></script>
+<script src="js/site.js"></script>
 </body>
 </html>

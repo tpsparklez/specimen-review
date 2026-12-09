@@ -213,6 +213,27 @@ main {
     .leaf { animation: none; opacity: 0; }
 }
 
+/* ---------- Call for submissions box ---------- */
+.callout {
+    display: block;
+    max-width: 34rem;
+    margin: 2rem 0;
+    padding: 0.9rem 1.1rem;
+    background: var(--sheet);
+    border: 3px double var(--moss);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.95rem;
+}
+.callout:hover { border-color: var(--bark); color: var(--ink); }
+.callout-title {
+    display: block;
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    color: var(--moss);
+    margin-bottom: 0.2rem;
+}
+
 /* ---------- Specimen labels (poem listings) ----------
    Modeled on herbarium labels: a double-ruled box with
    typed fields.                                           */

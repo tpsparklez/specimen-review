@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /poems/_template.html
+Disallow: /apps-script/
+
+Sitemap: https://thespecimenreview.org/sitemap.xml

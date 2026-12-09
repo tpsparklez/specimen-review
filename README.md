@@ -38,6 +38,8 @@ Founded in 2025 by Tessa Schauermann, who serves as editor-in-chief alongside a 
 1. Copy `poems/_template.html`, rename it (e.g. `poems/my-new-poem.html`), and paste the poem in.
    Spacing and line breaks are kept exactly as typed.
 2. Add one line for it to `js/poems.js`.
+3. Add its address to `sitemap.xml` so Google finds it, e.g.
+   `<url><loc>https://thespecimenreview.org/poems/my-new-poem.html</loc></url>`
 
 The home page, the Garden, and the discipline page all update from that list.
 

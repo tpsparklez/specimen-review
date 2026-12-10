@@ -102,17 +102,17 @@ function doPost(e) {
                 to: email,
                 replyTo: EDITOR_EMAIL,
                 name: "The Specimen Review",
-                subject: `Your work arrived safely (${id})`,
+                subject: `Thank you for your submission (${id})`,
                 body:
 `Dear ${firstName},
 
-Thank you so much for sending your work to The Specimen Review. It arrived safely, and we're really glad you thought of us.
+Thank you so much for sending your work to The Specimen Review. We're really glad you thought of us.
 
   ${titles}
   Discipline: ${discipline}
   Submission number: ${id}
 
-Every submission is read with care by a real person. You'll hear from us within 1–2 weeks. If your work finds a home somewhere else in the meantime, congratulations! Just reply to this email to let us know.
+You'll hear from us within 1–2 weeks.
 
 Until then, you're welcome to wander the Garden: https://thespecimenreview.org/garden.html
 
@@ -136,13 +136,13 @@ function confirmationHtml_(firstName, titles, discipline, id) {
     return `
 <div>
 <p>Dear ${esc_(firstName)},</p>
-<p>Thank you so much for sending your work to The Specimen Review. It arrived safely, and we're really glad you thought of us.</p>
+<p>Thank you so much for sending your work to The Specimen Review. We're really glad you thought of us.</p>
 <p style="margin-left:24px;">
   ${esc_(titles)}<br>
   Discipline: ${esc_(discipline)}<br>
   Submission number: ${esc_(id)}
 </p>
-<p>Every submission is read with care by a real person. You'll hear from us within 1&ndash;2 weeks. If your work finds a home somewhere else in the meantime, congratulations! Just reply to this email to let us know.</p>
+<p>You'll hear from us within 1&ndash;2 weeks.</p>
 <p>Until then, you're welcome to <a href="https://thespecimenreview.org/garden.html">wander the Garden</a>.</p>
 <p>With warmth,<br>The Specimen Review<br><a href="https://thespecimenreview.org">thespecimenreview.org</a></p>
 <p><a href="https://thespecimenreview.org"><img src="${TREE_IMAGE}" width="60" alt="The Specimen Review tree" style="border:0;width:60px;height:auto;"></a></p>

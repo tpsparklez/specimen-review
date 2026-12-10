@@ -132,38 +132,20 @@ The Specimen Review`,
 // ---------- the poet's confirmation email ----------
 
 function confirmationHtml_(firstName, titles, discipline, id) {
-    const ink = "#1E2620", moss = "#2F5D3A", faded = "#565D52";
-    const row = (label, value) =>
-        `<tr><td style="padding:3px 14px 3px 0;font-family:Georgia,serif;font-style:italic;color:${faded};white-space:nowrap;">${label}</td>
-             <td style="padding:3px 0;">${esc_(value)}</td></tr>`;
+    // A plain email, like a normal one you'd write, with the tree underneath.
     return `
-<div style="background:#ECEEE5;padding:28px 12px;">
-  <div style="max-width:520px;margin:0 auto;background:#F8F8F2;border:3px double #9AA592;padding:28px 30px;
-              font-family:'Courier New',Courier,monospace;font-size:15px;line-height:1.6;color:${ink};">
-    <p style="margin:0 0 16px;">Dear ${esc_(firstName)},</p>
-    <p style="margin:0 0 16px;">Thank you so much for sending your work to <em>The Specimen Review</em>.
-       It arrived safely, and we're really glad you thought of us.</p>
-
-    <table style="margin:0 0 18px;border-top:1px solid #BCCAA8;padding-top:8px;font-family:'Courier New',Courier,monospace;font-size:14px;color:${ink};">
-      ${row("Received", titles)}
-      ${row("Discipline", discipline)}
-      ${row("Submission no.", id)}
-    </table>
-
-    <p style="margin:0 0 16px;">Every submission is read with care by a real person. You'll hear from us
-       within 1&ndash;2 weeks. If your work finds a home somewhere else in the meantime,
-       congratulations! Just reply to this email to let us know.</p>
-    <p style="margin:0 0 22px;">Until then, you're welcome to
-       <a href="https://thespecimenreview.org/garden.html" style="color:${moss};">wander the Garden</a>.</p>
-
-    <p style="margin:0;">With warmth,<br>
-       <span style="font-family:Georgia,serif;font-size:17px;"><em>The Specimen Review</em></span></p>
-
-    <div style="text-align:center;margin-top:26px;">
-      <a href="https://thespecimenreview.org"><img src="${TREE_IMAGE}" width="80" alt="The Specimen Review tree"
-         style="display:inline-block;border:0;width:80px;height:auto;"></a>
-    </div>
-  </div>
+<div>
+<p>Dear ${esc_(firstName)},</p>
+<p>Thank you so much for sending your work to The Specimen Review. It arrived safely, and we're really glad you thought of us.</p>
+<p style="margin-left:24px;">
+  ${esc_(titles)}<br>
+  Discipline: ${esc_(discipline)}<br>
+  Submission number: ${esc_(id)}
+</p>
+<p>Every submission is read with care by a real person. You'll hear from us within 1&ndash;2 weeks. If your work finds a home somewhere else in the meantime, congratulations! Just reply to this email to let us know.</p>
+<p>Until then, you're welcome to <a href="https://thespecimenreview.org/garden.html">wander the Garden</a>.</p>
+<p>With warmth,<br>The Specimen Review<br><a href="https://thespecimenreview.org">thespecimenreview.org</a></p>
+<p><a href="https://thespecimenreview.org"><img src="${TREE_IMAGE}" width="60" alt="The Specimen Review tree" style="border:0;width:60px;height:auto;"></a></p>
 </div>`;
 }
 

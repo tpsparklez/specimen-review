@@ -4,6 +4,11 @@
   To publish a new poem:
     1. Copy poems/_template.html, rename it, and paste in the poem.
     2. Add one entry to POEMS below (newest can go anywhere; the site sorts by date).
+
+  To publish a field note (short prose):
+    1. Copy field-notes/_template.html, rename it, and paste in the piece.
+    2. Add an entry to POEMS below with  form: "fiction"  or  form: "nonfiction",
+       and file set to the new file's name. Entries without a form are poems.
   The home page, the Garden counts, and each discipline page update on their own.
 */
 

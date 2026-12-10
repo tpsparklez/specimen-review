@@ -43,6 +43,11 @@ Founded in 2025 by Tessa Schauermann, who serves as editor-in-chief alongside a 
 
 The home page, the Garden, and the discipline page all update from that list.
 
+## Publishing a field note (short prose)
+
+Same steps, but copy `field-notes/_template.html` instead, put each paragraph in its own `<p>`,
+and add `form: "fiction"` (or `"nonfiction"`) to its line in `js/poems.js`.
+
 ## Submissions inbox
 
 The submission form emails the editor, saves each manuscript to Google Drive, and logs it in a

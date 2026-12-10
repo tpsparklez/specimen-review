@@ -1,10 +1,10 @@
 /*
-  Builds the poem lists from js/poems.js.
+  Builds the lists of poems and field notes from js/poems.js.
   Any element with data-list="latest" or data-list="discipline"
   (plus data-discipline="chemistry") gets filled in automatically.
 */
 
-// Pages inside /disciplines and /poems need "../" to reach the root.
+// Pages inside /disciplines, /poems and /field-notes need "../" to reach the root.
 const ROOT = document.body.dataset.root || "";
 
 function formatDate(iso) {
@@ -21,15 +21,29 @@ function padNo(n) {
     return "No. " + String(n).padStart(3, "0");
 }
 
-// One herbarium-style label for one poem.
+// Poems live in /poems, Field Notes (short prose) in /field-notes.
+function isProse(piece) {
+    return piece.form === "fiction" || piece.form === "nonfiction";
+}
+function folder(piece) {
+    return isProse(piece) ? "field-notes/" : "poems/";
+}
+function formName(piece) {
+    if (piece.form === "fiction") return "Field note (fiction)";
+    if (piece.form === "nonfiction") return "Field note (nonfiction)";
+    return "Poem";
+}
+
+// One herbarium-style label for one piece.
 function labelHTML(poem) {
     return `
         <li data-search="${(poem.title + " " + poem.author).toLowerCase()}">
-            <a class="label" href="${ROOT}poems/${poem.file}">
+            <a class="label" href="${ROOT}${folder(poem)}${poem.file}">
                 <span class="label-no">${padNo(poem.no)}</span>
                 <span class="label-title">${poem.title}</span>
                 <dl>
-                    <dt>Poet</dt><dd>${poem.author}</dd>
+                    <dt>Form</dt><dd>${formName(poem)}</dd>
+                    <dt>${isProse(poem) ? "Writer" : "Poet"}</dt><dd>${poem.author}</dd>
                     <dt>Discipline</dt><dd>${disciplineName(poem.discipline)}</dd>
                     <dt>Published</dt><dd>${formatDate(poem.date)}</dd>
                 </dl>
@@ -55,7 +69,7 @@ document.querySelectorAll('[data-list="discipline"]').forEach(list => {
 
     if (poems.length === 0) {
         list.outerHTML = `<p class="empty">Nothing has been planted in this bed yet.
-            Have a poem about ${disciplineName(id).toLowerCase()}?
+            Have a poem or story about ${disciplineName(id).toLowerCase()}?
             <a href="${ROOT}submit.html">Send it to us</a>.</p>`;
         if (search) search.hidden = true;
         return;
@@ -76,10 +90,16 @@ document.querySelectorAll('[data-list="discipline"]').forEach(list => {
 // Garden: one bed per discipline, with a count of poems.
 document.querySelectorAll('[data-list="beds"]').forEach(list => {
     list.innerHTML = DISCIPLINES.map(d => {
-        const n = POEMS.filter(p => p.discipline === d.id).length;
+        const pieces = POEMS.filter(p => p.discipline === d.id);
+        const n = pieces.length;
+        const poems = pieces.filter(p => !isProse(p)).length;
+        const notes = n - poems;
+        const parts = [];
+        if (poems) parts.push(`${poems} ${poems === 1 ? "poem" : "poems"}`);
+        if (notes) parts.push(`${notes} ${notes === 1 ? "field note" : "field notes"}`);
         const count = n === 0
             ? "Not yet planted"
-            : `<span class="sprouts" aria-hidden="true">${"❦".repeat(Math.min(n, 6))}</span>${n} ${n === 1 ? "poem" : "poems"}`;
+            : `<span class="sprouts" aria-hidden="true">${"❦".repeat(Math.min(n, 6))}</span>${parts.join(", ")}`;
         return `
             <li>
                 <a class="bed${n === 0 ? " is-fallow" : ""}" href="disciplines/${d.id}.html">
@@ -97,7 +117,7 @@ document.querySelectorAll('[data-poem-label]').forEach(box => {
     if (poem) {
         box.innerHTML = `<ul class="labels">${labelHTML(poem)}</ul>`;
         box.querySelector("a").href = `${ROOT}disciplines/${poem.discipline}.html`;
-        box.querySelector("a").setAttribute("aria-label", `More ${disciplineName(poem.discipline)} poems`);
+        box.querySelector("a").setAttribute("aria-label", `More ${disciplineName(poem.discipline)} work`);
     }
 });
 

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIECE TITLE — The Specimen Review</title>
+    <meta name="description" content="A poetry publication in the life sciences.">
+    <meta property="og:title" content="PIECE TITLE — The Specimen Review">
+    <meta property="og:description" content="A poetry publication in the life sciences.">
+    <meta property="og:image" content="https://thespecimenreview.org/images/tree.webp">
+    <link rel="icon" href="../images/leaf2-sm.webp">
+    <link rel="preload" href="../fonts/im-fell-english-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../fonts/courier-prime-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-root="../">
+
+<a class="visually-hidden" href="#main">Skip to content</a>
+
+<header class="site-header">
+    <a class="wordmark" href="../index.html">The Specimen Review</a>
+    <nav class="site-nav" aria-label="Main">
+        <ul>
+            <li><a href="../garden.html">Garden</a></li>
+            <li><a href="../issue1.html">Issues</a></li>
+            <li><a href="../about.html">About</a></li>
+            <li><a href="../submit.html" class="nav-submit">Submit</a></li>
+        </ul>
+    </nav>
+</header>
+
+<!--
+  HOW TO USE THIS TEMPLATE (for Field Notes: short fiction and nonfiction)
+  1. Copy this file and rename it, e.g. field-notes/my-story.html
+  2. Replace PIECE TITLE (twice: here and in <title> above), WRITER NAME, and DISCIPLINE.
+  3. Put each paragraph of the piece in its own <p> ... </p>.
+  4. Add the piece to js/poems.js with form: "fiction" or form: "nonfiction".
+  5. Add its address to sitemap.xml.
+-->
+<main id="main" class="poem-page prose-page">
+    <a class="back" href="../disciplines/DISCIPLINE.html">More work in this discipline</a>
+
+    <article>
+        <h1>PIECE TITLE</h1>
+        <p class="poem-byline">by WRITER NAME</p>
+
+<div class="prose-text">
+            <p>First paragraph of the piece.</p>
+            <p>Second paragraph. Use <em>em</em> for italics.</p>
+        </div>
+    </article>
+
+    <div class="poem-label" data-poem-label></div>
+
+    <!-- Delete this section if there is no bio -->
+    <section class="author-bio" aria-labelledby="bio-heading">
+        <h2 id="bio-heading">About WRITER NAME</h2>
+        <p>Bio goes here.</p>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <p>&copy; 2026 <em>The Specimen Review</em>. All work &copy; its respective authors.</p>
+    <p><a href="mailto:thespecimenreview@gmail.com">thespecimenreview@gmail.com</a></p>
+</footer>
+
+<script src="../js/poems.js"></script>
+<script src="../js/site.js"></script>
+</body>
+</html>

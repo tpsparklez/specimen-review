@@ -77,7 +77,7 @@ function validate() {
         [form.name, form.name.value.trim() ? "" : "Enter your name."],
         [form.email, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.value.trim()) ? "" : "Enter a valid email address."],
         [bio, wordCount(bio.value) <= MAX_BIO_WORDS ? "" : `Shorten your bio to ${MAX_BIO_WORDS} words or fewer.`],
-        [form.titles, form.titles.value.trim() ? "" : "Enter the title of at least one poem."],
+        [form.titles, form.titles.value.trim() ? "" : "Enter the title of your work."],
         [form.discipline, form.discipline.value ? "" : "Choose a discipline."],
         [fileInput, fileProblem()],
         [form.agree, form.agree.checked ? "" : "Confirm you've read the guidelines."]
@@ -92,10 +92,18 @@ function validate() {
 
 function fileProblem() {
     const file = fileInput.files[0];
-    if (!file) return "Attach your poems as a PDF or Word file.";
+    if (!file) return "Attach your work as a PDF or Word file.";
     if (!/\.(pdf|docx?)$/i.test(file.name)) return "Use a PDF or Word file (.pdf, .doc, or .docx).";
     if (file.size > MAX_MB * 1024 * 1024) return `This file is over ${MAX_MB} MB. Try exporting a smaller PDF.`;
     return "";
+}
+
+// "Poetry" sends titles as typed; prose gets a tag like "[Fiction] My Story",
+// so it shows up in your email subject and the Sheet.
+function taggedTitles() {
+    const kind = form.querySelector('input[name="kind"]:checked').value;
+    const titles = form.titles.value.trim();
+    return kind === "Poetry" ? titles : `[${kind}] ${titles}`;
 }
 
 // ---- Sending ----
@@ -115,10 +123,10 @@ function readAsBase64(file) {
 }
 
 function mailtoFallback() {
-    const subject = encodeURIComponent(`Submission: ${form.titles.value} (${form.discipline.value})`);
+    const subject = encodeURIComponent(`Submission: ${taggedTitles()} (${form.discipline.value})`);
     const body = encodeURIComponent(
         `Name: ${form.name.value}\nDiscipline: ${form.discipline.value}\n` +
-        `Titles: ${form.titles.value}\nSimultaneous: ${form.simultaneous.checked ? "yes" : "no"}\n\n` +
+        `Titles: ${taggedTitles()}\nSimultaneous: ${form.simultaneous.checked ? "yes" : "no"}\n\n` +
         `Bio: ${bio.value}\n\n(My manuscript is attached.)`);
     return `mailto:${EDITOR_EMAIL}?subject=${subject}&body=${body}`;
 }
@@ -148,7 +156,7 @@ form.addEventListener("submit", async event => {
             name: form.name.value.trim(),
             email: form.email.value.trim(),
             bio: bio.value.trim(),
-            titles: form.titles.value.trim(),
+            titles: taggedTitles(),
             discipline: form.discipline.value,
             simultaneous: form.simultaneous.checked,
             website: form.website.value,           // spam trap

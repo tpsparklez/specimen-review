@@ -340,7 +340,7 @@ main {
 .bed.is-fallow .bed-name { color: var(--faded); }
 .bed:not(.is-fallow) .bed-name { color: var(--moss); }
 
-/* ---------- Poem page ---------- */
+/* ---------- Poem page (also used by Field Notes) ---------- */
 .poem-page { max-width: 44rem; }
 .poem-page .back { font-size: 0.9rem; }
 
@@ -363,6 +363,16 @@ main {
     line-height: 1.75;
     overflow-x: auto;
 }
+
+/* Field Notes: prose is set in the serif, which is easier to read at length */
+.prose-text {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    line-height: 1.7;
+    max-width: 36rem;
+}
+.prose-text p { margin: 0 0 1.2em; max-width: none; }
+.prose-text p + p { text-indent: 1.5em; margin-top: -0.6em; }
 
 .poem-label {
     margin-top: 3.5rem;
@@ -458,7 +468,7 @@ main {
 .dropzone.has-file { border-style: solid; border-color: var(--moss); background: #fff; }
 .dropzone.has-file .drop-main { color: var(--moss); }
 
-.check { display: flex; gap: 0.7rem; align-items: flex-start; margin-bottom: 0.8rem; font-size: 0.95rem; }
+.check, .field .check { display: flex; font-weight: 400; gap: 0.7rem; align-items: flex-start; margin-bottom: 0.8rem; font-size: 0.95rem; }
 .check input { margin-top: 0.3rem; accent-color: var(--moss); width: 1.05rem; height: 1.05rem; flex: none; }
 
 .honeypot { position: absolute; left: -9999px; }

@@ -33,7 +33,7 @@
 <main id="main" class="page" style="max-width: 72rem">
     <h1>Submissions</h1>
     <p class="lede">
-        <em>The Specimen Review</em> invites poets to submit work that attends closely
+        <em>The Specimen Review</em> invites poets and writers to submit work that attends closely
         to their targeted discipline for a chance to be selected for publication.
     </p>
 
@@ -43,20 +43,21 @@
             <ul>
                 <li>Tell us which discipline you would like your work reviewed under.</li>
                 <li>Include an optional brief third-person bio (50 words max).</li>
-                <li>Send poems as a single PDF or Word file.</li>
-                <li>Simultaneous submissions are welcome. Just let us know if a poem is accepted elsewhere.</li>
+                <li><strong>Poetry:</strong> send your poems as a single PDF or Word file.</li>
+                <li><strong>Field Notes</strong> (short fiction and creative nonfiction): one piece per submission, up to 1,500 words.</li>
+                <li>Simultaneous submissions are welcome. Just let us know if your work is accepted elsewhere.</li>
             </ul>
 
             <h2>Reading period</h2>
             <p>We read submissions on a rolling basis. Responses are generally sent within 1&ndash;2 weeks.</p>
-            <p><strong>Issue I:</strong> poems received by January 10, 2027 will be considered for our
+            <p><strong>Issue I:</strong> work received by January 10, 2027 will be considered for our
                first issue, publishing in late January 2027.</p>
 
             <h2 id="rights">Rights</h2>
             <ul>
-                <li>Your poem is yours. You keep the copyright, and we only ask to be the first to publish it online.</li>
+                <li>Your work is yours. You keep the copyright, and we only ask to be the first to publish it online.</li>
                 <li>Once it's published, all rights return to you.</li>
-                <li>We'd love to keep your poem in our archive, and you can ask us to take it down at any time. Just email
+                <li>We'd love to keep your work in our archive, and you can ask us to take it down at any time. Just email
                     <a href="mailto:thespecimenreview@gmail.com">thespecimenreview@gmail.com</a>.</li>
                 <li>If it appears somewhere else later, we'd be grateful for a mention of <em>The Specimen Review</em> as its first home.</li>
                 <li>By submitting, you're letting us know the work is your own.</li>
@@ -94,11 +95,20 @@
                 </fieldset>
 
                 <fieldset>
-                    <legend>Your poems</legend>
+                    <legend>Your work</legend>
 
                     <div class="field">
-                        <label for="titles">Poem titles</label>
-                        <span class="hint" id="titles-hint">Separate multiple titles with commas.</span>
+                        <span class="field-label" id="form-label">What are you sending?</span>
+                        <div role="radiogroup" aria-labelledby="form-label">
+                            <label class="check"><input type="radio" name="kind" value="Poetry" checked> <span>Poetry</span></label>
+                            <label class="check"><input type="radio" name="kind" value="Fiction"> <span>Field note: short fiction (up to 1,500 words)</span></label>
+                            <label class="check"><input type="radio" name="kind" value="Nonfiction"> <span>Field note: creative nonfiction (up to 1,500 words)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="titles">Title or titles</label>
+                        <span class="hint" id="titles-hint">For poems, separate multiple titles with commas.</span>
                         <input type="text" id="titles" name="titles" required aria-describedby="titles-hint">
                     </div>
 
@@ -134,7 +144,7 @@
 
                     <label class="check">
                         <input type="checkbox" name="simultaneous" id="simultaneous">
-                        <span>These poems are also under consideration elsewhere.</span>
+                        <span>This work is also under consideration elsewhere.</span>
                     </label>
                     <label class="check">
                         <input type="checkbox" name="agree" id="agree" required>
@@ -165,7 +175,7 @@
 </main>
 
 <footer class="site-footer">
-    <p>&copy; 2026 <em>The Specimen Review</em>. Poems &copy; their respective authors.</p>
+    <p>&copy; 2026 <em>The Specimen Review</em>. All work &copy; its respective authors.</p>
     <p><a href="mailto:thespecimenreview@gmail.com">thespecimenreview@gmail.com</a></p>
 </footer>
 

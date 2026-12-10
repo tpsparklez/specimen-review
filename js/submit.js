@@ -176,7 +176,7 @@ form.addEventListener("submit", async event => {
         receipt.focus();
     } catch (err) {
         status.classList.add("error");
-        status.innerHTML = `Your submission didn't go through (${escapeHTML(err.message)}). Try again, or email your poems to
+        status.innerHTML = `Your submission didn't go through (${escapeHTML(err.message)}). Try again, or email your work to
             <a href="${mailtoFallback()}">${EDITOR_EMAIL}</a>.`;
     } finally {
         sendButton.disabled = false;

@@ -15,7 +15,6 @@ const FOLDER_NAME  = "Specimen Review Submissions";
 const SHEET_NAME   = "Specimen Review Submissions Log";
 const MAX_BYTES    = 10 * 1024 * 1024; // 10 MB
 const SEND_CONFIRMATION_TO_POET = true;
-const SIGN_OFF     = "Tessa";   // the name poets see at the end of their confirmation email
 const TREE_IMAGE   = "https://thespecimenreview.org/images/tree-email.png";
 
 const HEADERS = ["Received", "Number", "Name", "Email", "Discipline", "Titles",
@@ -118,7 +117,6 @@ Every submission is read with care by a real person. You'll hear from us within 
 Until then, you're welcome to wander the Garden: https://thespecimenreview.org/garden.html
 
 With warmth,
-${SIGN_OFF}
 The Specimen Review`,
                 htmlBody: confirmationHtml_(firstName, titles, discipline, id)
             });
@@ -158,7 +156,7 @@ function confirmationHtml_(firstName, titles, discipline, id) {
     <p style="margin:0 0 22px;">Until then, you're welcome to
        <a href="https://thespecimenreview.org/garden.html" style="color:${moss};">wander the Garden</a>.</p>
 
-    <p style="margin:0;">With warmth,<br>${esc_(SIGN_OFF)}<br>
+    <p style="margin:0;">With warmth,<br>
        <span style="font-family:Georgia,serif;font-size:17px;"><em>The Specimen Review</em></span></p>
 
     <div style="text-align:center;margin-top:26px;">

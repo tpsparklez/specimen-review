@@ -15,6 +15,8 @@ const FOLDER_NAME  = "Specimen Review Submissions";
 const SHEET_NAME   = "Specimen Review Submissions Log";
 const MAX_BYTES    = 10 * 1024 * 1024; // 10 MB
 const SEND_CONFIRMATION_TO_POET = true;
+const SIGN_OFF     = "Tessa";   // the name poets see at the end of their confirmation email
+const TREE_IMAGE   = "https://thespecimenreview.org/images/tree-email.png";
 
 const HEADERS = ["Received", "Number", "Name", "Email", "Discipline", "Titles",
                  "Simultaneous", "Bio", "File", "Status"];
@@ -96,24 +98,29 @@ function doPost(e) {
         });
 
         if (SEND_CONFIRMATION_TO_POET) {
+            const firstName = name.split(" ")[0];
             MailApp.sendEmail({
                 to: email,
                 replyTo: EDITOR_EMAIL,
                 name: "The Specimen Review",
-                subject: `We received your submission (${id})`,
+                subject: `Your work arrived safely (${id})`,
                 body:
-`Dear ${name},
+`Dear ${firstName},
 
-Thank you for sending your work to The Specimen Review. We received:
+Thank you so much for sending your work to The Specimen Review. It arrived safely, and we're really glad you thought of us.
 
   ${titles}
   Discipline: ${discipline}
   Submission number: ${id}
 
-We read on a rolling basis and generally respond within 1–2 weeks. If a poem is accepted elsewhere in the meantime, just reply to this email to let us know.
+Every submission is read with care by a real person. You'll hear from us within 1–2 weeks. If your work finds a home somewhere else in the meantime, congratulations! Just reply to this email to let us know.
 
-The Specimen Review
-https://thespecimenreview.org`
+Until then, you're welcome to wander the Garden: https://thespecimenreview.org/garden.html
+
+With warmth,
+${SIGN_OFF}
+The Specimen Review`,
+                htmlBody: confirmationHtml_(firstName, titles, discipline, id)
             });
         }
 
@@ -122,6 +129,44 @@ https://thespecimenreview.org`
         console.error(err);
         return json_({ ok: false, error: String(err.message || err) });
     }
+}
+
+// ---------- the poet's confirmation email ----------
+
+function confirmationHtml_(firstName, titles, discipline, id) {
+    const ink = "#1E2620", moss = "#2F5D3A", faded = "#565D52";
+    const row = (label, value) =>
+        `<tr><td style="padding:3px 14px 3px 0;font-family:Georgia,serif;font-style:italic;color:${faded};white-space:nowrap;">${label}</td>
+             <td style="padding:3px 0;">${esc_(value)}</td></tr>`;
+    return `
+<div style="background:#ECEEE5;padding:28px 12px;">
+  <div style="max-width:520px;margin:0 auto;background:#F8F8F2;border:3px double #9AA592;padding:28px 30px;
+              font-family:'Courier New',Courier,monospace;font-size:15px;line-height:1.6;color:${ink};">
+    <p style="margin:0 0 16px;">Dear ${esc_(firstName)},</p>
+    <p style="margin:0 0 16px;">Thank you so much for sending your work to <em>The Specimen Review</em>.
+       It arrived safely, and we're really glad you thought of us.</p>
+
+    <table style="margin:0 0 18px;border-top:1px solid #BCCAA8;padding-top:8px;font-family:'Courier New',Courier,monospace;font-size:14px;color:${ink};">
+      ${row("Received", titles)}
+      ${row("Discipline", discipline)}
+      ${row("Submission no.", id)}
+    </table>
+
+    <p style="margin:0 0 16px;">Every submission is read with care by a real person. You'll hear from us
+       within 1&ndash;2 weeks. If your work finds a home somewhere else in the meantime,
+       congratulations! Just reply to this email to let us know.</p>
+    <p style="margin:0 0 22px;">Until then, you're welcome to
+       <a href="https://thespecimenreview.org/garden.html" style="color:${moss};">wander the Garden</a>.</p>
+
+    <p style="margin:0;">With warmth,<br>${esc_(SIGN_OFF)}<br>
+       <span style="font-family:Georgia,serif;font-size:17px;"><em>The Specimen Review</em></span></p>
+
+    <div style="text-align:center;margin-top:26px;">
+      <a href="https://thespecimenreview.org"><img src="${TREE_IMAGE}" width="80" alt="The Specimen Review tree"
+         style="display:inline-block;border:0;width:80px;height:auto;"></a>
+    </div>
+  </div>
+</div>`;
 }
 
 // ---------- helpers ----------

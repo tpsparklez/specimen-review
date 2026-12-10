@@ -87,6 +87,17 @@ document.querySelectorAll('[data-list="discipline"]').forEach(list => {
     }
 });
 
+// Field Notes page: every piece of prose, newest first.
+document.querySelectorAll('[data-list="fieldnotes"]').forEach(list => {
+    const notes = POEMS.filter(isProse).sort(newestFirst);
+    if (notes.length === 0) {
+        list.outerHTML = `<p class="empty">The first Field Notes arrive with Issue I.
+            Have a short story or essay? <a href="${ROOT}submit.html">Send it to us</a>.</p>`;
+        return;
+    }
+    list.innerHTML = notes.map(labelHTML).join("");
+});
+
 // Garden: one bed per discipline, with a count of poems.
 document.querySelectorAll('[data-list="beds"]').forEach(list => {
     list.innerHTML = DISCIPLINES.map(d => {

@@ -25,7 +25,8 @@ const DISCIPLINES = [
     { id: "neuroscience", name: "Neuroscience",     blurb: "Poems exploring the brain and cognition." },
     { id: "paleontology", name: "Paleontology",     blurb: "Poems digging into the history of life through fossils and ancient organisms." },
     { id: "physics",      name: "Physics",          blurb: "Poems investigating fundamental physics principles." },
-    { id: "zoology",      name: "Zoology",          blurb: "Poems analyzing animal morphology, behavior, physiology, and ecological dynamics." }
+    { id: "zoology",      name: "Zoology",          blurb: "Poems analyzing animal morphology, behavior, physiology, and ecological dynamics." },
+    { id: "uncatalogued", name: "Uncatalogued",     blurb: "Work that crosses fields or escapes them entirely: specimens awaiting classification." }
 ];
 
 // date is YEAR-MONTH-DAY. "no" is the specimen number shown on the label.

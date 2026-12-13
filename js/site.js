@@ -146,3 +146,34 @@ document.querySelectorAll('[data-blurb]').forEach(el => {
     const d = DISCIPLINES.find(x => x.id === el.dataset.blurb);
     if (d) el.textContent = d.blurb;
 });
+
+// Garden: leaves from the tree drift down behind the beds.
+// Each leaf gets its own shade of green, size, speed and sway.
+if (document.querySelector('[data-list="beds"]') &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const fall = document.createElement("div");
+    fall.className = "leaf-fall";
+    fall.setAttribute("aria-hidden", "true");
+    const random = (min, max) => min + Math.random() * (max - min);
+
+    for (let i = 0; i < 16; i++) {
+        const leaf = document.createElement("img");
+        leaf.src = `${ROOT}images/leaf${1 + (i % 3)}-sm.webp`;
+        leaf.alt = "";
+        leaf.className = "falling-leaf";
+        const duration = random(11, 26);                     // slower and faster leaves
+        leaf.style.cssText = [
+            `left: ${random(0, 100)}%`,
+            `width: ${random(12, 34)}px`,                     // small and large leaves
+            `animation-duration: ${duration}s, ${random(3, 6)}s`,
+            `animation-delay: -${random(0, duration)}s, -${random(0, 6)}s`,
+            `--drift: ${random(-90, 90)}px`,
+            `--spin: ${random(180, 540) * (Math.random() < 0.5 ? -1 : 1)}deg`,
+            // different greens: lighter, deeper, more yellow or more blue
+            `filter: hue-rotate(${random(-18, 22)}deg) saturate(${random(0.8, 1.5)}) brightness(${random(0.75, 1.3)})`,
+            `opacity: ${random(0.55, 0.95)}`
+        ].join(";");
+        fall.appendChild(leaf);
+    }
+    document.body.prepend(fall);
+}

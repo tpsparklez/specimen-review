@@ -213,6 +213,34 @@ main {
     .leaf { animation: none; opacity: 0; }
 }
 
+/* Garden: falling leaves sit behind the page content */
+.leaf-fall {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+.site-header, main, .site-footer { position: relative; z-index: 1; }
+
+.falling-leaf {
+    position: absolute;
+    top: -60px;
+    height: auto;
+    animation-name: leaf-fall, leaf-sway;
+    animation-timing-function: linear, ease-in-out;
+    animation-iteration-count: infinite, infinite;
+    animation-direction: normal, alternate;
+}
+@keyframes leaf-fall {
+    from { transform: translate(0, 0) rotate(0deg); }
+    to   { transform: translate(var(--drift), calc(100vh + 120px)) rotate(var(--spin)); }
+}
+@keyframes leaf-sway {
+    from { margin-left: -14px; }
+    to   { margin-left: 14px; }
+}
+
 /* ---------- Call for submissions box ---------- */
 .callout {
     display: block;

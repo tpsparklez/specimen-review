@@ -311,6 +311,8 @@ main {
 .search:focus { border-color: var(--moss); outline: none; box-shadow: 0 0 0 2px var(--lichen); }
 
 /* ---------- Garden ---------- */
+.beds + .callout { margin-top: 2.5rem; }
+
 .beds {
     list-style: none;
     margin: 2.5rem 0 0;
@@ -332,7 +334,8 @@ main {
     color: var(--ink);
     text-decoration: none;
 }
-.bed:hover { background: var(--sheet); color: var(--ink); }
+.bed { transition: background-color 0.25s ease; }
+.bed:hover, .bed:focus-visible { background: var(--tint, var(--sheet)); color: var(--ink); }
 .bed-name { font-family: var(--serif); font-size: 1.55rem; line-height: 1.1; }
 .bed:hover .bed-name { color: var(--moss); }
 .bed-count { margin-top: auto; font-size: 0.875rem; color: var(--faded); }

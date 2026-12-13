@@ -102,9 +102,13 @@ document.querySelectorAll('[data-list="fieldnotes"]').forEach(list => {
     list.innerHTML = notes.map(labelHTML).join("");
 });
 
+// Each bed glows a different soft pastel when you hover over it.
+const TINTS = ["#E4EFD9", "#F6E3E1", "#E3E8F5", "#F5EDD3", "#ECE2F2", "#DDEFEB",
+               "#F7E6D6", "#E9EDD2", "#E1ECF3", "#F2E1EA", "#E6F0DF", "#EFE8DC", "#E2E6EE", "#EDE7F4"];
+
 // Garden: one bed per discipline, with a count of poems.
 document.querySelectorAll('[data-list="beds"]').forEach(list => {
-    list.innerHTML = DISCIPLINES.map(d => {
+    list.innerHTML = DISCIPLINES.map((d, i) => {
         const pieces = LIVE.filter(p => p.discipline === d.id);
         const n = pieces.length;
         const poems = pieces.filter(p => !isProse(p)).length;
@@ -117,7 +121,7 @@ document.querySelectorAll('[data-list="beds"]').forEach(list => {
             : `<span class="sprouts" aria-hidden="true">${"❦".repeat(Math.min(n, 6))}</span>${parts.join(", ")}`;
         return `
             <li>
-                <a class="bed${n === 0 ? " is-fallow" : ""}" href="disciplines/${d.id}.html">
+                <a class="bed${n === 0 ? " is-fallow" : ""}" style="--tint: ${TINTS[i % TINTS.length]}" href="disciplines/${d.id}.html">
                     <span class="bed-name">${d.name}</span>
                     <span class="bed-count">${count}</span>
                 </a>

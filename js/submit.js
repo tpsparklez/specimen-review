@@ -92,9 +92,9 @@ function validate() {
 
 function fileProblem() {
     const file = fileInput.files[0];
-    if (!file) return "Attach your work as a PDF or Word file.";
-    if (!/\.(pdf|docx?)$/i.test(file.name)) return "Use a PDF or Word file (.pdf, .doc, or .docx).";
-    if (file.size > MAX_MB * 1024 * 1024) return `This file is over ${MAX_MB} MB. Try exporting a smaller PDF.`;
+    if (!file) return "Attach your work as a Word document.";
+    if (!/\.docx?$/i.test(file.name)) return "Please send a Word document (.doc or .docx). It keeps your spacing exactly as you set it.";
+    if (file.size > MAX_MB * 1024 * 1024) return `This file is over ${MAX_MB} MB. Try removing images or extra pages.`;
     return "";
 }
 
@@ -157,6 +157,7 @@ form.addEventListener("submit", async event => {
             email: form.email.value.trim(),
             bio: bio.value.trim(),
             titles: taggedTitles(),
+            kind: form.querySelector('input[name="kind"]:checked').value,
             discipline: form.discipline.value,
             simultaneous: form.simultaneous.checked,
             website: form.website.value,           // spam trap

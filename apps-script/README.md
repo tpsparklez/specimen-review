@@ -1,42 +1,79 @@
-# Turning on online submissions
+# Submissions inbox and publishing desk
 
-The form on `submit.html` sends each submission to a small Google Apps Script that runs under the
-**thespecimenreview@gmail.com** account. For every submission it:
+`Code.gs` runs under the **thespecimenreview@gmail.com** Google account. It does two jobs.
 
-- saves the manuscript in a Drive folder called **Specimen Review Submissions**
-- adds a row to a Google Sheet called **Specimen Review Submissions Log** (your tracker; there's a Status column)
-- emails you the details with the manuscript attached (hit Reply to answer the poet)
-- emails the poet a confirmation with their submission number (turn off with `SEND_CONFIRMATION_TO_POET = false`)
+**Receiving submissions.** For every submission from the website it saves the Word file to the
+Drive folder **Specimen Review Submissions**, adds a row to the **Submissions** tab of your Sheet,
+emails you the details with the file attached, and emails the writer a confirmation.
 
-It's free. One-time setup takes about five minutes.
+**Publishing.** From the **Publish** tab of the same Sheet you can put accepted work on the website
+without touching any code.
 
-## Setup
+---
 
-1. Sign in to Google as **thespecimenreview@gmail.com** and go to <https://script.google.com>.
-2. Click **New project**. Rename it "Specimen Review Submissions".
-3. Delete what's in `Code.gs` and paste in everything from `apps-script/Code.gs` in this repo. Save.
-4. In the function dropdown at the top, choose **setup** and click **Run**.
-   Google will ask for permission (Drive, Sheets, Gmail). Click through; if you see
-   "Google hasn't verified this app", choose **Advanced → Go to Specimen Review Submissions**.
-   This is expected for your own scripts.
-5. Click **Deploy → New deployment**. Click the gear and pick **Web app**. Set:
-   - *Execute as:* **Me**
-   - *Who has access:* **Anyone**
-   Click **Deploy** and copy the **Web app URL** (it ends in `/exec`).
-6. Open `js/submit.js` and paste that URL between the quotes:
-   ```js
-   const SUBMIT_URL = "https://script.google.com/macros/s/....../exec";
-   ```
-7. Commit and push. Send yourself a test submission.
+## Updating to this version (about 10 minutes, once)
 
-Until step 6 is done, the form still works: it opens an email to you with the details filled in.
+### 1. Paste in the new code
+1. Open your project at <https://script.google.com>.
+2. Replace everything in `Code.gs` with this file, and save.
 
-## If you change Code.gs later
+### 2. Make a GitHub key so the Sheet can publish
+1. Signed in to GitHub, go to <https://github.com/settings/personal-access-tokens/new>.
+2. **Token name:** Specimen Review publishing. **Expiration:** pick the longest option offered.
+3. **Repository access:** *Only select repositories* → `tpsparklez/specimen-review`.
+4. **Permissions → Repository permissions → Contents:** *Read and write*. Leave everything else alone.
+5. Click **Generate token** and copy it. (GitHub only shows it once.)
+6. Back in Apps Script, click the **gear (Project Settings)**, scroll to **Script properties**,
+   click **Add script property**. Property: `GITHUB_TOKEN`. Value: paste the token. Save.
 
-Go to **Deploy → Manage deployments**, click the pencil, choose **Version: New version**, and **Deploy**.
-The URL stays the same, so you don't need to touch `submit.js`.
+The key can only change this one website. Never paste it anywhere else. If it ever leaks, delete it on
+GitHub and make a new one.
+
+### 3. Run setup
+In the function dropdown at the top, choose **setup** and click **Run**. Google will ask for a few new
+permissions (Docs, and connecting to GitHub). Allow them.
+
+Setup reorganizes the **Submissions** tab (your existing rows are kept), adds the **Publish** tab,
+and turns on the Publish checkbox. It's safe to run again any time.
+
+### 4. Update the web app
+**Deploy → Manage deployments → pencil → Version: New version → Deploy.**
+Use the pencil, not "New deployment", so the link on the website stays the same.
+
+---
+
+## Day to day
+
+### Submissions tab
+Every submission is one row. Use the **Status** dropdown as you read
+(New → Reading → Maybe → Accepted / Declined). The colours let you scan the list at a glance.
+You can fix typos in any cell, and use **Notes** for your own comments.
+
+### Publishing a piece
+1. On the **Publish** tab, type the submission number (like `TSR-0004`) in the first empty row.
+   The row fills in, the submission is marked Accepted, and a **draft** Google Doc appears in the
+   **Specimen Review Drafts** folder.
+2. Click **Open draft**. Delete everything except the one piece you're publishing (writers often
+   send several poems in one file). Fix anything that needs fixing. Spacing and indents are kept.
+3. Check the row: Title, Writer, Form, Discipline, Bio. Edit any cell to fix a typo.
+4. Optional: set a **Publish date**. A future date (like your issue day) keeps the piece hidden on
+   the site until that day. Leave it blank to publish today.
+5. Tick **Publish**. The Status column says what happened, and **Page** links to the live page about a
+   minute later.
+
+**Several poems from one submission?** Use one row per poem: type the same submission number in
+another row, change the Title, and trim that row's draft to the other poem.
+
+**Fixing a typo after publishing:** change the row or the draft, then tick **Publish** again. It
+updates the same page.
+
+**Italics and bold** in the draft aren't carried over; everything is published as plain text with its
+spacing kept. If a piece needs italics, they can be added by hand on GitHub afterwards.
+
+### If something goes wrong
+The **Status** column explains it in plain words ("Not published: …"). The usual causes are a
+missing GitHub key (step 2) or an empty draft.
 
 ## Limits
-
 A free Gmail account can send about 100 emails a day from scripts. Each submission uses two
-(one to you, one to the poet), so that's roughly 50 submissions a day.
+(one to you, one to the writer), so that's roughly 50 submissions a day.

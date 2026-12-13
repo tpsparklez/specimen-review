@@ -33,7 +33,13 @@ Founded in 2025 by Tessa Schauermann, who serves as editor-in-chief alongside a 
    browser-sync start --server --files "**/*.html, css/*.css, js/*.js"
    ```
 
-## Publishing a new poem
+## Publishing from the Sheet (the easy way)
+
+Accepted work can be published straight from the **Publish** tab of the submissions Sheet:
+type the submission number, trim the draft Google Doc it makes, and tick **Publish**.
+See [`apps-script/README.md`](apps-script/README.md).
+
+## Publishing a new poem by hand
 
 1. Copy `poems/_template.html`, rename it (e.g. `poems/my-new-poem.html`), and paste the poem in.
    Spacing and line breaks are kept exactly as typed.

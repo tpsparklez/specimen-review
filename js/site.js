@@ -51,6 +51,10 @@ function labelHTML(poem) {
         </li>`;
 }
 
+// Pieces dated in the future (scheduled for an issue) stay hidden until that day.
+const TODAY = new Date().toLocaleDateString("en-CA");
+const LIVE = POEMS.filter(p => p.date <= TODAY);
+
 function newestFirst(a, b) {
     return b.date.localeCompare(a.date) || b.no - a.no;
 }
@@ -58,13 +62,13 @@ function newestFirst(a, b) {
 // Home page: the most recent poems.
 document.querySelectorAll('[data-list="latest"]').forEach(list => {
     const count = Number(list.dataset.count || 3);
-    list.innerHTML = [...POEMS].sort(newestFirst).slice(0, count).map(labelHTML).join("");
+    list.innerHTML = [...LIVE].sort(newestFirst).slice(0, count).map(labelHTML).join("");
 });
 
 // Discipline pages: every poem in that discipline, with search.
 document.querySelectorAll('[data-list="discipline"]').forEach(list => {
     const id = list.dataset.discipline;
-    const poems = POEMS.filter(p => p.discipline === id).sort(newestFirst);
+    const poems = LIVE.filter(p => p.discipline === id).sort(newestFirst);
     const search = document.getElementById("search");
 
     if (poems.length === 0) {
@@ -89,7 +93,7 @@ document.querySelectorAll('[data-list="discipline"]').forEach(list => {
 
 // Field Notes page: every piece of prose, newest first.
 document.querySelectorAll('[data-list="fieldnotes"]').forEach(list => {
-    const notes = POEMS.filter(isProse).sort(newestFirst);
+    const notes = LIVE.filter(isProse).sort(newestFirst);
     if (notes.length === 0) {
         list.outerHTML = `<p class="empty">The first Field Notes arrive with Issue I.
             Have a short story or essay? <a href="${ROOT}submit.html">Send it to us</a>.</p>`;
@@ -101,7 +105,7 @@ document.querySelectorAll('[data-list="fieldnotes"]').forEach(list => {
 // Garden: one bed per discipline, with a count of poems.
 document.querySelectorAll('[data-list="beds"]').forEach(list => {
     list.innerHTML = DISCIPLINES.map(d => {
-        const pieces = POEMS.filter(p => p.discipline === d.id);
+        const pieces = LIVE.filter(p => p.discipline === d.id);
         const n = pieces.length;
         const poems = pieces.filter(p => !isProse(p)).length;
         const notes = n - poems;

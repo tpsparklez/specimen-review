@@ -1,32 +1,72 @@
 /**
- * The Specimen Review — submission inbox
+ * The Specimen Review — submissions inbox and publishing desk
  *
- * Receives submissions from submit.html, then:
- *   1. saves the manuscript to a Google Drive folder,
- *   2. adds a row to a Google Sheet (your submissions log),
- *   3. emails the editor, with the manuscript attached,
- *   4. emails the poet a confirmation.
+ * 1. Receives submissions from submit.html: saves the Word file to Drive,
+ *    adds a row to the "Submissions" tab of your Sheet, emails you, and
+ *    emails the writer a confirmation.
+ * 2. Publishes accepted work from the "Publish" tab of the same Sheet:
+ *    type a submission number, trim the draft Google Doc it makes,
+ *    tick Publish, and the page goes live on thespecimenreview.org.
  *
  * Setup steps are in apps-script/README.md.
  */
 
+// ---------- Settings ----------
+
 const EDITOR_EMAIL = "thespecimenreview@gmail.com";
 const FOLDER_NAME  = "Specimen Review Submissions";
+const DRAFTS_NAME  = "Specimen Review Drafts";
 const SHEET_NAME   = "Specimen Review Submissions Log";
 const MAX_BYTES    = 10 * 1024 * 1024; // 10 MB
 const SEND_CONFIRMATION_TO_POET = true;
 const TREE_IMAGE   = "https://thespecimenreview.org/images/tree-email.png";
 
-const HEADERS = ["Received", "Number", "Name", "Email", "Discipline", "Titles",
-                 "Simultaneous", "Bio", "File", "Status"];
+const GITHUB_REPO   = "tpsparklez/specimen-review";
+const GITHUB_BRANCH = "main";
+const SITE          = "https://thespecimenreview.org/";
 
-/** Run this once from the editor. It creates the folder and sheet and asks for permission. */
+// Columns, by name. You can drag columns around in the Sheet; the script finds them by their header.
+const SUBMISSION_COLUMNS = ["Received", "Number", "Status", "Name", "Email", "Form", "Discipline",
+                            "Titles", "Bio", "Simultaneous", "File", "Notes"];
+const PUBLISH_COLUMNS    = ["Submission no.", "Title", "Writer", "Form", "Discipline", "Bio",
+                            "Draft", "Publish date", "Publish", "Status", "Page"];
+
+const STATUSES = ["New", "Reading", "Maybe", "Accepted", "Declined", "Withdrawn", "Published"];
+const FORMS    = ["Poetry", "Fiction", "Nonfiction"];
+
+// Discipline names (what the Sheet shows) and ids (what the website uses).
+// If you add a discipline to js/poems.js, add it here too.
+const DISCIPLINES = {
+    "Agriculture": "agriculture", "Archaeology": "archaeology", "Astrology": "astrology",
+    "Astronomy": "astronomy", "Biology": "biology", "Chemistry": "chemistry",
+    "Computer Science": "compsci", "Mathematics": "mathematics", "Medicine": "medicine",
+    "Neuroscience": "neuroscience", "Paleontology": "paleontology", "Physics": "physics",
+    "Zoology": "zoology", "Uncatalogued": "uncatalogued"
+};
+
+
+// ---------- One-time setup ----------
+
+/**
+ * Run this from the editor after pasting in a new version of this file.
+ * It organizes the Sheet, adds the Publish tab, and turns on the Publish checkbox.
+ */
 function setup() {
-    const sheet = getSheet_();
-    const folder = getFolder_();
-    Logger.log("Sheet: " + sheet.getParent().getUrl());
-    Logger.log("Folder: " + folder.getUrl());
+    const submissions = getSheet_();
+    getFolder_(FOLDER_NAME, "FOLDER_ID");
+    getFolder_(DRAFTS_NAME, "DRAFTS_ID");
+    organizeSubmissions_(submissions);
+    setUpPublishTab_(submissions.getParent());
+    setUpEditTrigger_(submissions.getParent());
+
+    Logger.log("Sheet: " + submissions.getParent().getUrl());
+    if (!PropertiesService.getScriptProperties().getProperty("GITHUB_TOKEN")) {
+        Logger.log("Reminder: add your GITHUB_TOKEN in Project Settings > Script properties before publishing.");
+    }
 }
+
+
+// ---------- Receiving submissions ----------
 
 /** Visiting the web app URL in a browser shows this, so you can check it's live. */
 function doGet() {
@@ -40,9 +80,14 @@ function doPost(e) {
         // Spam trap: bots fill hidden fields. Pretend it worked and do nothing.
         if (data.website) return json_({ ok: true, id: "TSR-0000" });
 
+        // The form tags prose titles like "[Fiction] My Story"; split that back apart.
+        let titles = clean_(data.titles, 500);
+        let form = FORMS.indexOf(data.kind) >= 0 ? data.kind : "Poetry";
+        const tag = titles.match(/^\[(Fiction|Nonfiction)\]\s*/);
+        if (tag) { form = tag[1]; titles = titles.slice(tag[0].length); }
+
         const name = clean_(data.name, 200);
         const email = clean_(data.email, 200);
-        const titles = clean_(data.titles, 500);
         const discipline = clean_(data.discipline, 100);
         const bio = clean_(data.bio, 1000);
         const simultaneous = data.simultaneous ? "Yes" : "No";
@@ -50,7 +95,7 @@ function doPost(e) {
         if (!name || !titles || !discipline) throw new Error("Some required fields are empty.");
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("The email address isn't valid.");
         if (!data.file || !data.file.data) throw new Error("No file was attached.");
-        if (!/\.(pdf|docx?)$/i.test(data.file.name)) throw new Error("The file must be a PDF or Word document.");
+        if (!/\.docx?$/i.test(data.file.name)) throw new Error("The file must be a Word document (.doc or .docx).");
 
         const bytes = Utilities.base64Decode(data.file.data);
         if (bytes.length > MAX_BYTES) throw new Error("The file is larger than 10 MB.");
@@ -61,49 +106,82 @@ function doPost(e) {
         let id, fileUrl, blob;
         try {
             const sheet = getSheet_();
-            id = "TSR-" + String(sheet.getLastRow()).padStart(4, "0");
+            id = nextSubmissionNumber_(sheet);
 
             const extension = data.file.name.split(".").pop().toLowerCase();
             const fileName = `${id} - ${name} - ${titles}`.replace(/[\\/:*?"<>|]/g, "").slice(0, 150) + "." + extension;
             blob = Utilities.newBlob(bytes, data.file.type, fileName);
-            fileUrl = getFolder_().createFile(blob).getUrl();
+            fileUrl = getFolder_(FOLDER_NAME, "FOLDER_ID").createFile(blob).getUrl();
 
-            sheet.appendRow([new Date(), id, name, email, discipline, titles, simultaneous, bio, fileUrl, "New"]);
+            appendByHeader_(sheet, {
+                "Received": new Date(), "Number": id, "Status": "New", "Name": name, "Email": email,
+                "Form": form, "Discipline": discipline, "Titles": titles, "Bio": bio,
+                "Simultaneous": simultaneous, "File": fileUrl, "Notes": ""
+            });
         } finally {
             lock.releaseLock();
         }
 
-        // Email to the editor. Hitting "Reply" goes straight to the poet.
-        MailApp.sendEmail({
-            to: EDITOR_EMAIL,
-            replyTo: email,
-            name: "Specimen Review Submissions",
-            subject: `New submission ${id}: ${titles} (${discipline})`,
-            htmlBody: `
-                <div style="font-family: Courier New, monospace; font-size: 14px; color: #1E2620;">
-                    <p><strong>${esc_(id)}</strong> arrived ${esc_(new Date().toLocaleString("en-US", { timeZone: Session.getScriptTimeZone() }))}.</p>
-                    <table cellpadding="4">
-                        <tr><td><em>Name</em></td><td>${esc_(name)}</td></tr>
-                        <tr><td><em>Email</em></td><td>${esc_(email)}</td></tr>
-                        <tr><td><em>Discipline</em></td><td>${esc_(discipline)}</td></tr>
-                        <tr><td><em>Titles</em></td><td>${esc_(titles)}</td></tr>
-                        <tr><td><em>Simultaneous</em></td><td>${simultaneous}</td></tr>
-                        <tr><td valign="top"><em>Bio</em></td><td>${esc_(bio) || "(none)"}</td></tr>
-                    </table>
-                    <p>The manuscript is attached and saved in Drive: <a href="${fileUrl}">open file</a>.</p>
-                    <p>Reply to this email to write back to ${esc_(name)}.</p>
-                </div>`,
-            attachments: [blob]
-        });
+        sendEditorEmail_(id, name, email, form, discipline, titles, bio, simultaneous, fileUrl, blob);
+        if (SEND_CONFIRMATION_TO_POET) sendConfirmation_(email, name, titles, discipline, id);
 
-        if (SEND_CONFIRMATION_TO_POET) {
-            const firstName = name.split(" ")[0];
-            MailApp.sendEmail({
-                to: email,
-                replyTo: EDITOR_EMAIL,
-                name: "The Specimen Review",
-                subject: `Thank you for your submission (${id})`,
-                body:
+        return json_({ ok: true, id: id });
+    } catch (err) {
+        console.error(err);
+        return json_({ ok: false, error: String(err.message || err) });
+    }
+}
+
+/** Numbers count up from the highest one already in the Sheet, so deleting rows never repeats a number. */
+function nextSubmissionNumber_(sheet) {
+    const props = PropertiesService.getScriptProperties();
+    let next = Number(props.getProperty("NEXT_NUMBER")) || 0;
+    if (!next) {
+        const col = headerMap_(sheet)["Number"];
+        const values = sheet.getLastRow() > 1 ? sheet.getRange(2, col, sheet.getLastRow() - 1, 1).getValues() : [];
+        const highest = values.reduce((max, [v]) => Math.max(max, Number(String(v).replace(/\D/g, "")) || 0), 0);
+        next = highest + 1;
+    }
+    props.setProperty("NEXT_NUMBER", String(next + 1));
+    return "TSR-" + String(next).padStart(4, "0");
+}
+
+
+// ---------- Emails ----------
+
+function sendEditorEmail_(id, name, email, form, discipline, titles, bio, simultaneous, fileUrl, blob) {
+    MailApp.sendEmail({
+        to: EDITOR_EMAIL,
+        replyTo: email,
+        name: "Specimen Review Submissions",
+        subject: `New submission ${id}: ${titles} (${form}, ${discipline})`,
+        htmlBody: `
+            <div style="font-family: Courier New, monospace; font-size: 14px; color: #1E2620;">
+                <p><strong>${esc_(id)}</strong> arrived ${esc_(new Date().toLocaleString("en-US", { timeZone: Session.getScriptTimeZone() }))}.</p>
+                <table cellpadding="4">
+                    <tr><td><em>Name</em></td><td>${esc_(name)}</td></tr>
+                    <tr><td><em>Email</em></td><td>${esc_(email)}</td></tr>
+                    <tr><td><em>Form</em></td><td>${esc_(form)}</td></tr>
+                    <tr><td><em>Discipline</em></td><td>${esc_(discipline)}</td></tr>
+                    <tr><td><em>Titles</em></td><td>${esc_(titles)}</td></tr>
+                    <tr><td><em>Simultaneous</em></td><td>${simultaneous}</td></tr>
+                    <tr><td valign="top"><em>Bio</em></td><td>${esc_(bio) || "(none)"}</td></tr>
+                </table>
+                <p>The manuscript is attached and saved in Drive: <a href="${fileUrl}">open file</a>.</p>
+                <p>Reply to this email to write back to ${esc_(name)}.</p>
+            </div>`,
+        attachments: [blob]
+    });
+}
+
+function sendConfirmation_(email, name, titles, discipline, id) {
+    const firstName = name.split(" ")[0];
+    MailApp.sendEmail({
+        to: email,
+        replyTo: EDITOR_EMAIL,
+        name: "The Specimen Review",
+        subject: `Thank you for your submission (${id})`,
+        body:
 `Dear ${firstName},
 
 Thank you so much for sending your work to The Specimen Review. We're really glad you thought of us.
@@ -118,22 +196,7 @@ Until then, you're welcome to wander the Garden: https://thespecimenreview.org/g
 
 With warmth,
 The Specimen Review`,
-                htmlBody: confirmationHtml_(firstName, titles, discipline, id)
-            });
-        }
-
-        return json_({ ok: true, id: id });
-    } catch (err) {
-        console.error(err);
-        return json_({ ok: false, error: String(err.message || err) });
-    }
-}
-
-// ---------- the poet's confirmation email ----------
-
-function confirmationHtml_(firstName, titles, discipline, id) {
-    // A plain email, like a normal one you'd write, with the tree underneath.
-    return `
+        htmlBody: `
 <div>
 <p>Dear ${esc_(firstName)},</p>
 <p>Thank you so much for sending your work to The Specimen Review. We're really glad you thought of us.</p>
@@ -146,33 +209,467 @@ function confirmationHtml_(firstName, titles, discipline, id) {
 <p>Until then, you're welcome to <a href="https://thespecimenreview.org/garden.html">wander the Garden</a>.</p>
 <p>With warmth,<br>The Specimen Review<br><a href="https://thespecimenreview.org">thespecimenreview.org</a></p>
 <p><a href="https://thespecimenreview.org"><img src="${TREE_IMAGE}" width="60" alt="The Specimen Review tree" style="border:0;width:60px;height:auto;"></a></p>
-</div>`;
+</div>`
+    });
 }
 
-// ---------- helpers ----------
+
+// ---------- Organizing the Sheet ----------
+
+/** Puts the Submissions tab in the standard column order, keeping every existing row. */
+function organizeSubmissions_(sheet) {
+    sheet.setName("Submissions");
+    const old = sheet.getDataRange().getValues();
+    const oldHeaders = old.length ? old[0].map(String) : [];
+    const alreadyOrganized = SUBMISSION_COLUMNS.every((h, i) => oldHeaders[i] === h);
+
+    if (!alreadyOrganized) {
+        const rows = old.slice(1).filter(r => r.some(v => v !== "")).map(r => {
+            const row = {};
+            oldHeaders.forEach((h, i) => { row[h] = r[i]; });
+            // Older rows stored prose as "[Fiction] Title" and had no Form column.
+            let titles = String(row["Titles"] || "");
+            const tag = titles.match(/^\[(Fiction|Nonfiction)\]\s*/);
+            row["Form"] = row["Form"] || (tag ? tag[1] : "Poetry");
+            if (tag) titles = titles.slice(tag[0].length);
+            row["Titles"] = titles;
+            if (row["Discipline"] === "Other / not sure") row["Discipline"] = "Uncatalogued";
+            row["Status"] = row["Status"] || "New";
+            return SUBMISSION_COLUMNS.map(h => row[h] === undefined ? "" : row[h]);
+        });
+        sheet.clear();
+        sheet.getRange(1, 1, 1, SUBMISSION_COLUMNS.length).setValues([SUBMISSION_COLUMNS]);
+        if (rows.length) sheet.getRange(2, 1, rows.length, SUBMISSION_COLUMNS.length).setValues(rows);
+    }
+
+    styleHeader_(sheet, SUBMISSION_COLUMNS.length);
+    const cols = headerMap_(sheet);
+    const rows = Math.max(sheet.getMaxRows() - 1, 1);
+    dropdown_(sheet.getRange(2, cols["Status"], rows), STATUSES);
+    dropdown_(sheet.getRange(2, cols["Form"], rows), FORMS);
+    dropdown_(sheet.getRange(2, cols["Discipline"], rows), Object.keys(DISCIPLINES));
+    sheet.getRange(2, cols["Received"], rows).setNumberFormat("mmm d, yyyy h:mm am/pm");
+    [["Received", 150], ["Number", 90], ["Status", 100], ["Name", 160], ["Email", 200], ["Form", 95],
+     ["Discipline", 130], ["Titles", 240], ["Bio", 320], ["Simultaneous", 95], ["File", 120], ["Notes", 240]]
+        .forEach(([h, w]) => sheet.setColumnWidth(cols[h], w));
+    sheet.getRange(2, cols["Titles"], rows).setWrap(true);
+    sheet.getRange(2, cols["Bio"], rows).setWrap(true);
+    sheet.getRange(2, cols["Notes"], rows).setWrap(true);
+
+    // Colour each row's Status so you can scan the list at a glance.
+    const statusRange = sheet.getRange(2, cols["Status"], rows);
+    const colours = { "New": "#FFF4C2", "Reading": "#E3ECF7", "Maybe": "#F3E6F7", "Accepted": "#D9EAD3",
+                      "Declined": "#EEEEEE", "Withdrawn": "#EEEEEE", "Published": "#B7D7A8" };
+    sheet.setConditionalFormatRules(Object.keys(colours).map(s =>
+        SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(s).setBackground(colours[s])
+            .setRanges([statusRange]).build()));
+}
+
+function setUpPublishTab_(spreadsheet) {
+    let sheet = spreadsheet.getSheetByName("Publish");
+    if (!sheet) sheet = spreadsheet.insertSheet("Publish");
+    if (String(sheet.getRange(1, 1).getValue()) !== PUBLISH_COLUMNS[0]) {
+        sheet.getRange(1, 1, 1, PUBLISH_COLUMNS.length).setValues([PUBLISH_COLUMNS]);
+    }
+    styleHeader_(sheet, PUBLISH_COLUMNS.length);
+    const cols = headerMap_(sheet);
+    const rows = Math.max(sheet.getMaxRows() - 1, 200);
+    if (sheet.getMaxRows() < rows + 1) sheet.insertRowsAfter(sheet.getMaxRows(), rows + 1 - sheet.getMaxRows());
+    dropdown_(sheet.getRange(2, cols["Form"], rows), FORMS);
+    dropdown_(sheet.getRange(2, cols["Discipline"], rows), Object.keys(DISCIPLINES));
+    sheet.getRange(2, cols["Publish"], rows).insertCheckboxes();
+    sheet.getRange(2, cols["Publish date"], rows).setNumberFormat("mmm d, yyyy");
+    [["Submission no.", 110], ["Title", 220], ["Writer", 160], ["Form", 95], ["Discipline", 130],
+     ["Bio", 300], ["Draft", 90], ["Publish date", 110], ["Publish", 70], ["Status", 260], ["Page", 120]]
+        .forEach(([h, w]) => sheet.setColumnWidth(cols[h], w));
+    sheet.getRange(2, cols["Bio"], rows).setWrap(true);
+    sheet.getRange(2, cols["Status"], rows).setWrap(true);
+    sheet.getRange(1, cols["Submission no."]).setNote(
+        "Type a submission number (like TSR-0004). The row fills in and a draft Google Doc is made.\n\n" +
+        "Open the draft, delete everything except the one piece you're publishing, fix anything that needs it, " +
+        "then tick Publish. To fix a typo later, edit the row or the draft and tick Publish again.");
+}
+
+/** The Publish checkbox works through this trigger. Safe to run more than once. */
+function setUpEditTrigger_(spreadsheet) {
+    const exists = ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === "onSheetEdit");
+    if (!exists) ScriptApp.newTrigger("onSheetEdit").forSpreadsheet(spreadsheet).onEdit().create();
+}
+
+
+// ---------- The Publish tab ----------
+
+/** Runs whenever someone edits the Sheet. Only the Publish tab does anything. */
+function onSheetEdit(e) {
+    const sheet = e.range.getSheet();
+    if (sheet.getName() !== "Publish" || e.range.getRow() < 2) return;
+    if (e.range.getNumRows() > 1 || e.range.getNumColumns() > 1) return;
+
+    const cols = headerMap_(sheet);
+    const row = e.range.getRow();
+    const col = e.range.getColumn();
+
+    if (col === cols["Submission no."] && e.range.getValue()) {
+        try {
+            fillFromSubmission_(sheet, row, cols);
+        } catch (err) {
+            setCell_(sheet, row, cols["Status"], "Couldn't make the draft: " + (err.message || err));
+        }
+    } else if (col === cols["Publish"] && e.range.getValue() === true) {
+        const lock = LockService.getScriptLock();
+        lock.waitLock(60000);
+        try {
+            publishRow_(sheet, row, cols);
+        } catch (err) {
+            setCell_(sheet, row, cols["Status"], "Not published: " + (err.message || err));
+        } finally {
+            sheet.getRange(row, cols["Publish"]).setValue(false);
+            lock.releaseLock();
+        }
+    }
+}
+
+/** Fills a Publish row from the Submissions tab and makes an editable draft Google Doc. */
+function fillFromSubmission_(sheet, row, cols) {
+    const number = String(sheet.getRange(row, cols["Submission no."]).getValue()).trim().toUpperCase();
+    const submissions = getSheet_();
+    const sub = findSubmission_(submissions, number);
+    if (!sub) {
+        setCell_(sheet, row, cols["Status"], `Couldn't find ${number} in the Submissions tab.`);
+        return;
+    }
+    const firstTitle = String(sub.values["Titles"]).split(",")[0].trim();
+    const set = (h, v) => { if (!sheet.getRange(row, cols[h]).getValue()) setCell_(sheet, row, cols[h], v); };
+    set("Title", firstTitle);
+    set("Writer", sub.values["Name"]);
+    set("Form", sub.values["Form"] || "Poetry");
+    set("Discipline", sub.values["Discipline"]);
+    set("Bio", sub.values["Bio"]);
+
+    setCell_(sheet, row, cols["Status"], "Making a draft…");
+    const draftUrl = makeDraft_(sub.values["File"], `${number} - ${firstTitle} (draft)`);
+    sheet.getRange(row, cols["Draft"]).setFormula(`=HYPERLINK("${draftUrl}", "Open draft")`);
+    setCell_(sheet, row, cols["Status"],
+        "Draft ready. Open it, keep only this piece, then tick Publish. (Set a publish date to schedule it.)");
+
+    // Mark the submission as accepted if it hasn't been already.
+    const status = String(sub.values["Status"]);
+    if (["", "New", "Reading", "Maybe"].indexOf(status) >= 0) {
+        submissions.getRange(sub.row, headerMap_(submissions)["Status"]).setValue("Accepted");
+    }
+}
+
+/** Copies the writer's Word file into a Google Doc in the Drafts folder, keeping its spacing. */
+function makeDraft_(fileUrl, name) {
+    const match = String(fileUrl).match(/[-\w]{25,}/);
+    if (!match) throw new Error("this submission has no file link.");
+    const response = UrlFetchApp.fetch(`https://www.googleapis.com/drive/v3/files/${match[0]}/copy`, {
+        method: "post",
+        contentType: "application/json",
+        headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() },
+        payload: JSON.stringify({
+            name: name,
+            mimeType: "application/vnd.google-apps.document",
+            parents: [getFolder_(DRAFTS_NAME, "DRAFTS_ID").getId()]
+        }),
+        muteHttpExceptions: true
+    });
+    if (response.getResponseCode() >= 300) throw new Error("Google Drive said " + response.getContentText());
+    return "https://docs.google.com/document/d/" + JSON.parse(response.getContentText()).id + "/edit";
+}
+
+/** Builds the page from the row and its draft, and saves it to the website. */
+function publishRow_(sheet, row, cols) {
+    const get = h => sheet.getRange(row, cols[h]).getValue();
+    const title = String(get("Title")).trim();
+    const writer = String(get("Writer")).trim();
+    const formName = String(get("Form")).trim() || "Poetry";
+    const disciplineName = String(get("Discipline")).trim();
+    const bio = String(get("Bio")).trim();
+    const draftFormula = sheet.getRange(row, cols["Draft"]).getFormula() || String(get("Draft"));
+    const draftId = (draftFormula.match(/\/d\/([-\w]{25,})/) || [])[1];
+
+    if (!title || !writer) throw new Error("add a Title and Writer first.");
+    if (!DISCIPLINES[disciplineName]) throw new Error("choose a Discipline from the dropdown.");
+    if (!draftId) throw new Error("there's no draft yet. Type the submission number first.");
+
+    const dateValue = get("Publish date");
+    const date = dateValue instanceof Date
+        ? Utilities.formatDate(dateValue, Session.getScriptTimeZone(), "yyyy-MM-dd")
+        : Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
+    if (!dateValue) sheet.getRange(row, cols["Publish date"]).setValue(new Date());
+
+    const text = cleanDraftText_(DocumentApp.openById(draftId).getBody().getText(), title);
+    if (!text) throw new Error("the draft is empty.");
+
+    setCell_(sheet, row, cols["Status"], "Publishing…");
+
+    // Reuse this row's page if it was published before (so fixing a typo updates the same page).
+    const pageFormula = sheet.getRange(row, cols["Page"]).getFormula() || String(get("Page"));
+    const catalog = githubGet_("js/poems.js");
+    const piece = {
+        title: title, author: writer, discipline: DISCIPLINES[disciplineName],
+        disciplineName: disciplineName, date: date,
+        form: formName === "Poetry" ? "" : formName.toLowerCase(),
+        bio: bio, text: text
+    };
+    piece.folder = piece.form ? "field-notes/" : "poems/";
+    piece.file = (pageFormula.match(/[^/"]+\.html/) || [])[0] || uniqueFileName_(title, catalog.content);
+
+    const updated = updateCatalog_(catalog.content, piece);
+    piece.no = updated.no;
+
+    const pagePath = piece.folder + piece.file;
+    const existing = githubGet_(pagePath, true);
+    githubPut_(pagePath, buildPage_(piece), existing && existing.sha, `Publish ${title} by ${writer}`);
+    githubPut_("js/poems.js", updated.content, catalog.sha, `Catalog: ${title}`);
+
+    const sitemap = githubGet_("sitemap.xml");
+    const url = SITE + pagePath;
+    if (sitemap.content.indexOf(url) < 0) {
+        githubPut_("sitemap.xml", sitemap.content.replace("</urlset>", `  <url><loc>${url}</loc></url>\n</urlset>`),
+                   sitemap.sha, `Sitemap: ${title}`);
+    }
+
+    sheet.getRange(row, cols["Page"]).setFormula(`=HYPERLINK("${url}", "${piece.file}")`);
+    const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
+    setCell_(sheet, row, cols["Status"], date > today
+        ? `Scheduled: appears on the site on ${date}.`
+        : "Published. Live in a minute or two.");
+
+    const submissions = getSheet_();
+    const sub = findSubmission_(submissions, String(get("Submission no.")).trim().toUpperCase());
+    if (sub) submissions.getRange(sub.row, headerMap_(submissions)["Status"]).setValue("Published");
+}
+
+
+// ---------- Building pages ----------
+
+/** Tidies the draft's text: normal line breaks, and drops the title if the draft starts with it. */
+function cleanDraftText_(text, title) {
+    let lines = String(text).replace(/\r\n?|\u000b/g, "\n").split("\n");
+    while (lines.length && !lines[0].trim()) lines.shift();
+    if (lines.length && lines[0].trim().toLowerCase() === title.trim().toLowerCase()) lines.shift();
+    while (lines.length && !lines[0].trim()) lines.shift();
+    return lines.join("\n").replace(/\s+$/, "");
+}
+
+function uniqueFileName_(title, catalogText) {
+    const slug = title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "untitled";
+    let name = slug + ".html", n = 2;
+    while (catalogText.indexOf(`"${name}"`) >= 0) name = `${slug}-${n++}.html`;
+    return name;
+}
+
+/** Adds the piece to js/poems.js, or updates its line if it's already there. */
+function updateCatalog_(content, piece) {
+    const start = content.indexOf("const POEMS = [");
+    const end = content.indexOf("];", start);
+    if (start < 0 || end < 0) throw new Error("couldn't read js/poems.js.");
+    const block = content.slice(start, end);
+    const entries = block.split("\n").filter(line => /^\s*\{.*\}\s*,?\s*$/.test(line))
+                         .map(line => line.trim().replace(/,$/, ""));
+
+    const nos = entries.map(e => Number((e.match(/no:\s*(\d+)/) || [])[1]) || 0);
+    const index = entries.findIndex(e => e.indexOf(`file: "${piece.file}"`) >= 0);
+    const no = index >= 0 ? nos[index] : Math.max(0, ...nos) + 1;
+
+    const q = JSON.stringify;
+    let line = `{ no: ${no}, title: ${q(piece.title)}, author: ${q(piece.author)}, discipline: ${q(piece.discipline)}, ` +
+               `date: ${q(piece.date)}, file: ${q(piece.file)}`;
+    if (piece.form) line += `, form: ${q(piece.form)}`;
+    line += " }";
+
+    if (index >= 0) entries[index] = line; else entries.push(line);
+    const newBlock = "const POEMS = [\n" + entries.map(e => "    " + e).join(",\n") + "\n";
+    return { content: content.slice(0, start) + newBlock + content.slice(end), no: no };
+}
+
+function buildPage_(p) {
+    const isProse = !!p.form;
+    const pageUrl = SITE + p.folder + p.file;
+    const description = `“${p.title}” by ${p.author}, published in The Specimen Review.`;
+    const back = p.discipline === "uncatalogued"
+        ? (isProse ? "More uncatalogued work" : "More uncatalogued poems")
+        : `More ${p.disciplineName} ${isProse ? "work" : "poems"}`;
+    const ld = {
+        "@context": "https://schema.org", "@type": "CreativeWork",
+        "genre": isProse ? (p.form === "fiction" ? "Fiction" : "Nonfiction") : "Poetry",
+        "name": p.title, "author": { "@type": "Person", "name": p.author },
+        "datePublished": p.date, "url": pageUrl,
+        "isPartOf": { "@type": "WebSite", "name": "The Specimen Review", "url": SITE }
+    };
+    const body = isProse
+        ? `<div class="prose-text">\n` +
+          p.text.split(/\n+/).filter(s => s.trim()).map(s => `            <p>${esc_(s.trim())}</p>`).join("\n") +
+          `\n        </div>`
+        : `<div class="poem-text">${esc_(p.text)}</div>`;
+    const bio = p.bio ? `
+    <section class="author-bio" aria-labelledby="bio-heading">
+        <h2 id="bio-heading">About ${esc_(p.author)}</h2>
+        <p>${esc_(p.bio)}</p>
+    </section>
+` : "";
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${esc_(p.title)} — The Specimen Review</title>
+    <meta name="description" content="${esc_(description)}">
+    <meta property="og:title" content="${esc_(p.title)} — The Specimen Review">
+    <meta property="og:description" content="${esc_(description)}">
+    <meta property="og:image" content="https://thespecimenreview.org/images/tree.webp">
+    <link rel="canonical" href="${pageUrl}">
+    <link rel="icon" href="../images/leaf2-sm.webp">
+    <link rel="preload" href="../fonts/im-fell-english-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../fonts/courier-prime-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../css/style.css">
+    <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
+</head>
+<body data-root="../">
+
+<a class="visually-hidden" href="#main">Skip to content</a>
+
+<header class="site-header">
+    <a class="wordmark" href="../index.html">The Specimen Review</a>
+    <nav class="site-nav" aria-label="Main">
+        <ul>
+            <li><a href="../garden.html">Garden</a></li>
+            <li><a href="../issue1.html">Issues</a></li>
+            <li><a href="../about.html">About</a></li>
+            <li><a href="../submit.html" class="nav-submit">Submit</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main id="main" class="poem-page${isProse ? " prose-page" : ""}">
+    <a class="back" href="../disciplines/${p.discipline}.html">${esc_(back)}</a>
+
+    <article>
+        <h1>${esc_(p.title)}</h1>
+        <p class="poem-byline">by ${esc_(p.author)}</p>
+
+${body}
+    </article>
+
+    <div class="poem-label" data-poem-label></div>
+${bio}</main>
+
+<footer class="site-footer">
+    <p>&copy; ${p.date.slice(0, 4)} <em>The Specimen Review</em>. All work &copy; its respective authors.</p>
+    <p><a href="mailto:thespecimenreview@gmail.com">thespecimenreview@gmail.com</a></p>
+</footer>
+
+<script src="../js/poems.js"></script>
+<script src="../js/site.js"></script>
+</body>
+</html>
+`;
+}
+
+
+// ---------- GitHub ----------
+
+function githubToken_() {
+    const token = PropertiesService.getScriptProperties().getProperty("GITHUB_TOKEN");
+    if (!token) throw new Error("add your GITHUB_TOKEN in Project Settings > Script properties.");
+    return token;
+}
+
+function githubGet_(path, allowMissing) {
+    const response = UrlFetchApp.fetch(
+        `https://api.github.com/repos/${GITHUB_REPO}/contents/${path}?ref=${GITHUB_BRANCH}`,
+        { headers: { Authorization: "Bearer " + githubToken_(), Accept: "application/vnd.github+json" },
+          muteHttpExceptions: true });
+    if (response.getResponseCode() === 404 && allowMissing) return null;
+    if (response.getResponseCode() >= 300) throw new Error(`GitHub said ${response.getResponseCode()} for ${path}.`);
+    const data = JSON.parse(response.getContentText());
+    const content = Utilities.newBlob(Utilities.base64Decode(data.content.replace(/\n/g, ""))).getDataAsString("UTF-8");
+    return { content: content, sha: data.sha };
+}
+
+function githubPut_(path, content, sha, message) {
+    const payload = { message: message, branch: GITHUB_BRANCH,
+                      content: Utilities.base64Encode(content, Utilities.Charset.UTF_8) };
+    if (sha) payload.sha = sha;
+    const response = UrlFetchApp.fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${path}`, {
+        method: "put", contentType: "application/json", payload: JSON.stringify(payload),
+        headers: { Authorization: "Bearer " + githubToken_(), Accept: "application/vnd.github+json" },
+        muteHttpExceptions: true });
+    if (response.getResponseCode() >= 300) {
+        throw new Error(`GitHub wouldn't save ${path} (${response.getResponseCode()}). Check the token's permissions.`);
+    }
+}
+
+
+// ---------- Helpers ----------
 
 function getSheet_() {
     const props = PropertiesService.getScriptProperties();
-    let id = props.getProperty("SHEET_ID");
+    const id = props.getProperty("SHEET_ID");
     let spreadsheet = id ? SpreadsheetApp.openById(id) : null;
     if (!spreadsheet) {
         spreadsheet = SpreadsheetApp.create(SHEET_NAME);
-        const sheet = spreadsheet.getSheets()[0];
-        sheet.appendRow(HEADERS);
-        sheet.setFrozenRows(1);
-        sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold");
+        spreadsheet.getSheets()[0].getRange(1, 1, 1, SUBMISSION_COLUMNS.length).setValues([SUBMISSION_COLUMNS]);
         props.setProperty("SHEET_ID", spreadsheet.getId());
     }
-    return spreadsheet.getSheets()[0];
+    return spreadsheet.getSheetByName("Submissions") || spreadsheet.getSheets()[0];
 }
 
-function getFolder_() {
+function getFolder_(name, key) {
     const props = PropertiesService.getScriptProperties();
-    const id = props.getProperty("FOLDER_ID");
+    const id = props.getProperty(key);
     if (id) return DriveApp.getFolderById(id);
-    const folder = DriveApp.createFolder(FOLDER_NAME);
-    props.setProperty("FOLDER_ID", folder.getId());
+    const folder = DriveApp.createFolder(name);
+    props.setProperty(key, folder.getId());
     return folder;
+}
+
+/** { "Header name": column number } for the first row of a tab. */
+function headerMap_(sheet) {
+    const headers = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), 1)).getValues()[0];
+    const map = {};
+    headers.forEach((h, i) => { if (h) map[String(h)] = i + 1; });
+    return map;
+}
+
+function appendByHeader_(sheet, values) {
+    const cols = headerMap_(sheet);
+    const width = Math.max(...Object.keys(cols).map(h => cols[h]));
+    const row = new Array(width).fill("");
+    Object.keys(values).forEach(h => { if (cols[h]) row[cols[h] - 1] = values[h]; });
+    sheet.appendRow(row);
+}
+
+function findSubmission_(sheet, number) {
+    const data = sheet.getDataRange().getValues();
+    const headers = data[0].map(String);
+    const numberCol = headers.indexOf("Number");
+    for (let r = 1; r < data.length; r++) {
+        if (String(data[r][numberCol]).trim().toUpperCase() === number) {
+            const values = {};
+            headers.forEach((h, i) => { values[h] = data[r][i]; });
+            return { row: r + 1, values: values };
+        }
+    }
+    return null;
+}
+
+function styleHeader_(sheet, width) {
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, width).setFontWeight("bold").setBackground("#ECEEE5");
+}
+
+function dropdown_(range, options) {
+    range.setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(options, true)
+        .setAllowInvalid(true).build());
+}
+
+function setCell_(sheet, row, col, value) {
+    sheet.getRange(row, col).setValue(value);
 }
 
 function clean_(value, max) {

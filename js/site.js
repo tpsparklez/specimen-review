@@ -102,9 +102,10 @@ document.querySelectorAll('[data-list="fieldnotes"]').forEach(list => {
     list.innerHTML = notes.map(labelHTML).join("");
 });
 
-// Each bed glows a different soft pastel when you hover over it.
-const TINTS = ["#E4EFD9", "#F6E3E1", "#E3E8F5", "#F5EDD3", "#ECE2F2", "#DDEFEB",
-               "#F7E6D6", "#E9EDD2", "#E1ECF3", "#F2E1EA", "#E6F0DF", "#EFE8DC", "#E2E6EE", "#EDE7F4"];
+// Each bed glows a different shade of green when you hover over it:
+// sage, moss, mint, fern, pistachio, celadon, olive, seafoam, lichen...
+const TINTS = ["#DCE8D2", "#CFE3C6", "#E1EED8", "#D3E6D8", "#E4EBCB", "#CFE2D6", "#DFE5C8",
+               "#D6EBDF", "#E6EED9", "#D9E4C4", "#CDE0CF", "#E2EAD3", "#D5E8CB", "#DDE9DC"];
 
 // Garden: one bed per discipline, with a count of poems.
 document.querySelectorAll('[data-list="beds"]').forEach(list => {

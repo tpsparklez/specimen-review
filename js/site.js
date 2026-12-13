@@ -147,21 +147,26 @@ document.querySelectorAll('[data-blurb]').forEach(el => {
     if (d) el.textContent = d.blurb;
 });
 
-// Garden: leaves from the tree drift down behind the beds.
+// Garden: leaves from the tree drift down the page, starting at the line under the header
+// and passing behind the beds. They belong to the page, so they scroll with it.
 // Each leaf gets its own shade of green, size, speed and sway.
-if (document.querySelector('[data-list="beds"]') &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+const gardenMain = document.querySelector('[data-list="beds"]') && document.querySelector("main");
+if (gardenMain && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const fall = document.createElement("div");
     fall.className = "leaf-fall";
     fall.setAttribute("aria-hidden", "true");
-    const random = (min, max) => min + Math.random() * (max - min);
+    gardenMain.classList.add("has-leaves");
+    gardenMain.prepend(fall);
 
-    for (let i = 0; i < 16; i++) {
+    const random = (min, max) => min + Math.random() * (max - min);
+    const height = () => gardenMain.offsetHeight;
+
+    for (let i = 0; i < 18; i++) {
         const leaf = document.createElement("img");
         leaf.src = `${ROOT}images/leaf${1 + (i % 3)}-sm.webp`;
         leaf.alt = "";
         leaf.className = "falling-leaf";
-        const duration = random(11, 26);                     // slower and faster leaves
+        const duration = height() / random(45, 120);          // slower and faster leaves
         leaf.style.cssText = [
             `left: ${random(0, 100)}%`,
             `width: ${random(12, 34)}px`,                     // small and large leaves
@@ -175,5 +180,9 @@ if (document.querySelector('[data-list="beds"]') &&
         ].join(";");
         fall.appendChild(leaf);
     }
-    document.body.prepend(fall);
+
+    // The leaves fall the full length of the page content.
+    const setFall = () => fall.style.setProperty("--fall", `${height() + 60}px`);
+    setFall();
+    window.addEventListener("resize", setFall);
 }

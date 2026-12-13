@@ -213,19 +213,20 @@ main {
     .leaf { animation: none; opacity: 0; }
 }
 
-/* Garden: falling leaves sit behind the page content */
+/* Garden: falling leaves start at the line under the header and pass behind the page content */
+main.has-leaves { position: relative; }
+main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
 .leaf-fall {
-    position: fixed;
+    position: absolute;
     inset: 0;
-    overflow: hidden;
+    overflow: hidden;          /* hides the leaves above the header line and below the footer line */
     pointer-events: none;
     z-index: 0;
 }
-.site-header, main, .site-footer { position: relative; z-index: 1; }
 
 .falling-leaf {
     position: absolute;
-    top: -60px;
+    top: -50px;
     height: auto;
     animation-name: leaf-fall, leaf-sway;
     animation-timing-function: linear, ease-in-out;
@@ -234,12 +235,13 @@ main {
 }
 @keyframes leaf-fall {
     from { transform: translate(0, 0) rotate(0deg); }
-    to   { transform: translate(var(--drift), calc(100vh + 120px)) rotate(var(--spin)); }
+    to   { transform: translate(var(--drift), var(--fall, 100vh)) rotate(var(--spin)); }
 }
 @keyframes leaf-sway {
     from { margin-left: -14px; }
     to   { margin-left: 14px; }
 }
+
 
 /* ---------- Call for submissions box ---------- */
 .callout {
@@ -362,7 +364,7 @@ main {
     color: var(--ink);
     text-decoration: none;
 }
-.bed { transition: background-color 0.25s ease; }
+.bed { transition: background-color 0.25s ease; background: var(--paper); }
 .bed:hover, .bed:focus-visible { background: var(--tint, var(--sheet)); color: var(--ink); }
 .bed-name { font-family: var(--serif); font-size: 1.55rem; line-height: 1.1; }
 .bed:hover .bed-name { color: var(--moss); }

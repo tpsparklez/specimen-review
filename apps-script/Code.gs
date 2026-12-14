@@ -399,7 +399,10 @@ function publishRow_(sheet, row, cols) {
         : Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
     if (!dateValue) sheet.getRange(row, cols["Publish date"]).setValue(new Date());
 
-    const lines = trimDraftLines_(draftLines_(DocumentApp.openById(draftId).getBody()), title);
+    const doc = DocumentApp.openById(draftId);
+    const parts = splitNotes_(trimDraftLines_(draftLines_(doc.getBody()), title));
+    const lines = parts.lines;
+    const notes = parts.notes.concat(doc.getFootnotes().map(f => esc_(f.getFootnoteContents().getText().trim())).filter(Boolean));
     if (!lines.length) throw new Error("the draft is empty.");
 
     setCell_(sheet, row, cols["Status"], "Publishing…");
@@ -411,7 +414,7 @@ function publishRow_(sheet, row, cols) {
         title: title, author: writer, discipline: DISCIPLINES[disciplineName],
         disciplineName: disciplineName, date: date,
         form: formName === "Poetry" ? "" : formName.toLowerCase(),
-        bio: bio, lines: lines
+        bio: bio, lines: lines, notes: notes
     };
     piece.folder = piece.form ? "field-notes/" : "poems/";
     piece.file = (pageFormula.match(/[^/"]+\.html/) || [])[0] || uniqueFileName_(title, catalog.content);
@@ -514,6 +517,24 @@ function trimDraftLines_(lines, title) {
     return lines.map(l => ({ text: l.text, html: l.html.replace(/\s+$/, "") }));
 }
 
+/**
+ * Splits off a note at the end of the draft. The note starts at a line that says
+ * "NOTE:" or "Notes:" (any capitalization); everything after it is the note.
+ * Returns { lines: the poem, notes: [html paragraphs] }.
+ */
+function splitNotes_(lines) {
+    const marker = /^\s*notes?\s*:/i;
+    const at = lines.findIndex(l => marker.test(l.text));
+    if (at < 0) return { lines: lines, notes: [] };
+    const notes = [];
+    const rest = lines[at].html.replace(/^(\s*(?:<(?:em|strong)>)*)\s*notes?\s*:\s*/i, "$1").trim();
+    if (rest.replace(/<[^>]+>/g, "").trim()) notes.push(rest);
+    lines.slice(at + 1).forEach(l => { if (l.text.trim()) notes.push(l.html.trim()); });
+    const poem = lines.slice(0, at);
+    while (poem.length && !poem[poem.length - 1].text.trim()) poem.pop();
+    return { lines: poem, notes: notes };
+}
+
 function uniqueFileName_(title, catalogText) {
     const slug = title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
         .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "untitled";
@@ -565,6 +586,12 @@ function buildPage_(p) {
           p.lines.filter(l => l.text.trim()).map(l => `            <p>${l.html.trim()}</p>`).join("\n") +
           `\n        </div>`
         : `<div class="poem-text">${p.lines.map(l => l.html).join("\n")}</div>`;
+    const notes = p.notes && p.notes.length ? `
+    <aside class="poem-notes" aria-label="${p.notes.length > 1 ? "Notes" : "Note"}">
+        <h2>${p.notes.length > 1 ? "Notes" : "Note"}</h2>
+${p.notes.map(n => `        <p>${n}</p>`).join("\n")}
+    </aside>
+` : "";
     const bio = p.bio ? `
     <section class="author-bio" aria-labelledby="bio-heading">
         <h2 id="bio-heading">About ${esc_(p.author)}</h2>
@@ -614,7 +641,7 @@ function buildPage_(p) {
 
 ${body}
     </article>
-
+${notes}
     <div class="poem-label" data-poem-label></div>
 ${bio}</main>
 

@@ -407,6 +407,26 @@ main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
 .prose-text p { margin: 0 0 1.2em; max-width: none; }
 .prose-text p + p { text-indent: 1.5em; margin-top: -0.6em; }
 
+/* Notes under a poem: smaller and lighter, set apart by a short rule */
+.poem-notes {
+    margin-top: 2.5rem;
+    padding-top: 0.9rem;
+    max-width: 36rem;
+    border-top: 1px solid var(--rule);
+    width: fit-content;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--faded);
+}
+.poem-notes h2 {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.05rem;
+    margin: 0 0 0.3rem;
+    color: var(--faded);
+}
+.poem-notes p { margin: 0 0 0.6em; }
+
 .poem-label {
     margin-top: 3.5rem;
     max-width: 24rem;

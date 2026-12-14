@@ -559,7 +559,7 @@ ${body}
 ${bio}</main>
 
 <footer class="site-footer">
-    <p>&copy; ${p.date.slice(0, 4)} <em>The Specimen Review</em>. All work &copy; its respective authors.</p>
+    <p>&copy; 2025 <em>The Specimen Review</em>. All work &copy; its respective authors.</p>
     <p><a href="mailto:thespecimenreview@gmail.com">thespecimenreview@gmail.com</a></p>
 </footer>
 

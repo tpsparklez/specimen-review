@@ -399,8 +399,8 @@ function publishRow_(sheet, row, cols) {
         : Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
     if (!dateValue) sheet.getRange(row, cols["Publish date"]).setValue(new Date());
 
-    const text = cleanDraftText_(DocumentApp.openById(draftId).getBody().getText(), title);
-    if (!text) throw new Error("the draft is empty.");
+    const lines = trimDraftLines_(draftLines_(DocumentApp.openById(draftId).getBody()), title);
+    if (!lines.length) throw new Error("the draft is empty.");
 
     setCell_(sheet, row, cols["Status"], "Publishing…");
 
@@ -411,7 +411,7 @@ function publishRow_(sheet, row, cols) {
         title: title, author: writer, discipline: DISCIPLINES[disciplineName],
         disciplineName: disciplineName, date: date,
         form: formName === "Poetry" ? "" : formName.toLowerCase(),
-        bio: bio, text: text
+        bio: bio, lines: lines
     };
     piece.folder = piece.form ? "field-notes/" : "poems/";
     piece.file = (pageFormula.match(/[^/"]+\.html/) || [])[0] || uniqueFileName_(title, catalog.content);
@@ -445,13 +445,73 @@ function publishRow_(sheet, row, cols) {
 
 // ---------- Building pages ----------
 
-/** Tidies the draft's text: normal line breaks, and drops the title if the draft starts with it. */
-function cleanDraftText_(text, title) {
-    let lines = String(text).replace(/\r\n?|\u000b/g, "\n").split("\n");
-    while (lines.length && !lines[0].trim()) lines.shift();
-    if (lines.length && lines[0].trim().toLowerCase() === title.trim().toLowerCase()) lines.shift();
-    while (lines.length && !lines[0].trim()) lines.shift();
-    return lines.join("\n").replace(/\s+$/, "");
+/**
+ * Reads the draft line by line, keeping what Word and Google Docs store as formatting:
+ * paragraph indents become spaces, extra paragraph spacing becomes a blank line between
+ * stanzas, and italic and bold text stay italic and bold.
+ * Returns [{ text, html }] — one entry per line of the poem.
+ */
+function draftLines_(body) {
+    const paragraphs = body.getParagraphs();
+    const SPACE = 7.2;  // one typewriter character is about 7.2 points wide at 12 pt
+
+    // How much space usually sits between lines; anything clearly more is a stanza break.
+    const gaps = paragraphs.map((p, i) => (p.getSpacingBefore() || 0) + (i ? (paragraphs[i - 1].getSpacingAfter() || 0) : 0));
+    const counts = {};
+    gaps.slice(1).forEach(g => { counts[g] = (counts[g] || 0) + 1; });
+    const usual = Number(Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || 0);
+
+    const lines = [];
+    paragraphs.forEach((p, i) => {
+        const text = p.getText();
+        if (i > 0 && text.trim() && gaps[i] >= usual + 6 && lines.length && lines[lines.length - 1].text.trim()) {
+            lines.push({ text: "", html: "" });
+        }
+        const start = p.getIndentStart() || 0;
+        const first = p.getIndentFirstLine();
+        const pieces = paragraphHtml_(p);
+        text.split(/\r|\n|\u000b/).forEach((piece, j) => {
+            const indent = j === 0 && first !== null && first !== undefined ? first : start;
+            const spaces = piece.trim() ? " ".repeat(Math.max(0, Math.round(indent / SPACE))) : "";
+            lines.push({ text: piece, html: spaces + (pieces[j] || "") });
+        });
+    });
+    return lines;
+}
+
+/** One paragraph as HTML lines, with italic and bold kept. Soft line breaks start a new line. */
+function paragraphHtml_(paragraph) {
+    const text = paragraph.editAsText();
+    const full = text.getText();
+    const out = [""];
+    if (!full) return out;
+    const starts = text.getTextAttributeIndices();
+    starts.forEach((from, k) => {
+        const to = k + 1 < starts.length ? starts[k + 1] : full.length;
+        const italic = text.isItalic(from), bold = text.isBold(from);
+        full.slice(from, to).split(/\r|\n|\u000b/).forEach((piece, j) => {
+            if (j > 0) out.push("");
+            if (!piece) return;
+            let html = esc_(piece);
+            if (piece.trim()) {
+                if (italic) html = `<em>${html}</em>`;
+                if (bold) html = `<strong>${html}</strong>`;
+            }
+            out[out.length - 1] += html;
+        });
+    });
+    return out;
+}
+
+/** Drops blank lines at the start and end, and the title if the draft starts with it. */
+function trimDraftLines_(lines, title) {
+    lines = lines.slice();
+    const blank = l => !l.text.trim();
+    while (lines.length && blank(lines[0])) lines.shift();
+    if (lines.length && lines[0].text.trim().toLowerCase() === title.trim().toLowerCase()) lines.shift();
+    while (lines.length && blank(lines[0])) lines.shift();
+    while (lines.length && blank(lines[lines.length - 1])) lines.pop();
+    return lines.map(l => ({ text: l.text, html: l.html.replace(/\s+$/, "") }));
 }
 
 function uniqueFileName_(title, catalogText) {
@@ -502,9 +562,9 @@ function buildPage_(p) {
     };
     const body = isProse
         ? `<div class="prose-text">\n` +
-          p.text.split(/\n+/).filter(s => s.trim()).map(s => `            <p>${esc_(s.trim())}</p>`).join("\n") +
+          p.lines.filter(l => l.text.trim()).map(l => `            <p>${l.html.trim()}</p>`).join("\n") +
           `\n        </div>`
-        : `<div class="poem-text">${esc_(p.text)}</div>`;
+        : `<div class="poem-text">${p.lines.map(l => l.html).join("\n")}</div>`;
     const bio = p.bio ? `
     <section class="author-bio" aria-labelledby="bio-heading">
         <h2 id="bio-heading">About ${esc_(p.author)}</h2>

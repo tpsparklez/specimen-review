@@ -18,9 +18,11 @@ const DISCIPLINES = [
     { id: "astrology",    name: "Astrology",        blurb: "Poems from the stars." },
     { id: "astronomy",    name: "Astronomy",        blurb: "Poems exploring the cosmos." },
     { id: "biology",      name: "Biology",          blurb: "Poems exploring living systems, from cellular processes and molecular interactions to organisms and ecosystems." },
+    { id: "botany",     name: "Botany",         blurb: "Poems of roots, leaves, seeds, and blossoms: the lives of plants." },
     { id: "chemistry",    name: "Chemistry",        blurb: "Poems engaging chemical structures, reactions, and molecular thought." },
     { id: "compsci",      name: "Computer Science", blurb: "Poems that explore algorithms, code, computation, and the logic underlying digital systems." },
     { id: "ecology",      name: "Ecology",          blurb: "Poems of forests, fields, and waters, and the living webs that hold them together." },
+    { id: "entomology", name: "Entomology",     blurb: "Poems of bees, moths, beetles, and the small lives that hum around us." },
     { id: "geology",      name: "Geology",          blurb: "Poems shaped by rock, deep time, and the slow movements of the earth." },
     { id: "marine",       name: "Marine Science",   blurb: "Poems from the tide line to the deep: oceans, reefs, currents, and the life they hold." },
     { id: "mathematics",  name: "Mathematics",      blurb: "Poems that intersect with math." },
@@ -28,6 +30,7 @@ const DISCIPLINES = [
     { id: "neuroscience", name: "Neuroscience",     blurb: "Poems exploring the brain and cognition." },
     { id: "paleontology", name: "Paleontology",     blurb: "Poems digging into the history of life through fossils and ancient organisms." },
     { id: "physics",      name: "Physics",          blurb: "Poems investigating fundamental physics principles." },
+    { id: "psychology", name: "Psychology",     blurb: "Poems of the mind: memory, emotion, perception, and the ways we behave." },
     { id: "zoology",      name: "Zoology",          blurb: "Poems analyzing animal morphology, behavior, physiology, and ecological dynamics." },
     { id: "uncatalogued", name: "Uncatalogued",     blurb: "Work that crosses fields or escapes them entirely: specimens awaiting classification." }
 ];

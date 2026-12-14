@@ -38,9 +38,9 @@ const FORMS    = ["Poetry", "Fiction", "Nonfiction"];
 // If you add a discipline to js/poems.js, add it here too.
 const DISCIPLINES = {
     "Agriculture": "agriculture", "Archaeology": "archaeology", "Astrology": "astrology",
-    "Astronomy": "astronomy", "Biology": "biology", "Chemistry": "chemistry",
-    "Computer Science": "compsci", "Ecology": "ecology", "Geology": "geology", "Marine Science": "marine", "Mathematics": "mathematics", "Medicine": "medicine",
-    "Neuroscience": "neuroscience", "Paleontology": "paleontology", "Physics": "physics",
+    "Astronomy": "astronomy", "Biology": "biology", "Botany": "botany", "Chemistry": "chemistry",
+    "Computer Science": "compsci", "Ecology": "ecology", "Entomology": "entomology", "Geology": "geology", "Marine Science": "marine", "Mathematics": "mathematics", "Medicine": "medicine",
+    "Neuroscience": "neuroscience", "Paleontology": "paleontology", "Physics": "physics", "Psychology": "psychology",
     "Zoology": "zoology", "Uncatalogued": "uncatalogued"
 };
 

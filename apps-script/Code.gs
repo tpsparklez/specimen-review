@@ -39,7 +39,7 @@ const FORMS    = ["Poetry", "Fiction", "Nonfiction"];
 const DISCIPLINES = {
     "Agriculture": "agriculture", "Archaeology": "archaeology", "Astrology": "astrology",
     "Astronomy": "astronomy", "Biology": "biology", "Chemistry": "chemistry",
-    "Computer Science": "compsci", "Geology": "geology", "Mathematics": "mathematics", "Medicine": "medicine",
+    "Computer Science": "compsci", "Geology": "geology", "Marine Science": "marine", "Mathematics": "mathematics", "Medicine": "medicine",
     "Neuroscience": "neuroscience", "Paleontology": "paleontology", "Physics": "physics",
     "Zoology": "zoology", "Uncatalogued": "uncatalogued"
 };

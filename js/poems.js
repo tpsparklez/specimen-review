@@ -21,6 +21,7 @@ const DISCIPLINES = [
     { id: "chemistry",    name: "Chemistry",        blurb: "Poems engaging chemical structures, reactions, and molecular thought." },
     { id: "compsci",      name: "Computer Science", blurb: "Poems that explore algorithms, code, computation, and the logic underlying digital systems." },
     { id: "geology",      name: "Geology",          blurb: "Poems shaped by rock, deep time, and the slow movements of the earth." },
+    { id: "marine",       name: "Marine Science",   blurb: "Poems from the tide line to the deep: oceans, reefs, currents, and the life they hold." },
     { id: "mathematics",  name: "Mathematics",      blurb: "Poems that intersect with math." },
     { id: "medicine",     name: "Medicine",         blurb: "Poems examining the human body, clinical practice, and the science of healing." },
     { id: "neuroscience", name: "Neuroscience",     blurb: "Poems exploring the brain and cognition." },

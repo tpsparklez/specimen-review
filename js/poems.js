@@ -41,5 +41,6 @@ const POEMS = [
     { no: 6, title: "Zero", author: "Eric Paul Shaffer", discipline: "mathematics", date: "2026-12-14", file: "zero.html" },
     { no: 7, title: "Under and Back from Anesthesia", author: "Eric Paul Shaffer", discipline: "medicine", date: "2026-12-14", file: "under-and-back-from-anesthesia.html" },
     { no: 8, title: "Nominal Aphasia", author: "Eric Paul Shaffer", discipline: "neuroscience", date: "2026-12-14", file: "nominal-aphasia.html" },
-    { no: 9, title: "Frame of Mind", author: "Rikki Santer", discipline: "geology", date: "2026-12-14", file: "frame-of-mind.html" }
+    { no: 9, title: "Frame of Mind", author: "Rikki Santer", discipline: "geology", date: "2026-12-14", file: "frame-of-mind.html" },
+    { no: 10, title: "In The Ten-Gallon Tank", author: "Isabelle B.L", discipline: "marine", date: "2026-12-14", file: "in-the-ten-gallon-tank.html" }
 ];

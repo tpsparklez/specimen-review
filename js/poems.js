@@ -39,5 +39,6 @@ const POEMS = [
     { no: 4, title: "Cobwebbed Porcelain",                   author: "Robert K. Mueller", discipline: "chemistry",   date: "2026-04-25", file: "cobwebbed_porcelain.html" },
     { no: 5, title: "Large Numbers' Dream",                  author: "Sarthak Dassarma",  discipline: "mathematics", date: "2026-05-24", file: "largenumbers.html" },
     { no: 6, title: "Zero", author: "Eric Paul Shaffer", discipline: "mathematics", date: "2026-12-14", file: "zero.html" },
-    { no: 7, title: "Under and Back from Anesthesia", author: "Eric Paul Shaffer", discipline: "medicine", date: "2026-12-14", file: "under-and-back-from-anesthesia.html" }
+    { no: 7, title: "Under and Back from Anesthesia", author: "Eric Paul Shaffer", discipline: "medicine", date: "2026-12-14", file: "under-and-back-from-anesthesia.html" },
+    { no: 8, title: "Nominal Aphasia", author: "Eric Paul Shaffer", discipline: "neuroscience", date: "2026-12-14", file: "nominal-aphasia.html" }
 ];

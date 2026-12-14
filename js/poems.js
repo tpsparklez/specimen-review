@@ -34,8 +34,7 @@ const DISCIPLINES = [
 // date is YEAR-MONTH-DAY. "no" is the specimen number shown on the label.
 const POEMS = [
     { no: 1, title: "Resonance Structures",                  author: "Tessa Pyun",        discipline: "chemistry",   date: "2025-12-30", file: "resonance-structures.html" },
-    { no: 2, title: "A Summer Day Near 45 Degrees Latitude", author: "Robert K. Mueller", discipline: "chemistry",   date: "2026-04-25", file: "A_summer_day_near.html" },
-    { no: 3, title: "Romance in Fragments",                  author: "Robert K. Mueller", discipline: "chemistry",   date: "2026-04-25", file: "romance_in_fragments.html" },
+    { no: 2, title: "A Summer Day Near 45 Degrees Latitude", author: "Robert K. Mueller", discipline: "physics",   date: "2026-04-25", file: "A_summer_day_near.html" },
     { no: 4, title: "Cobwebbed Porcelain",                   author: "Robert K. Mueller", discipline: "chemistry",   date: "2026-04-25", file: "cobwebbed_porcelain.html" },
     { no: 5, title: "Large Numbers' Dream",                  author: "Sarthak Dassarma",  discipline: "mathematics", date: "2026-05-24", file: "largenumbers.html" },
     { no: 6, title: "Zero", author: "Eric Paul Shaffer", discipline: "mathematics", date: "2026-12-14", file: "zero.html" },

@@ -20,6 +20,7 @@ const DISCIPLINES = [
     { id: "biology",      name: "Biology",          blurb: "Poems exploring living systems, from cellular processes and molecular interactions to organisms and ecosystems." },
     { id: "chemistry",    name: "Chemistry",        blurb: "Poems engaging chemical structures, reactions, and molecular thought." },
     { id: "compsci",      name: "Computer Science", blurb: "Poems that explore algorithms, code, computation, and the logic underlying digital systems." },
+    { id: "ecology",      name: "Ecology",          blurb: "Poems of forests, fields, and waters, and the living webs that hold them together." },
     { id: "geology",      name: "Geology",          blurb: "Poems shaped by rock, deep time, and the slow movements of the earth." },
     { id: "marine",       name: "Marine Science",   blurb: "Poems from the tide line to the deep: oceans, reefs, currents, and the life they hold." },
     { id: "mathematics",  name: "Mathematics",      blurb: "Poems that intersect with math." },

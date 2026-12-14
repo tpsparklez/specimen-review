@@ -130,14 +130,16 @@ document.querySelectorAll('[data-list="beds"]').forEach(list => {
     }).join("");
 });
 
-// Poem pages: the specimen label under the poem.
+// Poem pages: other work by the same writer, or a way back to the Garden.
 document.querySelectorAll('[data-poem-label]').forEach(box => {
     const file = location.pathname.split("/").pop();
     const poem = POEMS.find(p => p.file === file);
-    if (poem) {
-        box.innerHTML = `<ul class="labels">${labelHTML(poem)}</ul>`;
-        box.querySelector("a").href = `${ROOT}disciplines/${poem.discipline}.html`;
-        box.querySelector("a").setAttribute("aria-label", `More ${disciplineName(poem.discipline)} work`);
+    const others = poem ? LIVE.filter(p => p.author === poem.author && p.file !== poem.file).sort(newestFirst) : [];
+    if (others.length) {
+        box.innerHTML = `<h2 class="more-heading">More by ${poem.author}</h2>
+            <ul class="labels">${others.map(labelHTML).join("")}</ul>`;
+    } else {
+        box.innerHTML = `<p class="back-to-garden"><a href="${ROOT}garden.html">Return to the Garden</a></p>`;
     }
 });
 

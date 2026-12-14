@@ -429,8 +429,10 @@ main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
 
 .poem-label {
     margin-top: 3.5rem;
-    max-width: 24rem;
+    max-width: 56rem;
 }
+.more-heading { font-size: 1.35rem; margin: 0 0 1rem; }
+.back-to-garden { font-family: var(--serif); font-size: 1.2rem; }
 .poem-label .label:hover { transform: none; }
 
 .author-bio {

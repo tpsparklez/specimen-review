@@ -5,8 +5,8 @@
   Setup steps are in apps-script/README.md.
 */
 
-// Paste the Web App URL from Apps Script here (it ends in /exec).
-const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbzZxNsUEwpZfs6ePmgFg__sXu4hi_GQFdnDOwVudi3iioElovaF8sedUxGY696i_xfg/exec";
+// The link lives in js/config.js so the newsletter signup can use it too.
+const SUBMIT_URL = INBOX_URL;
 
 const EDITOR_EMAIL = "thespecimenreview@gmail.com";
 const MAX_MB = 10;

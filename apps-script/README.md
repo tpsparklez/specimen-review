@@ -70,6 +70,16 @@ updates the same page.
 **Italics and bold** in the draft aren't carried over; everything is published as plain text with its
 spacing kept. If a piece needs italics, they can be added by hand on GitHub afterwards.
 
+### Newsletter tab
+Emails from the signup boxes on the home and Issues pages land here, one row each (signing up twice
+doesn't add a duplicate).
+
+**To send an announcement:** in Gmail (as thespecimenreview@gmail.com), write your email, put the
+journal's own address in **To**, and paste the Subscribed emails into **Bcc**, so readers can't see
+each other's addresses. Copy them by selecting the Email column, or use a filter on Status.
+End each announcement with a line like *"Reply 'unsubscribe' and we'll take you off the list."*
+When someone asks, change their Status to **Unsubscribed** and leave them out next time.
+
 ### If something goes wrong
 The **Status** column explains it in plain words ("Not published: …"). The usual causes are a
 missing GitHub key (step 2) or an empty draft.

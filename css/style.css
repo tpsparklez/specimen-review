@@ -264,6 +264,23 @@ main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
     margin-bottom: 0.2rem;
 }
 
+/* ---------- Newsletter signup ---------- */
+.newsletter { margin: 2.5rem 0; max-width: 34rem; }
+.newsletter-label { display: block; font-family: var(--serif); font-size: 1.3rem; margin-bottom: 0.6rem; }
+.newsletter-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.newsletter-row input {
+    flex: 1 1 14rem;
+    font: inherit;
+    color: var(--ink);
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    border-radius: 0;
+    padding: 0.55rem 0.7rem;
+}
+.newsletter-row input:focus { outline: none; border-color: var(--moss); box-shadow: 0 0 0 2px var(--lichen); }
+.newsletter-status { font-size: 0.9rem; margin: 0.6rem 0 0; color: var(--moss); }
+.newsletter-status.error { color: #9b2c1f; }
+
 /* ---------- Specimen labels (poem listings) ----------
    Modeled on herbarium labels: a double-ruled box with
    typed fields.                                           */

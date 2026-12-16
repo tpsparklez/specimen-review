@@ -31,6 +31,7 @@ const SUBMISSION_COLUMNS = ["Received", "Number", "Status", "Name", "Email", "Fo
 const PUBLISH_COLUMNS    = ["Submission no.", "Title", "Writer", "Form", "Discipline", "Bio",
                             "Draft", "Publish date", "Publish", "Status", "Page"];
 
+const NEWSLETTER_COLUMNS = ["Signed up", "Email", "Status"];
 const STATUSES = ["New", "Reading", "Maybe", "Accepted", "Declined", "Withdrawn", "Published"];
 const FORMS    = ["Poetry", "Fiction", "Nonfiction"];
 
@@ -57,6 +58,7 @@ function setup() {
     getFolder_(DRAFTS_NAME, "DRAFTS_ID");
     organizeSubmissions_(submissions);
     setUpPublishTab_(submissions.getParent());
+    newsletterTab_(submissions.getParent());
     setUpEditTrigger_(submissions.getParent());
 
     Logger.log("Sheet: " + submissions.getParent().getUrl());
@@ -79,6 +81,8 @@ function doPost(e) {
 
         // Spam trap: bots fill hidden fields. Pretend it worked and do nothing.
         if (data.website) return json_({ ok: true, id: "TSR-0000" });
+
+        if (data.type === "newsletter") return json_(addToNewsletter_(clean_(data.email, 200)));
 
         // The form tags prose titles like "[Fiction] My Story"; split that back apart.
         let titles = clean_(data.titles, 500);
@@ -144,6 +148,45 @@ function nextSubmissionNumber_(sheet) {
     }
     props.setProperty("NEXT_NUMBER", String(next + 1));
     return "TSR-" + String(next).padStart(4, "0");
+}
+
+
+// ---------- Newsletter ----------
+
+/** Adds an email to the Newsletter tab (once). To email everyone, copy the Subscribed emails into Bcc. */
+function addToNewsletter_(email) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "The email address isn't valid." };
+    const lock = LockService.getScriptLock();
+    lock.waitLock(30000);
+    try {
+        const sheet = newsletterTab_(getSheet_().getParent());
+        const cols = headerMap_(sheet);
+        const emails = sheet.getLastRow() > 1
+            ? sheet.getRange(2, cols["Email"], sheet.getLastRow() - 1, 1).getValues().map(r => String(r[0]).toLowerCase())
+            : [];
+        const found = emails.indexOf(email.toLowerCase());
+        if (found >= 0) {
+            sheet.getRange(found + 2, cols["Status"]).setValue("Subscribed");   // signing up again resubscribes
+        } else {
+            appendByHeader_(sheet, { "Signed up": new Date(), "Email": email, "Status": "Subscribed" });
+        }
+        return { ok: true };
+    } finally {
+        lock.releaseLock();
+    }
+}
+
+function newsletterTab_(spreadsheet) {
+    let sheet = spreadsheet.getSheetByName("Newsletter");
+    if (!sheet) {
+        sheet = spreadsheet.insertSheet("Newsletter");
+        sheet.getRange(1, 1, 1, NEWSLETTER_COLUMNS.length).setValues([NEWSLETTER_COLUMNS]);
+        styleHeader_(sheet, NEWSLETTER_COLUMNS.length);
+        sheet.setColumnWidth(1, 150); sheet.setColumnWidth(2, 260); sheet.setColumnWidth(3, 120);
+        sheet.getRange(2, 1, sheet.getMaxRows() - 1).setNumberFormat("mmm d, yyyy");
+        dropdown_(sheet.getRange(2, 3, sheet.getMaxRows() - 1), ["Subscribed", "Unsubscribed"]);
+    }
+    return sheet;
 }
 
 

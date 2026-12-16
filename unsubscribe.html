@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unsubscribe — The Specimen Review</title>
+    <meta name="description" content="A poetry publication in the life sciences.">
+    <meta property="og:title" content="Issues — The Specimen Review">
+    <meta property="og:description" content="A poetry publication in the life sciences.">
+    <meta property="og:image" content="https://thespecimenreview.org/images/tree.webp">
+    <link rel="icon" href="images/leaf2-sm.webp">
+    <link rel="preload" href="fonts/im-fell-english-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/courier-prime-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-root="">
+
+<a class="visually-hidden" href="#main">Skip to content</a>
+
+<header class="site-header">
+    <a class="wordmark" href="index.html">The Specimen Review</a>
+    <nav class="site-nav" aria-label="Main">
+        <ul>
+            <li><a href="garden.html">Garden</a></li>
+            <li><a href="issue1.html">Issues</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="about.html#support">Support</a></li>
+            <li><a href="submit.html" class="nav-submit">Submit</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main id="main" class="page">
+    <h1>Unsubscribe</h1>
+    <p class="lede" id="unsub-message">Stop receiving emails from <em>The Specimen Review</em>?</p>
+    <p><button class="button" id="unsub-button" type="button">Unsubscribe</button></p>
+    <p class="newsletter-status" id="unsub-status" role="status" aria-live="polite"></p>
+</main>
+
+<footer class="site-footer">
+    <p>&copy; 2025 <em>The Specimen Review</em>. All work &copy; its respective authors.</p>
+    <p><a href="mailto:thespecimenreview@gmail.com">thespecimenreview@gmail.com</a></p>
+</footer>
+
+<script src="js/poems.js"></script>
+<script src="js/site.js"></script>
+<script src="js/config.js"></script>
+<script>
+    // The link in each newsletter carries the reader's address and a short code.
+    const params = new URLSearchParams(location.search);
+    const email = params.get("e") || "";
+    const token = params.get("t") || "";
+    const message = document.getElementById("unsub-message");
+    const button = document.getElementById("unsub-button");
+    const status = document.getElementById("unsub-status");
+    if (!email || !token) {
+        message.textContent = "This unsubscribe link is incomplete. Reply to any of our emails and we'll take you off the list.";
+        button.hidden = true;
+    } else {
+        message.textContent = `Stop sending The Specimen Review's emails to ${email}?`;
+    }
+    button.addEventListener("click", async () => {
+        button.disabled = true;
+        status.textContent = "Unsubscribing…";
+        try {
+            const response = await fetch(INBOX_URL, { method: "POST", body: JSON.stringify({ type: "unsubscribe", email, token }) });
+            const result = await response.json();
+            if (!result.ok) throw new Error(result.error);
+            button.hidden = true;
+            message.textContent = "You've been unsubscribed. We're sorry to see you go, and the Garden is always open.";
+            status.textContent = "";
+        } catch (err) {
+            status.classList.add("error");
+            status.textContent = "That didn't work. Reply to any of our emails and we'll take you off the list.";
+        } finally {
+            button.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

@@ -74,11 +74,17 @@ spacing kept. If a piece needs italics, they can be added by hand on GitHub afte
 Emails from the signup boxes on the home and Issues pages land here, one row each (signing up twice
 doesn't add a duplicate).
 
-**To send an announcement:** in Gmail (as thespecimenreview@gmail.com), write your email, put the
-journal's own address in **To**, and paste the Subscribed emails into **Bcc**, so readers can't see
-each other's addresses. Copy them by selecting the Email column, or use a filter on Status.
-End each announcement with a line like *"Reply 'unsubscribe' and we'll take you off the list."*
-When someone asks, change their Status to **Unsubscribed** and leave them out next time.
+**To send an announcement** (the **Send newsletter** tab):
+1. In Gmail (as thespecimenreview@gmail.com), write the email: subject, text, links, pictures. Close it
+   instead of sending, so it stays in **Drafts**.
+2. On the **Send newsletter** tab, type the draft's exact subject in the first box.
+3. Tick **Send a test to the journal's inbox** and check how it looks.
+4. Tick **Send to all subscribers**. Everyone gets their own copy with an unsubscribe link, and the
+   Status box says how many went out.
+
+A free Gmail account can send about 100 emails a day from a script (20 are kept back for submissions),
+so a long list goes out over a few days, automatically. Readers who click Unsubscribe are marked
+Unsubscribed in the Newsletter tab and won't get the next one.
 
 ### If something goes wrong
 The **Status** column explains it in plain words ("Not published: …"). The usual causes are a

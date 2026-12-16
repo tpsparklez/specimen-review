@@ -3,5 +3,6 @@ Allow: /
 Disallow: /poems/_template.html
 Disallow: /field-notes/_template.html
 Disallow: /apps-script/
+Disallow: /unsubscribe.html
 
 Sitemap: https://thespecimenreview.org/sitemap.xml

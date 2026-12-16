@@ -31,7 +31,8 @@ const SUBMISSION_COLUMNS = ["Received", "Number", "Status", "Name", "Email", "Fo
 const PUBLISH_COLUMNS    = ["Submission no.", "Title", "Writer", "Form", "Discipline", "Bio",
                             "Draft", "Publish date", "Publish", "Status", "Page"];
 
-const NEWSLETTER_COLUMNS = ["Signed up", "Email", "Status"];
+const NEWSLETTER_COLUMNS = ["Signed up", "Email", "Status", "Last sent"];
+const EMAILS_KEPT_FOR_SUBMISSIONS = 20;  // daily emails held back so submissions always get through
 const STATUSES = ["New", "Reading", "Maybe", "Accepted", "Declined", "Withdrawn", "Published"];
 const FORMS    = ["Poetry", "Fiction", "Nonfiction"];
 
@@ -59,6 +60,7 @@ function setup() {
     organizeSubmissions_(submissions);
     setUpPublishTab_(submissions.getParent());
     newsletterTab_(submissions.getParent());
+    sendTab_(submissions.getParent());
     setUpEditTrigger_(submissions.getParent());
 
     Logger.log("Sheet: " + submissions.getParent().getUrl());
@@ -83,6 +85,7 @@ function doPost(e) {
         if (data.website) return json_({ ok: true, id: "TSR-0000" });
 
         if (data.type === "newsletter") return json_(addToNewsletter_(clean_(data.email, 200)));
+        if (data.type === "unsubscribe") return json_(unsubscribe_(clean_(data.email, 200), clean_(data.token, 100)));
 
         // The form tags prose titles like "[Fiction] My Story"; split that back apart.
         let titles = clean_(data.titles, 500);
@@ -186,7 +189,158 @@ function newsletterTab_(spreadsheet) {
         sheet.getRange(2, 1, sheet.getMaxRows() - 1).setNumberFormat("mmm d, yyyy");
         dropdown_(sheet.getRange(2, 3, sheet.getMaxRows() - 1), ["Subscribed", "Unsubscribed"]);
     }
+    if (!headerMap_(sheet)["Last sent"]) sheet.getRange(1, 4).setValue("Last sent").setFontWeight("bold").setBackground("#ECEEE5");
     return sheet;
+}
+
+
+// ---------- Sending the newsletter ----------
+//
+// Write the email in Gmail and leave it in Drafts. On the "Send newsletter" tab, type its subject,
+// tick "Send a test" to see it in the journal's inbox, then tick "Send to all subscribers".
+// Each reader gets their own copy with an unsubscribe link. Gmail lets a free account send about
+// 100 emails a day from a script, so a long list goes out over several days, automatically.
+
+function sendTab_(spreadsheet) {
+    let sheet = spreadsheet.getSheetByName("Send newsletter");
+    if (!sheet) {
+        sheet = spreadsheet.insertSheet("Send newsletter");
+        sheet.getRange(1, 1, 4, 1).setValues([["Draft subject"], ["Send a test to the journal's inbox"],
+                                              ["Send to all subscribers"], ["Status"]]).setFontWeight("bold");
+        sheet.getRange(2, 2, 2, 1).insertCheckboxes();
+        sheet.setColumnWidth(1, 260);
+        sheet.setColumnWidth(2, 460);
+        sheet.getRange(6, 1).setValue(
+            "How to send: in Gmail (as thespecimenreview@gmail.com), write the email and close it so it stays in Drafts. " +
+            "Type its exact subject in the box above. Tick the test box to see it in the journal's inbox first, " +
+            "then tick Send to all subscribers. An unsubscribe link is added to every email automatically.");
+        sheet.getRange(6, 1, 1, 2).merge().setWrap(true);
+    }
+    return sheet;
+}
+
+function onSendTabEdit_(sheet, e) {
+    if (e.range.getColumn() !== 2 || e.range.getValue() !== true) return;
+    const row = e.range.getRow();
+    if (row !== 2 && row !== 3) return;
+    const lock = LockService.getScriptLock();
+    lock.waitLock(60000);
+    try {
+        sheet.getRange(4, 2).setValue("Sending…");
+        sheet.getRange(4, 2).setValue(sendNewsletter_(row === 2));
+    } catch (err) {
+        sheet.getRange(4, 2).setValue("Not sent: " + (err.message || err));
+    } finally {
+        e.range.setValue(false);
+        lock.releaseLock();
+    }
+}
+
+/** Sends the draft to the journal's inbox (a test) or to every subscriber who hasn't had it yet. */
+function sendNewsletter_(testOnly, savedSubject) {
+    const spreadsheet = getSheet_().getParent();
+    const subject = savedSubject || String(sendTab_(spreadsheet).getRange(1, 2).getValue()).trim();
+    if (!subject) throw new Error("type the draft's subject in the box first.");
+    const email = draftContent_(subject);
+
+    if (testOnly) {
+        sendNewsletterEmail_(EDITOR_EMAIL, email);
+        return `Test sent to ${EDITOR_EMAIL}. Have a look, then tick Send to all subscribers.`;
+    }
+
+    const list = newsletterTab_(spreadsheet);
+    const cols = headerMap_(list);
+    const rows = list.getLastRow() > 1 ? list.getRange(2, 1, list.getLastRow() - 1, list.getLastColumn()).getValues() : [];
+    const waiting = [];
+    rows.forEach((r, i) => {
+        const address = String(r[cols["Email"] - 1]).trim();
+        if (address && r[cols["Status"] - 1] === "Subscribed" && r[cols["Last sent"] - 1] !== subject) {
+            waiting.push({ row: i + 2, address: address });
+        }
+    });
+
+    const room = Math.max(0, MailApp.getRemainingDailyQuota() - EMAILS_KEPT_FOR_SUBMISSIONS);
+    const today = waiting.slice(0, room);
+    today.forEach(w => {
+        sendNewsletterEmail_(w.address, email);
+        list.getRange(w.row, cols["Last sent"]).setValue(subject);
+    });
+
+    const props = PropertiesService.getScriptProperties();
+    const left = waiting.length - today.length;
+    if (left > 0) {
+        props.setProperty("NEWSLETTER_SUBJECT", subject);
+        setDailyTrigger_(true);
+        return `Sent to ${today.length} readers today. The other ${left} will get it automatically over the next few days.`;
+    }
+    props.deleteProperty("NEWSLETTER_SUBJECT");
+    setDailyTrigger_(false);
+    return waiting.length ? `Sent to ${today.length} readers. All done!` : "Everyone subscribed has already received this one.";
+}
+
+/** Runs once a day while a long list is still going out. */
+function continueNewsletter() {
+    const subject = PropertiesService.getScriptProperties().getProperty("NEWSLETTER_SUBJECT");
+    if (!subject) return setDailyTrigger_(false);
+    const status = sendNewsletter_(false, subject);
+    sendTab_(getSheet_().getParent()).getRange(4, 2).setValue(status);
+}
+
+function setDailyTrigger_(on) {
+    const existing = ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === "continueNewsletter");
+    if (on && !existing.length) ScriptApp.newTrigger("continueNewsletter").timeBased().everyDays(1).atHour(10).create();
+    if (!on) existing.forEach(t => ScriptApp.deleteTrigger(t));
+}
+
+/** Finds the Gmail draft with this subject and gets its text, pictures and attachments. */
+function draftContent_(subject) {
+    const want = subject.trim().toLowerCase();
+    const draft = GmailApp.getDrafts().find(d => d.getMessage().getSubject().trim().toLowerCase() === want);
+    if (!draft) throw new Error(`there's no Gmail draft with the subject "${subject}".`);
+    const message = draft.getMessage();
+    const html = message.getBody();
+    // Pictures pasted into the draft are "inline images"; send them along with the same names.
+    const pictures = message.getAttachments({ includeInlineImages: true, includeAttachments: false });
+    const names = [...new Set((html.match(/cid:[^"'\s>]+/g) || []).map(c => c.slice(4)))];
+    const inlineImages = {};
+    names.forEach((name, i) => { if (pictures[i]) inlineImages[name] = pictures[i]; });
+    return { subject: message.getSubject(), html: html, plain: message.getPlainBody(), inlineImages: inlineImages,
+             attachments: message.getAttachments({ includeInlineImages: false }) };
+}
+
+function sendNewsletterEmail_(to, email) {
+    const link = `${SITE}unsubscribe.html?e=${encodeURIComponent(to)}&t=${unsubscribeToken_(to)}`;
+    MailApp.sendEmail({
+        to: to, subject: email.subject, name: "The Specimen Review", replyTo: EDITOR_EMAIL,
+        body: `${email.plain}\n\n--\nYou're receiving this because you signed up at thespecimenreview.org.\nUnsubscribe: ${link}`,
+        htmlBody: `${email.html}
+<div style="margin-top:28px;padding-top:10px;border-top:1px solid #ddd;font-size:12px;color:#777;">
+  You're receiving this because you signed up at thespecimenreview.org.
+  <a href="${link}" style="color:#777;">Unsubscribe</a>
+</div>`,
+        inlineImages: email.inlineImages, attachments: email.attachments
+    });
+}
+
+/** A short code tied to each address, so only the reader's own link can unsubscribe them. */
+function unsubscribeToken_(email) {
+    const props = PropertiesService.getScriptProperties();
+    let secret = props.getProperty("UNSUBSCRIBE_SECRET");
+    if (!secret) { secret = Utilities.getUuid(); props.setProperty("UNSUBSCRIBE_SECRET", secret); }
+    const signature = Utilities.computeHmacSha256Signature(email.trim().toLowerCase(), secret);
+    return Utilities.base64EncodeWebSafe(signature).replace(/=+$/, "").slice(0, 22);
+}
+
+function unsubscribe_(email, token) {
+    if (!email || token !== unsubscribeToken_(email)) return { ok: false, error: "This unsubscribe link isn't valid." };
+    const list = newsletterTab_(getSheet_().getParent());
+    const cols = headerMap_(list);
+    const emails = list.getLastRow() > 1
+        ? list.getRange(2, cols["Email"], list.getLastRow() - 1, 1).getValues().map(r => String(r[0]).trim().toLowerCase())
+        : [];
+    const found = emails.indexOf(email.trim().toLowerCase());
+    if (found >= 0) list.getRange(found + 2, cols["Status"]).setValue("Unsubscribed");
+    return { ok: true };
 }
 
 
@@ -345,6 +499,7 @@ function setUpEditTrigger_(spreadsheet) {
 /** Runs whenever someone edits the Sheet. Only the Publish tab does anything. */
 function onSheetEdit(e) {
     const sheet = e.range.getSheet();
+    if (sheet.getName() === "Send newsletter") return onSendTabEdit_(sheet, e);
     if (sheet.getName() !== "Publish" || e.range.getRow() < 2) return;
     if (e.range.getNumRows() > 1 || e.range.getNumColumns() > 1) return;
 
@@ -670,6 +825,7 @@ ${p.notes.map(n => `        <p>${n}</p>`).join("\n")}
             <li><a href="../garden.html">Garden</a></li>
             <li><a href="../issue1.html">Issues</a></li>
             <li><a href="../about.html">About</a></li>
+            <li><a href="../about.html#support">Support</a></li>
             <li><a href="../submit.html" class="nav-submit">Submit</a></li>
         </ul>
     </nav>

@@ -60,8 +60,17 @@ for example **Astronomy Inbox** and **Astronomy Garden**. The Submissions tab de
 - **Declined, Withdrawn**: the file moves to **Declined and Withdrawn**, next to the Gardens folder.
 - Change a row's **Discipline** and its file moves to that garden.
 
-To bring on a Garden Steward, share that garden's folder (Astronomy, say) with them as a **Commenter**.
-They'll see its Inbox and Garden, and nothing else.
+### Garden Editors and the Decisions sheets
+Each garden folder also holds a small **Decisions** sheet (Astronomy Decisions, say). It lists every piece
+in that garden's Inbox, with no writer names or emails. The Garden Editor picks **Accept** or **Decline**
+and says whether they left **edits** as comments in the file.
+
+Every 10 minutes the script checks all the Decisions sheets. When there's a new decision, you get an email
+and it appears in the **Garden decision** column of your Log. Nothing moves until you set the Status.
+
+To bring on a Garden Editor for Astronomy:
+1. Share the **Astronomy** folder with them as a **Commenter** (they can read and comment on the files).
+2. Share **Astronomy Decisions** with them as an **Editor** (so they can use the dropdowns).
 
 Running **setup** makes any missing garden folders and files every submission in the Log where its row
 says, so it's safe to run again if things get out of place.

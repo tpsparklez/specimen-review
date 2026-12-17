@@ -68,9 +68,14 @@ and says whether they left **edits** as comments in the file.
 Every 10 minutes the script checks all the Decisions sheets. When there's a new decision, you get an email
 and it appears in the **Garden decision** column of your Log. Nothing moves until you set the Status.
 
-To bring on a Garden Editor for Astronomy:
-1. Share the **Astronomy** folder with them as a **Commenter** (they can read and comment on the files).
-2. Share **Astronomy Decisions** with them as an **Editor** (so they can use the dropdowns).
+To bring on a **Garden Editor** for Astronomy:
+1. Share the whole **Astronomy** folder with them as a **Commenter**. They can read and comment on
+   everything in the Inbox and the Garden folder, but can't change files.
+2. Share **Astronomy Decisions** with them as an **Editor**, so they can use the dropdowns.
+
+To bring on a **Garden Steward** for Astronomy, share only the **Astronomy Inbox** folder with them as a
+**Commenter**. They read and vote in comments; they don't see the Decisions sheet, so the editor's call
+doesn't sway them.
 
 Running **setup** makes any missing garden folders and files every submission in the Log where its row
 says, so it's safe to run again if things get out of place.

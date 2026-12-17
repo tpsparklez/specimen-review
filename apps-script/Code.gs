@@ -16,6 +16,8 @@
 const EDITOR_EMAIL = "thespecimenreview@gmail.com";
 const FOLDER_NAME  = "Specimen Review Submissions";
 const DRAFTS_NAME  = "Specimen Review Drafts";
+const GARDENS_NAME  = "Gardens";               // one folder per garden, each with an Inbox and a Garden
+const DECLINED_NAME = "Declined and Withdrawn"; // sits next to the Gardens folder
 const SHEET_NAME   = "Specimen Review Submissions Log";
 const MAX_BYTES    = 10 * 1024 * 1024; // 10 MB
 const SEND_CONFIRMATION_TO_POET = true;
@@ -58,6 +60,9 @@ function setup() {
     getFolder_(FOLDER_NAME, "FOLDER_ID");
     getFolder_(DRAFTS_NAME, "DRAFTS_ID");
     organizeSubmissions_(submissions);
+    Object.keys(DISCIPLINES).forEach(gardenFolders_);
+    declinedFolder_();
+    fileAllSubmissions_(submissions);
     setUpPublishTab_(submissions.getParent());
     newsletterTab_(submissions.getParent());
     sendTab_(submissions.getParent());
@@ -118,7 +123,11 @@ function doPost(e) {
             const extension = data.file.name.split(".").pop().toLowerCase();
             const fileName = `${id} - ${name} - ${titles}`.replace(/[\\/:*?"<>|]/g, "").slice(0, 150) + "." + extension;
             blob = Utilities.newBlob(bytes, data.file.type, fileName);
-            fileUrl = getFolder_(FOLDER_NAME, "FOLDER_ID").createFile(blob).getUrl();
+            // New work goes straight into its garden's Inbox (the old Submissions folder if that fails).
+            let inbox;
+            try { inbox = gardenFolders_(discipline).inbox; }
+            catch (err) { inbox = getFolder_(FOLDER_NAME, "FOLDER_ID"); }
+            fileUrl = inbox.createFile(blob).getUrl();
 
             appendByHeader_(sheet, {
                 "Received": new Date(), "Number": id, "Status": "New", "Name": name, "Email": email,
@@ -496,10 +505,11 @@ function setUpEditTrigger_(spreadsheet) {
 
 // ---------- The Publish tab ----------
 
-/** Runs whenever someone edits the Sheet. Only the Publish tab does anything. */
+/** Runs whenever someone edits the Sheet: the Submissions, Publish and Send newsletter tabs. */
 function onSheetEdit(e) {
     const sheet = e.range.getSheet();
     if (sheet.getName() === "Send newsletter") return onSendTabEdit_(sheet, e);
+    if (sheet.getName() === getSheet_().getName()) return onSubmissionsEdit_(sheet, e);
     if (sheet.getName() !== "Publish" || e.range.getRow() < 2) return;
     if (e.range.getNumRows() > 1 || e.range.getNumColumns() > 1) return;
 
@@ -554,6 +564,8 @@ function fillFromSubmission_(sheet, row, cols) {
     const status = String(sub.values["Status"]);
     if (["", "New", "Reading", "Maybe"].indexOf(status) >= 0) {
         submissions.getRange(sub.row, headerMap_(submissions)["Status"]).setValue("Accepted");
+        sub.values["Status"] = "Accepted";
+        fileSubmission_(sub.values);
     }
 }
 
@@ -640,7 +652,104 @@ function publishRow_(sheet, row, cols) {
 
     const submissions = getSheet_();
     const sub = findSubmission_(submissions, String(get("Submission no.")).trim().toUpperCase());
-    if (sub) submissions.getRange(sub.row, headerMap_(submissions)["Status"]).setValue("Published");
+    if (sub) {
+        submissions.getRange(sub.row, headerMap_(submissions)["Status"]).setValue("Published");
+        sub.values["Status"] = "Published";
+        fileSubmission_(sub.values);
+    }
+}
+
+
+// ---------- Garden folders ----------
+//
+// Gardens/Astronomy/Astronomy Inbox   new work, and anything still being read
+// Gardens/Astronomy/Astronomy Garden  accepted and published work
+// Declined and Withdrawn              next to the Gardens folder
+//
+// The Submissions tab decides where a file lives: change a row's Status or
+// Discipline and its file moves to match.
+
+/** Moves files when a Status or Discipline cell on the Submissions tab changes. */
+function onSubmissionsEdit_(sheet, e) {
+    const cols = headerMap_(sheet);
+    const first = e.range.getColumn(), last = first + e.range.getNumColumns() - 1;
+    const touched = [cols["Status"], cols["Discipline"]].some(c => c >= first && c <= last);
+    if (!touched) return;
+    const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
+    for (let r = Math.max(e.range.getRow(), 2); r < e.range.getRow() + e.range.getNumRows(); r++) {
+        const row = sheet.getRange(r, 1, 1, headers.length).getValues()[0];
+        const values = {};
+        headers.forEach((h, i) => { values[h] = row[i]; });
+        fileSubmission_(values);
+    }
+}
+
+/** One-time tidy-up (run by setup): files every logged submission where its row says. */
+function fileAllSubmissions_(sheet) {
+    const data = sheet.getDataRange().getValues();
+    const headers = data[0].map(String);
+    let moved = 0;
+    for (let r = 1; r < data.length; r++) {
+        const values = {};
+        headers.forEach((h, i) => { values[h] = data[r][i]; });
+        if (fileSubmission_(values)) moved++;
+    }
+    Logger.log(`Filed ${moved} submissions into their gardens.`);
+}
+
+/** Puts a submission's file in the right folder for its Status and Discipline. Returns true if it did. */
+function fileSubmission_(values) {
+    const id = fileIdFromUrl_(values["File"]);
+    if (!id) return false;
+    try {
+        const status = String(values["Status"] || "New");
+        let target;
+        if (status === "Declined" || status === "Withdrawn") target = declinedFolder_();
+        else if (status === "Accepted" || status === "Published") target = gardenFolders_(values["Discipline"]).garden;
+        else target = gardenFolders_(values["Discipline"]).inbox;
+        DriveApp.getFileById(id).moveTo(target);
+        return true;
+    } catch (err) {
+        console.error(`Couldn't file ${values["Number"]}: ${err.message || err}`);
+        return false;
+    }
+}
+
+/** { inbox, garden } folders for a garden, made if they're missing. Unknown gardens use Uncatalogued. */
+function gardenFolders_(discipline) {
+    const name = DISCIPLINES[String(discipline).trim()] ? String(discipline).trim() : "Uncatalogued";
+    const cache = gardenFolders_.cache = gardenFolders_.cache || {};
+    if (!cache[name]) {
+        const bed = childFolder_(gardensFolder_(), name);
+        cache[name] = { inbox: childFolder_(bed, name + " Inbox"), garden: childFolder_(bed, name + " Garden") };
+    }
+    return cache[name];
+}
+
+function gardensFolder_() {
+    const props = PropertiesService.getScriptProperties();
+    const id = props.getProperty("GARDENS_ID");
+    if (id) return DriveApp.getFolderById(id);
+    const found = DriveApp.getFoldersByName(GARDENS_NAME);
+    const folder = found.hasNext() ? found.next() : DriveApp.createFolder(GARDENS_NAME);
+    props.setProperty("GARDENS_ID", folder.getId());
+    return folder;
+}
+
+function declinedFolder_() {
+    const parents = gardensFolder_().getParents();
+    return childFolder_(parents.hasNext() ? parents.next() : DriveApp.getRootFolder(), DECLINED_NAME);
+}
+
+function childFolder_(parent, name) {
+    const found = parent.getFoldersByName(name);
+    return found.hasNext() ? found.next() : parent.createFolder(name);
+}
+
+/** The Drive file id inside a Drive or Docs link. */
+function fileIdFromUrl_(url) {
+    const m = String(url || "").match(/\/d\/([-\w]{20,})/) || String(url || "").match(/[?&]id=([-\w]{20,})/);
+    return m ? m[1] : null;
 }
 
 

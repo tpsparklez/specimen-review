@@ -49,6 +49,23 @@ Every submission is one row. Use the **Status** dropdown as you read
 (New → Reading → Maybe → Accepted / Declined). The colours let you scan the list at a glance.
 You can fix typos in any cell, and use **Notes** for your own comments.
 
+### Garden folders in Drive
+Each garden has its own folder under **The Specimen Review Journal → Gardens**, with two folders inside,
+for example **Astronomy Inbox** and **Astronomy Garden**. The Submissions tab decides where each file lives:
+
+- A new submission lands in the Inbox of the garden the writer chose.
+- **New, Reading, Maybe**: the file stays in (or goes back to) the Inbox.
+- **Accepted, Published**: the file moves to the Garden folder. Typing a number on the Publish tab and
+  ticking Publish do this too.
+- **Declined, Withdrawn**: the file moves to **Declined and Withdrawn**, next to the Gardens folder.
+- Change a row's **Discipline** and its file moves to that garden.
+
+To bring on a Garden Steward, share that garden's folder (Astronomy, say) with them as a **Commenter**.
+They'll see its Inbox and Garden, and nothing else.
+
+Running **setup** makes any missing garden folders and files every submission in the Log where its row
+says, so it's safe to run again if things get out of place.
+
 ### Publishing a piece
 1. On the **Publish** tab, type the submission number (like `TSR-0004`) in the first empty row.
    The row fills in, the submission is marked Accepted, and a **draft** Google Doc appears in the

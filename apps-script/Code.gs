@@ -34,7 +34,7 @@ const PUBLISH_COLUMNS    = ["Submission no.", "Title", "Writer", "Form", "Discip
                             "Draft", "Publish date", "Publish", "Status", "Page"];
 
 // Each garden's Decisions sheet: what its Garden Editor sees and fills in.
-const DECISION_COLUMNS = ["Number", "Titles", "Form", "Received", "File", "Decision", "Edits left?"];
+const DECISION_COLUMNS = ["Number", "Titles", "Form", "Received", "File", "Decision", "Edits left?", "Notes"];
 const DECISIONS        = ["Accept", "Decline"];
 
 const NEWSLETTER_COLUMNS = ["Signed up", "Email", "Status", "Last sent"];
@@ -719,27 +719,39 @@ function decisionsSheet_(discipline) {
         const bed = childFolder_(gardensFolder_(), name);
         DriveApp.getFileById(ss.getId()).moveTo(bed);
         props.setProperty(key, ss.getId());
-        const sheet = ss.getSheets()[0];
-        sheet.setName("Decisions");
-        sheet.getRange(1, 1, 1, DECISION_COLUMNS.length).setValues([DECISION_COLUMNS]);
-        styleHeader_(sheet, DECISION_COLUMNS.length);
-        const rows = Math.max(sheet.getMaxRows() - 1, 1);
-        const cols = headerMap_(sheet);
-        dropdown_(sheet.getRange(2, cols["Decision"], rows), DECISIONS);
-        dropdown_(sheet.getRange(2, cols["Edits left?"], rows), ["Yes", "No"]);
-        sheet.getRange(2, cols["Received"], rows).setNumberFormat("mmm d, yyyy");
-        [["Number", 90], ["Titles", 280], ["Form", 90], ["Received", 110], ["File", 90],
-         ["Decision", 100], ["Edits left?", 90]].forEach(([h, w]) => sheet.setColumnWidth(cols[h], w));
-        sheet.getRange(2, cols["Titles"], rows).setWrap(true);
-        sheet.getRange(1, cols["Decision"]).setNote(
-            "Choose Accept or Decline for each piece. If you left typo fixes or suggestions as comments " +
-            "in the file, choose Yes under Edits left?. Tessa is notified automatically.");
-        const decisionRange = sheet.getRange(2, cols["Decision"], rows);
-        sheet.setConditionalFormatRules([
-            SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo("Accept").setBackground("#D9EAD3").setRanges([decisionRange]).build(),
-            SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo("Decline").setBackground("#EEEEEE").setRanges([decisionRange]).build()]);
+        ss.getSheets()[0].setName("Decisions");
     }
-    return cache[name] = ss.getSheetByName("Decisions") || ss.getSheets()[0];
+    const sheet = ss.getSheetByName("Decisions") || ss.getSheets()[0];
+    // Add any missing columns (sheets made by an older version had no Notes), then format them.
+    const have = headerMap_(sheet);
+    const missing = DECISION_COLUMNS.filter(h => !have[h]);
+    if (missing.length) {
+        missing.forEach((h, i) => sheet.getRange(1, (sheet.getLastColumn() || 0) + 1).setValue(h));
+        formatDecisionsSheet_(sheet);
+    }
+    return cache[name] = sheet;
+}
+
+function formatDecisionsSheet_(sheet) {
+    styleHeader_(sheet, sheet.getLastColumn());
+    const rows = Math.max(sheet.getMaxRows() - 1, 1);
+    const cols = headerMap_(sheet);
+    dropdown_(sheet.getRange(2, cols["Decision"], rows), DECISIONS);
+    dropdown_(sheet.getRange(2, cols["Edits left?"], rows), ["Yes", "No"]);
+    sheet.getRange(2, cols["Received"], rows).setNumberFormat("mmm d, yyyy");
+    [["Number", 90], ["Titles", 260], ["Form", 90], ["Received", 110], ["File", 80],
+     ["Decision", 100], ["Edits left?", 90], ["Notes", 280]].forEach(([h, w]) => sheet.setColumnWidth(cols[h], w));
+    sheet.getRange(2, cols["Titles"], rows).setWrap(true);
+    sheet.getRange(2, cols["Notes"], rows).setWrap(true);
+    sheet.getRange(1, cols["Decision"]).setNote(
+        "Choose Accept or Decline for each piece. If you left typo fixes or suggestions as comments " +
+        "in the file, choose Yes under Edits left?. Tessa is notified automatically.");
+    sheet.getRange(1, cols["Notes"]).setNote(
+        "Anything Tessa should know, like which poems you'd take when a writer sent several: \"Accept #2, not #3.\"");
+    const decisionRange = sheet.getRange(2, cols["Decision"], rows);
+    sheet.setConditionalFormatRules([
+        SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo("Accept").setBackground("#D9EAD3").setRanges([decisionRange]).build(),
+        SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo("Decline").setBackground("#EEEEEE").setRanges([decisionRange]).build()]);
 }
 
 /** Adds a submission to its garden's Decisions sheet if it isn't there yet. */
@@ -765,6 +777,12 @@ function addToDecisions_(values) {
  * new decisions to you by email and in the Log's Garden decision column.
  */
 function syncDecisions() {
+    const startedAt = new Date();
+    const props = PropertiesService.getScriptProperties();
+    const lastSync = new Date(Number(props.getProperty("DECISIONS_SYNCED") || 0));
+    const listed = JSON.parse(props.getProperty("DECISIONS_LISTED") || "{}");   // number -> garden
+    const gardenOf = v => DISCIPLINES[String(v["Discipline"]).trim()] ? String(v["Discipline"]).trim() : "Uncatalogued";
+
     const log = getSheet_();
     const data = log.getDataRange().getValues();
     const headers = data[0].map(String);
@@ -777,46 +795,58 @@ function syncDecisions() {
         if (number) byNumber[number] = { row: r + 1, values: values };
     }
 
-    // 1. Every piece still being read is listed in its garden.
+    // 1. List each piece still being read in its garden (only when it's new there, so this stays quick).
+    const check = {};
     Object.keys(byNumber).forEach(n => {
         const v = byNumber[n].values;
-        if (["", "New", "Reading", "Maybe"].indexOf(String(v["Status"])) >= 0) addToDecisions_(v);
+        if (["", "New", "Reading", "Maybe"].indexOf(String(v["Status"])) < 0) return;
+        const garden = gardenOf(v);
+        if (listed[n] === garden) return;
+        if (listed[n]) check[listed[n]] = true;   // it moved: tidy the old garden's sheet
+        addToDecisions_(v);
+        listed[n] = garden;
     });
 
-    // 2. Read each garden's decisions.
+    // 2. Read decisions, opening only the sheets that changed since the last check.
     const news = [];
     Object.keys(DISCIPLINES).forEach(garden => {
+        if (!check[garden]) {
+            const id = props.getProperty("DECISIONS_" + DISCIPLINES[garden]);
+            try { if (id && DriveApp.getFileById(id).getLastUpdated() < lastSync) return; } catch (err) { /* open it below */ }
+        }
         const sheet = decisionsSheet_(garden);
         if (sheet.getLastRow() < 2) return;
         const cols = headerMap_(sheet);
         const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues();
         for (let i = rows.length - 1; i >= 0; i--) {
-            const number = String(rows[i][cols["Number"] - 1]).trim();
-            const decision = String(rows[i][cols["Decision"] - 1]).trim();
-            const edits = String(rows[i][cols["Edits left?"] - 1]).trim();
+            const cell = h => cols[h] ? String(rows[i][cols[h] - 1]).trim() : "";
+            const number = cell("Number"), decision = cell("Decision"), edits = cell("Edits left?"), notes = cell("Notes");
             const sub = byNumber[number];
             if (!sub) continue;
-            const logGarden = DISCIPLINES[String(sub.values["Discipline"]).trim()] ? String(sub.values["Discipline"]).trim() : "Uncatalogued";
-            if (logGarden !== garden) {
+            if (gardenOf(sub.values) !== garden) {
                 if (!decision) sheet.deleteRow(i + 2);   // you moved it to another garden
                 continue;
             }
             if (DECISIONS.indexOf(decision) < 0) continue;
-            const summary = decision + (edits === "Yes" ? ", edits left in the file" : edits === "No" ? ", no edits" : "");
+            const summary = decision + (edits === "Yes" ? ", edits left in the file" : edits === "No" ? ", no edits" : "")
+                          + (notes ? `. Note: ${notes}` : "");
             const current = String(sub.values["Garden decision"] || "");
-            if (current.indexOf(summary) === 0) continue;   // already reported
+            if (current.indexOf(summary + " (") === 0) continue;   // already reported
             const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "MMM d");
             log.getRange(sub.row, logCols["Garden decision"]).setValue(`${summary} (${garden}, ${stamp})`);
-            news.push({ number: number, titles: sub.values["Titles"], garden: garden, summary: summary });
+            news.push({ number: number, titles: sub.values["Titles"], garden: garden, decision: decision, summary: summary });
         }
     });
+
+    props.setProperty("DECISIONS_LISTED", JSON.stringify(listed));
+    props.setProperty("DECISIONS_SYNCED", String(startedAt.getTime()));
 
     if (news.length) {
         MailApp.sendEmail({
             to: EDITOR_EMAIL,
             name: "Specimen Review Gardens",
             subject: news.length === 1
-                ? `${news[0].garden}: ${news[0].summary.split(",")[0]} for ${news[0].number}`
+                ? `${news[0].garden}: ${news[0].decision} for ${news[0].number}`
                 : `${news.length} new garden decisions`,
             htmlBody: `<div style="font-family: Courier New, monospace; font-size: 14px; color: #1E2620;">
                 <p>A Garden Editor has made ${news.length === 1 ? "a decision" : "some decisions"}:</p>

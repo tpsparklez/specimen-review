@@ -29,7 +29,7 @@ const SITE          = "https://thespecimenreview.org/";
 
 // Columns, by name. You can drag columns around in the Sheet; the script finds them by their header.
 const SUBMISSION_COLUMNS = ["Received", "Number", "Status", "Name", "Email", "Form", "Discipline",
-                            "Titles", "Bio", "Simultaneous", "File", "Notes", "Garden decision"];
+                            "Titles", "Bio", "Simultaneous", "File", "Notes", "Garden decision", "Instagram OK"];
 const PUBLISH_COLUMNS    = ["Submission no.", "Title", "Writer", "Form", "Discipline", "Bio",
                             "Draft", "Publish date", "Publish", "Status", "Page"];
 
@@ -109,6 +109,7 @@ function doPost(e) {
         const discipline = clean_(data.discipline, 100);
         const bio = clean_(data.bio, 1000);
         const simultaneous = data.simultaneous ? "Yes" : "No";
+        const instagram = data.instagram ? "Yes" : "No";
 
         if (!name || !titles || !discipline) throw new Error("Some required fields are empty.");
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("The email address isn't valid.");
@@ -138,7 +139,7 @@ function doPost(e) {
             appendByHeader_(sheet, {
                 "Received": new Date(), "Number": id, "Status": "New", "Name": name, "Email": email,
                 "Form": form, "Discipline": discipline, "Titles": titles, "Bio": bio,
-                "Simultaneous": simultaneous, "File": fileUrl, "Notes": ""
+                "Simultaneous": simultaneous, "File": fileUrl, "Notes": "", "Instagram OK": instagram
             });
         } finally {
             lock.releaseLock();
@@ -148,7 +149,7 @@ function doPost(e) {
                                 "File": fileUrl, "Discipline": discipline }); }
         catch (err) { console.error(err); }   // the 10-minute sync will add it instead
 
-        sendEditorEmail_(id, name, email, form, discipline, titles, bio, simultaneous, fileUrl, blob);
+        sendEditorEmail_(id, name, email, form, discipline, titles, bio, simultaneous, fileUrl, blob, instagram);
         if (SEND_CONFIRMATION_TO_POET) sendConfirmation_(email, name, titles, discipline, id);
 
         return json_({ ok: true, id: id });
@@ -365,7 +366,7 @@ function unsubscribe_(email, token) {
 
 // ---------- Emails ----------
 
-function sendEditorEmail_(id, name, email, form, discipline, titles, bio, simultaneous, fileUrl, blob) {
+function sendEditorEmail_(id, name, email, form, discipline, titles, bio, simultaneous, fileUrl, blob, instagram) {
     MailApp.sendEmail({
         to: EDITOR_EMAIL,
         replyTo: email,
@@ -381,6 +382,7 @@ function sendEditorEmail_(id, name, email, form, discipline, titles, bio, simult
                     <tr><td><em>Discipline</em></td><td>${esc_(discipline)}</td></tr>
                     <tr><td><em>Titles</em></td><td>${esc_(titles)}</td></tr>
                     <tr><td><em>Simultaneous</em></td><td>${simultaneous}</td></tr>
+                    <tr><td><em>Instagram OK</em></td><td>${instagram}</td></tr>
                     <tr><td valign="top"><em>Bio</em></td><td>${esc_(bio) || "(none)"}</td></tr>
                 </table>
                 <p>The manuscript is attached and saved in Drive: <a href="${fileUrl}">open file</a>.</p>
@@ -467,7 +469,7 @@ function organizeSubmissions_(sheet) {
     sheet.getRange(2, cols["Received"], rows).setNumberFormat("mmm d, yyyy h:mm am/pm");
     [["Received", 150], ["Number", 90], ["Status", 100], ["Name", 160], ["Email", 200], ["Form", 95],
      ["Discipline", 130], ["Titles", 240], ["Bio", 320], ["Simultaneous", 95], ["File", 120], ["Notes", 240],
-     ["Garden decision", 220]]
+     ["Garden decision", 220], ["Instagram OK", 105]]
         .forEach(([h, w]) => sheet.setColumnWidth(cols[h], w));
     sheet.getRange(2, cols["Titles"], rows).setWrap(true);
     sheet.getRange(2, cols["Bio"], rows).setWrap(true);

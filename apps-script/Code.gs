@@ -786,7 +786,7 @@ function addToDecisions_(values) {
  */
 function gardenersOf_(garden) {
     const name = DISCIPLINES[String(garden).trim()] ? String(garden).trim() : "Uncatalogued";
-    const skip = [EDITOR_EMAIL, Session.getEffectiveUser().getEmail()].map(e => String(e).toLowerCase());
+    const skip = [String(EDITOR_EMAIL).toLowerCase()];   // the journal itself
     const emails = {};
     [childFolder_(gardensFolder_(), name), gardenFolders_(name).inbox].forEach(folder => {
         try {

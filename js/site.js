@@ -188,3 +188,67 @@ if (gardenMain && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
     setFall();
     window.addEventListener("resize", setFall);
 }
+
+/*
+  Poems: keep the poet's line breaks on small screens.
+  Each line of a poem becomes its own block, so a line that's too long for the
+  screen wraps with a hanging indent instead of looking like a new line, and
+  the poem is told its longest line so the type can shrink a little to fit it.
+*/
+function layoutPoem(poem) {
+    // Prose poems are written in paragraphs: leave them to wrap like prose.
+    if (poem.textContent.split("\n").some(l => l.length > 120)) return;
+
+    const lines = [[]];
+    for (const node of [...poem.childNodes]) {
+        if (node.nodeType === Node.TEXT_NODE) {
+            node.data.split("\n").forEach((part, i) => {
+                if (i > 0) lines.push([]);
+                if (part) lines[lines.length - 1].push(document.createTextNode(part));
+            });
+        } else if (node.nodeName === "BR") {
+            lines.push([]);
+        } else {
+            lines[lines.length - 1].push(node);
+        }
+    }
+    while (lines.length && lines[lines.length - 1].length === 0) lines.pop();
+    while (lines.length && lines[0].length === 0) lines.shift();
+
+    // A tab counts as moving to the next multiple of 4 characters, like tab-size: 4.
+    const width = (text, start = 0) => {
+        let col = start;
+        for (const ch of text) col = ch === "\t" ? col + 4 - (col % 4) : col + 1;
+        return col;
+    };
+
+    poem.textContent = "";
+    let longest = 1;
+    for (const nodes of lines) {
+        const line = document.createElement("span");
+        line.className = "poem-line";
+        const first = nodes[0];
+        let indent = 0;
+        if (first && first.nodeType === Node.TEXT_NODE) {
+            const lead = first.data.match(/^[ \t]*/)[0];
+            indent = width(lead);
+            first.data = first.data.slice(lead.length);
+        }
+        nodes.forEach(n => line.appendChild(n));
+        if (!line.textContent.trim()) {
+            line.textContent = "";
+        } else {
+            line.style.setProperty("--indent", indent);
+            longest = Math.max(longest, width(line.textContent, indent));
+        }
+        poem.appendChild(line);
+    }
+    // Shrink the type only for lines that can fit at a comfortable size
+    // (about 66 characters); longer lines just wrap with the hanging indent.
+    if (longest <= 66) {
+        poem.style.setProperty("--longest-line", longest);
+        poem.classList.add("fit-lines");
+    }
+}
+
+document.querySelectorAll(".poem-text").forEach(layoutPoem);

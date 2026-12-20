@@ -407,19 +407,29 @@ main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
 }
 
 .poem-text {
+    --poem-max: 1.0625rem;
     white-space: pre-wrap;
     tab-size: 4;
-    font-size: 1.0625rem;
+    font-size: var(--poem-max);
     line-height: 1.75;
     overflow-x: auto;
 }
 
-/* For a poem whose line breaks matter: the type shrinks a little on narrower
-   screens so its longest line (set in --longest-line, in characters) stays whole. */
+/* Keeping the poet's line breaks on any screen (js/site.js sets this up):
+   1. The type shrinks a little on narrower screens so the poem's longest line
+      (--longest-line, in characters) still fits, down to a readable minimum.
+   2. If a line still has to wrap, the rest of it drops to the next line with a
+      hanging indent, the print convention for "same line, continued". */
 .poem-page article { container-type: inline-size; }
 .poem-text.fit-lines {
-    font-size: clamp(0.8rem, calc(100cqw / var(--longest-line) / 0.61), 1.0625rem);
+    font-size: clamp(0.8rem, calc(100cqw / var(--longest-line) / 0.61), var(--poem-max));
 }
+.poem-line {
+    display: block;
+    padding-left: calc(var(--indent, 0) * 1ch + 3ch);
+    text-indent: -3ch;
+}
+.poem-line:empty::before { content: "\00a0"; }
 
 /* Field Notes: prose is set in the serif, which is easier to read at length */
 .prose-text {
@@ -588,5 +598,5 @@ main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
     body { font-size: 1rem; }
     .site-header { padding-top: 1.1rem; padding-bottom: 1.1rem; }
     .site-nav ul { gap: 0.25rem 1.1rem; }
-    .poem-text { font-size: 0.95rem; }
+    .poem-text { --poem-max: 0.95rem; }
 }

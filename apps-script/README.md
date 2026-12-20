@@ -77,6 +77,13 @@ To bring on a **Garden Steward** for Astronomy, share only the **Astronomy Inbox
 **Commenter**. They read and vote in comments; they don't see the Decisions sheet, so the editor's call
 doesn't sway them.
 
+**Everyone a garden is shared with gets an email when new work arrives there:** a new submission in their
+garden, or a piece you move into it by changing its Discipline. The email gives the number, the titles and
+whether it's poetry or prose (never the writer's name), with links to the Inbox and the Decisions sheet.
+Sharing a garden is all it takes to sign someone up, and unsharing stops the emails. Pieces moved in
+together are sent as one email. To pause these emails for everyone, set `NOTIFY_GARDENERS` to `false`
+near the top of the code.
+
 Running **setup** makes any missing garden folders and files every submission in the Log where its row
 says, so it's safe to run again if things get out of place.
 

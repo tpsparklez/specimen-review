@@ -38,6 +38,7 @@ const DECISION_COLUMNS = ["Number", "Titles", "Form", "Received", "File", "Decis
 const DECISIONS        = ["Accept", "Decline"];
 
 const NEWSLETTER_COLUMNS = ["Signed up", "Email", "Status", "Last sent"];
+const NOTIFY_GARDENERS = true;            // email a garden's editors when a new piece arrives there
 const EMAILS_KEPT_FOR_SUBMISSIONS = 20;  // daily emails held back so submissions always get through
 const STATUSES = ["New", "Reading", "Maybe", "Accepted", "Declined", "Withdrawn", "Published"];
 const FORMS    = ["Poetry", "Fiction", "Nonfiction"];
@@ -145,12 +146,17 @@ function doPost(e) {
             lock.releaseLock();
         }
 
-        try { addToDecisions_({ "Number": id, "Titles": titles, "Form": form, "Received": new Date(),
-                                "File": fileUrl, "Discipline": discipline }); }
+        const piece = { "Number": id, "Titles": titles, "Form": form, "Received": new Date(),
+                        "File": fileUrl, "Discipline": discipline };
+        let listed = false;
+        try { listed = addToDecisions_(piece); }
         catch (err) { console.error(err); }   // the 10-minute sync will add it instead
 
         sendEditorEmail_(id, name, email, form, discipline, titles, bio, simultaneous, fileUrl, blob, instagram);
         if (SEND_CONFIRMATION_TO_POET) sendConfirmation_(email, name, titles, discipline, id);
+        if (listed) {
+            try { notifyGardeners_(discipline, [piece]); } catch (err) { console.error(err); }
+        }
 
         return json_({ ok: true, id: id });
     } catch (err) {
@@ -756,21 +762,66 @@ function formatDecisionsSheet_(sheet) {
         SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo("Decline").setBackground("#EEEEEE").setRanges([decisionRange]).build()]);
 }
 
-/** Adds a submission to its garden's Decisions sheet if it isn't there yet. */
+/** Adds a submission to its garden's Decisions sheet if it isn't there yet. Returns true if it added it. */
 function addToDecisions_(values) {
     const number = String(values["Number"] || "").trim();
-    if (!number) return;
+    if (!number) return false;
     const sheet = decisionsSheet_(values["Discipline"]);
     const cols = headerMap_(sheet);
     const numbers = sheet.getLastRow() > 1
         ? sheet.getRange(2, cols["Number"], sheet.getLastRow() - 1).getValues().map(r => String(r[0]).trim()) : [];
-    if (numbers.indexOf(number) >= 0) return;
+    if (numbers.indexOf(number) >= 0) return false;
     const row = sheet.getLastRow() + 1;
     sheet.getRange(row, cols["Number"]).setValue(number);
     sheet.getRange(row, cols["Titles"]).setValue(values["Titles"]);
     sheet.getRange(row, cols["Form"]).setValue(values["Form"] || "Poetry");
     sheet.getRange(row, cols["Received"]).setValue(values["Received"]);
     if (values["File"]) sheet.getRange(row, cols["File"]).setFormula(`=HYPERLINK("${values["File"]}", "Open")`);
+    return true;
+}
+
+/**
+ * Everyone a garden is shared with (its folder or its Inbox), apart from the journal itself.
+ * Sharing a garden with a new editor is all it takes for them to start getting notes.
+ */
+function gardenersOf_(garden) {
+    const name = DISCIPLINES[String(garden).trim()] ? String(garden).trim() : "Uncatalogued";
+    const skip = [EDITOR_EMAIL, Session.getEffectiveUser().getEmail()].map(e => String(e).toLowerCase());
+    const emails = {};
+    [childFolder_(gardensFolder_(), name), gardenFolders_(name).inbox].forEach(folder => {
+        try {
+            folder.getEditors().concat(folder.getViewers()).forEach(user => {
+                const email = String(user.getEmail() || "").toLowerCase();
+                if (email && skip.indexOf(email) < 0) emails[email] = true;
+            });
+        } catch (err) { console.error(err); }
+    });
+    return Object.keys(emails);
+}
+
+/** Emails a garden's editors that new work has arrived in their Inbox (titles only, never writers' names). */
+function notifyGardeners_(garden, pieces) {
+    if (!NOTIFY_GARDENERS || !pieces.length) return;
+    const name = DISCIPLINES[String(garden).trim()] ? String(garden).trim() : "Uncatalogued";
+    const to = gardenersOf_(name);
+    if (!to.length) return;
+    if (MailApp.getRemainingDailyQuota() - to.length < EMAILS_KEPT_FOR_SUBMISSIONS) return;
+
+    const inboxUrl = gardenFolders_(name).inbox.getUrl();
+    const sheetUrl = decisionsSheet_(name).getParent().getUrl();
+    const kind = f => /fiction/i.test(String(f)) ? "prose" : "poetry";
+    const one = pieces.length === 1;
+    const subject = one
+        ? `New in the ${name} garden: ${pieces[0]["Titles"]}`
+        : `${pieces.length} new pieces in the ${name} garden`;
+    const htmlBody = `<div style="font-family: Courier New, monospace; font-size: 14px; color: #1E2620; line-height: 1.6;">
+        <p>Something new has been planted in the <strong>${esc_(name)}</strong> garden:</p>
+        <ul>${pieces.map(p => `<li><strong>${esc_(p["Number"])}</strong> ${esc_(p["Titles"])} (${kind(p["Form"])})</li>`).join("")}</ul>
+        <p><a href="${inboxUrl}">Open the ${esc_(name)} Inbox</a> to read ${one ? "it" : "them"}, and record your
+        decision in the <a href="${sheetUrl}">${esc_(name)} Decisions sheet</a> whenever you're ready.</p>
+        <p style="color: #6B7468;">With thanks for tending the garden,<br>The Specimen Review</p></div>`;
+    to.forEach(email => MailApp.sendEmail({ to: email, name: "The Specimen Review", replyTo: EDITOR_EMAIL,
+                                            subject: subject, htmlBody: htmlBody }));
 }
 
 /**
@@ -798,14 +849,15 @@ function syncDecisions() {
     }
 
     // 1. List each piece still being read in its garden (only when it's new there, so this stays quick).
-    const check = {};
+    const check = {}, arrived = {};
     Object.keys(byNumber).forEach(n => {
         const v = byNumber[n].values;
         if (["", "New", "Reading", "Maybe"].indexOf(String(v["Status"])) < 0) return;
         const garden = gardenOf(v);
         if (listed[n] === garden) return;
         if (listed[n]) check[listed[n]] = true;   // it moved: tidy the old garden's sheet
-        addToDecisions_(v);
+        // Let the garden's editors know, except on the very first sync (when everything is "new").
+        if (addToDecisions_(v) && lastSync.getTime() > 0) (arrived[garden] = arrived[garden] || []).push(v);
         listed[n] = garden;
     });
 
@@ -842,6 +894,10 @@ function syncDecisions() {
 
     props.setProperty("DECISIONS_LISTED", JSON.stringify(listed));
     props.setProperty("DECISIONS_SYNCED", String(startedAt.getTime()));
+
+    Object.keys(arrived).forEach(garden => {
+        try { notifyGardeners_(garden, arrived[garden]); } catch (err) { console.error(err); }
+    });
 
     if (news.length) {
         MailApp.sendEmail({

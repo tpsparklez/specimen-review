@@ -414,6 +414,13 @@ main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
     overflow-x: auto;
 }
 
+/* For a poem whose line breaks matter: the type shrinks a little on narrower
+   screens so its longest line (set in --longest-line, in characters) stays whole. */
+.poem-page article { container-type: inline-size; }
+.poem-text.fit-lines {
+    font-size: clamp(0.8rem, calc(100cqw / var(--longest-line) / 0.61), 1.0625rem);
+}
+
 /* Field Notes: prose is set in the serif, which is easier to read at length */
 .prose-text {
     font-family: var(--serif);

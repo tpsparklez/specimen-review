@@ -461,6 +461,12 @@ main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
 }
 .poem-notes p { margin: 0 0 0.6em; }
 
+/* Footnote numbers in a poem (a raised 1, 2, 3) link down to its notes and back */
+.note-ref { font-size: 0.75em; font-weight: 700; line-height: 0; vertical-align: super; margin-left: 0.1em; }
+.note-ref a, .note-back { color: var(--moss, #2F5D3A); text-decoration: none; }
+.note-ref a:hover, .note-back:hover { text-decoration: underline; }
+.poem-notes p:target { color: var(--ink, #1E2620); }
+
 .poem-label {
     margin-top: 3.5rem;
     max-width: 56rem;

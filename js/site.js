@@ -251,4 +251,59 @@ function layoutPoem(poem) {
     }
 }
 
-document.querySelectorAll(".poem-text").forEach(layoutPoem);
+/*
+  Footnotes: poets mark them in the poem as *1, *2 ... and number the notes
+  "1.", "2." ... This turns each *1 into a small raised 1 that links to its note
+  (and back), and joins note lines that were split mid-sentence into whole
+  paragraphs. Pages that are already tidy are left as they are.
+*/
+function tidyNotes(aside) {
+    const paras = [...aside.querySelectorAll("p")];
+    const numbered = paras.some(p => /^\s*\d+\.\s/.test(p.textContent));
+    let current = null;
+    for (const p of paras) {
+        const startsNote = numbered ? /^\s*\d+\.\s/.test(p.textContent) : !current;
+        const prevEnded = current && /[.!?\u201D"\)]\s*$/.test(current.textContent) && !numbered;
+        if (startsNote || prevEnded || !current) { current = p; continue; }
+        current.append(" ", ...p.childNodes);
+        p.remove();
+    }
+    if (!numbered) return;
+    aside.querySelectorAll("p").forEach(p => {
+        const m = p.textContent.match(/^\s*(\d+)\./);
+        if (!m || p.id) return;
+        p.id = `note-${m[1]}`;
+        const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+        const first = walker.nextNode();
+        if (!first) return;
+        first.data = first.data.replace(/^\s*\d+\.\s*/, "");
+        const back = document.createElement("a");
+        back.className = "note-back";
+        back.href = `#ref-${m[1]}`;
+        back.setAttribute("aria-label", "Back to the poem");
+        back.textContent = `${m[1]}.`;
+        p.prepend(back, " ");
+    });
+}
+
+function linkFootnotes(poem) {
+    const walker = document.createTreeWalker(poem, NodeFilter.SHOW_TEXT);
+    const texts = [];
+    while (walker.nextNode()) texts.push(walker.currentNode);
+    for (const node of texts) {
+        const parts = node.data.split(/ ?\*(\d+)/);
+        if (parts.length === 1) continue;
+        const frag = document.createDocumentFragment();
+        parts.forEach((part, i) => {
+            if (i % 2 === 0) { if (part) frag.append(part); return; }
+            const sup = document.createElement("sup");
+            sup.className = "note-ref";
+            sup.innerHTML = `<a href="#note-${part}" id="ref-${part}" aria-label="Note ${part}">${part}</a>`;
+            frag.append(sup);
+        });
+        node.replaceWith(frag);
+    }
+}
+
+document.querySelectorAll(".poem-notes").forEach(tidyNotes);
+document.querySelectorAll(".poem-text").forEach(poem => { linkFootnotes(poem); layoutPoem(poem); });

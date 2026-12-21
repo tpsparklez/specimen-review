@@ -79,7 +79,10 @@ doesn't sway them.
 
 **Everyone a garden is shared with gets an email when new work arrives there:** a new submission in their
 garden, or a piece you move into it by changing its Discipline. The email gives the number, the titles and
-whether it's poetry or prose (never the writer's name), with links to the Inbox and the Decisions sheet.
+whether it's poetry or prose (never the writer's name). **Editors** (shared on the whole garden folder) get
+links to the Inbox and the Decisions sheet. **Stewards** (shared on the Inbox only) get a link to the Inbox
+and are asked to leave comments, a recommendation, and say if another garden would suit it better. For
+Uncatalogued, both are asked which garden each piece belongs in.
 Sharing a garden is all it takes to sign someone up, and unsharing stops the emails. Pieces moved in
 together are sent as one email. To pause these emails for everyone, set `NOTIFY_GARDENERS` to `false`
 near the top of the code.

@@ -843,47 +843,70 @@ function addToDecisions_(values) {
 }
 
 /**
- * Everyone a garden is shared with (its folder or its Inbox), apart from the journal itself.
- * Sharing a garden with a new editor is all it takes for them to start getting notes.
+ * Who a garden is shared with, apart from the journal itself:
+ *   editors:  shared on the whole garden folder (they can open the Decisions sheet too)
+ *   stewards: shared only on the garden's Inbox
+ * Sharing a garden is all it takes for someone to start getting notes.
  */
 function gardenersOf_(garden) {
     const name = DISCIPLINES[String(garden).trim()] ? String(garden).trim() : "Uncatalogued";
     const skip = [String(EDITOR_EMAIL).toLowerCase()];   // the journal itself
-    const emails = {};
-    [childFolder_(gardensFolder_(), name), gardenFolders_(name).inbox].forEach(folder => {
+    const emailsOf = folder => {
         try {
-            folder.getEditors().concat(folder.getViewers()).forEach(user => {
-                const email = String(user.getEmail() || "").toLowerCase();
-                if (email && skip.indexOf(email) < 0) emails[email] = true;
-            });
-        } catch (err) { console.error(err); }
-    });
-    return Object.keys(emails);
+            return folder.getEditors().concat(folder.getViewers())
+                .map(user => String(user.getEmail() || "").toLowerCase())
+                .filter(email => email && skip.indexOf(email) < 0);
+        } catch (err) { console.error(err); return []; }
+    };
+    const editors = emailsOf(childFolder_(gardensFolder_(), name));
+    const stewards = emailsOf(gardenFolders_(name).inbox).filter(e => editors.indexOf(e) < 0);
+    const unique = list => list.filter((e, i) => list.indexOf(e) === i);
+    return { editors: unique(editors), stewards: unique(stewards) };
 }
 
-/** Emails a garden's editors that new work has arrived in their Inbox (titles only, never writers' names). */
+/**
+ * Emails a garden's people that new work has arrived in their Inbox (titles only, never writers' names).
+ * Editors are asked to record a decision; Stewards to read, comment and recommend.
+ */
 function notifyGardeners_(garden, pieces) {
     if (!NOTIFY_GARDENERS || !pieces.length) return;
     const name = DISCIPLINES[String(garden).trim()] ? String(garden).trim() : "Uncatalogued";
-    const to = gardenersOf_(name);
-    if (!to.length) return;
-    if (MailApp.getRemainingDailyQuota() - to.length < EMAILS_KEPT_FOR_SUBMISSIONS) return;
+    const people = gardenersOf_(name);
+    const count = people.editors.length + people.stewards.length;
+    if (!count) return;
+    if (MailApp.getRemainingDailyQuota() - count < EMAILS_KEPT_FOR_SUBMISSIONS) return;
 
     const inboxUrl = gardenFolders_(name).inbox.getUrl();
-    const sheetUrl = decisionsSheet_(name).getParent().getUrl();
-    const kind = f => /fiction/i.test(String(f)) ? "prose" : "poetry";
+    const kind = f => /fiction|prose/i.test(String(f)) ? "prose" : "poetry";
     const one = pieces.length === 1;
+    const it = one ? "it" : "them", each = one ? "it" : "each one";
     const subject = one
         ? `New in the ${name} garden: ${pieces[0]["Titles"]}`
         : `${pieces.length} new pieces in the ${name} garden`;
-    const htmlBody = `<div style="font-family: Courier New, monospace; font-size: 14px; color: #1E2620; line-height: 1.6;">
+    const uncatalogued = name === "Uncatalogued"
+        ? `<p>Since this garden holds pieces that haven't found their home yet, please also suggest which garden ${each} belongs in.</p>`
+        : "";
+    const wrap = inner => `<div style="font-family: Courier New, monospace; font-size: 14px; color: #1E2620; line-height: 1.6;">
         <p>Something new has been planted in the <strong>${esc_(name)}</strong> garden:</p>
         <ul>${pieces.map(p => `<li><strong>${esc_(p["Number"])}</strong> ${esc_(p["Titles"])} (${kind(p["Form"])})</li>`).join("")}</ul>
-        <p><a href="${inboxUrl}">Open the ${esc_(name)} Inbox</a> to read ${one ? "it" : "them"}, and record your
-        decision in the <a href="${sheetUrl}">${esc_(name)} Decisions sheet</a> whenever you're ready.</p>
+        ${inner}${uncatalogued}
         <p style="color: #6B7468;">With thanks for tending the garden,<br>The Specimen Review</p></div>`;
-    to.forEach(email => MailApp.sendEmail({ to: email, name: "The Specimen Review", replyTo: EDITOR_EMAIL,
-                                            subject: subject, htmlBody: htmlBody }));
+    const send = (email, htmlBody) => MailApp.sendEmail({ to: email, name: "The Specimen Review",
+                                                          replyTo: EDITOR_EMAIL, subject: subject, htmlBody: htmlBody });
+
+    if (people.editors.length) {
+        const sheetUrl = decisionsSheet_(name).getParent().getUrl();
+        const editorBody = wrap(`<p><a href="${inboxUrl}">Open the ${esc_(name)} Inbox</a> to read ${it}, and record your
+        decision in the <a href="${sheetUrl}">${esc_(name)} Decisions sheet</a> whenever you're ready.</p>`);
+        people.editors.forEach(email => send(email, editorBody));
+    }
+    if (people.stewards.length) {
+        const stewardBody = wrap(`<p><a href="${inboxUrl}">Open the ${esc_(name)} Inbox</a> to read ${it} whenever you're ready.
+        Please leave your thoughts as comments in the file: what's working, any typos or suggested edits, and your
+        recommendation on whether to accept ${it}. If you think ${one ? "it would" : "any would"} fit better in another garden,
+        let us know that too. Your comments help the Garden Editors make their decision.</p>`);
+        people.stewards.forEach(email => send(email, stewardBody));
+    }
 }
 
 /**

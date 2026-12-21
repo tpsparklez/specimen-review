@@ -52,5 +52,6 @@ const POEMS = [
     { no: 14, title: "Seed to Seed", author: "Sarthak Dassarma", discipline: "mathematics", date: "2026-12-20", file: "seed-to-seed.html" },
     { no: 15, title: "Letting Something Break", author: "Philip Gaber", discipline: "psychology", date: "2026-12-20", file: "letting-something-break.html" },
     { no: 16, title: "Tide Table", author: "Lauren Kelley", discipline: "medicine", date: "2026-12-20", file: "tide-table.html", form: "nonfiction" },
-    { no: 17, title: "Just a Beginning", author: "Louis Faber", discipline: "astronomy", date: "2026-12-20", file: "just-a-beginning.html" }
+    { no: 17, title: "Just a Beginning", author: "Louis Faber", discipline: "astronomy", date: "2026-12-20", file: "just-a-beginning.html" },
+    { no: 18, title: "Tock Tick", author: "Louis Faber", discipline: "physics", date: "2026-12-20", file: "tock-tick.html" }
 ];

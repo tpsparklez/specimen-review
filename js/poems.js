@@ -48,5 +48,6 @@ const POEMS = [
     { no: 10, title: "In The Ten-Gallon Tank", author: "Isabelle B.L", discipline: "marine", date: "2026-12-14", file: "in-the-ten-gallon-tank.html" },
     { no: 11, title: "The Terrain of Lemon Trees", author: "Reed Venrick", discipline: "agriculture", date: "2026-12-14", file: "the-terrain-of-lemon-trees.html" },
     { no: 12, title: "Where the Flower Reds", author: "Reed Venrick", discipline: "agriculture", date: "2026-12-14", file: "where-the-flower-reds.html" },
-    { no: 13, title: "The Outline of a Man as a Small Tree", author: "Stephen Barile", discipline: "ecology", date: "2026-12-14", file: "the-outline-of-a-man-as-a-small-tree.html" }
+    { no: 13, title: "The Outline of a Man as a Small Tree", author: "Stephen Barile", discipline: "ecology", date: "2026-12-14", file: "the-outline-of-a-man-as-a-small-tree.html" },
+    { no: 14, title: "Seed to Seed", author: "Sarthak Dassarma", discipline: "mathematics", date: "2026-12-20", file: "seed-to-seed.html" }
 ];

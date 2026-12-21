@@ -305,5 +305,15 @@ function linkFootnotes(poem) {
     }
 }
 
+/* In prose (Field Notes), a paragraph that's entirely bold is a section label. */
+document.querySelectorAll(".prose-text p").forEach(p => {
+    const bold = p.querySelector("strong, b");
+    if (bold && p.children.length === 1 && p.textContent.trim() === bold.textContent.trim()) {
+        p.classList.add("prose-heading");
+        p.setAttribute("role", "heading");
+        p.setAttribute("aria-level", "2");
+    }
+});
+
 document.querySelectorAll(".poem-notes").forEach(tidyNotes);
 document.querySelectorAll(".poem-text").forEach(poem => { linkFootnotes(poem); layoutPoem(poem); });

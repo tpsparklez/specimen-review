@@ -433,14 +433,26 @@ main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
 .poem-line:empty::before { content: "\00a0"; }
 
 /* Field Notes: prose is set in the serif, which is easier to read at length */
+.prose-page { max-width: 52rem; }
 .prose-text {
     font-family: var(--serif);
     font-size: 1.3rem;
     line-height: 1.7;
-    max-width: 36rem;
+    max-width: 44rem;   /* about 75 characters a line */
 }
-.prose-text p { margin: 0 0 1.2em; max-width: none; }
-.prose-text p + p { text-indent: 1.5em; margin-top: -0.6em; }
+/* Paragraphs spaced apart, as writers lay them out in Word */
+.prose-text p { margin: 0 0 1.1em; max-width: none; }
+/* A paragraph that's all bold is a section label (js/site.js marks it) */
+.prose-text .prose-heading {
+    margin: 2.2rem 0 0.7rem;
+    font-family: var(--mono);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--moss);
+}
+.prose-text .prose-heading:first-child { margin-top: 0; }
+.prose-text .prose-heading strong, .prose-text .prose-heading b { font-weight: inherit; }
 
 /* Notes under a poem: smaller and lighter, set apart by a short rule */
 .poem-notes {

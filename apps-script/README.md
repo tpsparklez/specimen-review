@@ -120,6 +120,9 @@ anything personal and click Send. The Status says so when it's there. Ticking Pu
 doesn't make another draft. To turn this off, set `DRAFT_ACCEPTANCE_EMAIL` to `false` near the top of
 the code.
 
+**Publishing also files the draft:** its Google Doc moves out of Drafts into its garden's **Garden** folder
+(running **setup** does this for everything published earlier).
+
 **Fixing a typo after publishing:** change the row or the draft, then tick **Publish** again. It
 updates the same page.
 

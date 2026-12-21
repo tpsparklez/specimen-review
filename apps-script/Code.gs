@@ -74,6 +74,7 @@ function setup() {
     syncDecisions();
     setUpDecisionsTrigger_();
     setUpPublishTab_(submissions.getParent());
+    fileDraftsToGardens_(submissions.getParent());
     newsletterTab_(submissions.getParent());
     sendTab_(submissions.getParent());
     setUpEditTrigger_(submissions.getParent());
@@ -696,6 +697,29 @@ function publishRow_(sheet, row, cols) {
         }
     }
     setCell_(sheet, row, cols["Status"], status);
+    moveDraftToGarden_(draftId, disciplineName);
+}
+
+/** Once a piece is published, its draft lives in its garden's Garden folder (not Drafts). */
+function moveDraftToGarden_(draftId, disciplineName) {
+    try { DriveApp.getFileById(draftId).moveTo(gardenFolders_(disciplineName).garden); }
+    catch (err) { console.error(err); }
+}
+
+/** Moves the draft of every piece already published into its garden's Garden folder. */
+function fileDraftsToGardens_(spreadsheet) {
+    const sheet = spreadsheet.getSheetByName("Publish");
+    if (!sheet || sheet.getLastRow() < 2) return;
+    const cols = headerMap_(sheet);
+    const rows = sheet.getLastRow() - 1;
+    const discipline = sheet.getRange(2, cols["Discipline"], rows).getValues();
+    const drafts = sheet.getRange(2, cols["Draft"], rows).getFormulas();
+    const pages = sheet.getRange(2, cols["Page"], rows).getFormulas();
+    for (let i = 0; i < rows; i++) {
+        const draftId = (String(drafts[i][0]).match(/\/d\/([-\w]{25,})/) || [])[1];
+        const name = String(discipline[i][0]).trim();
+        if (draftId && pages[i][0] && DISCIPLINES[name]) moveDraftToGarden_(draftId, name);
+    }
 }
 
 /**

@@ -21,6 +21,7 @@ const DECLINED_NAME = "Declined and Withdrawn"; // sits next to the Gardens fold
 const SHEET_NAME   = "Specimen Review Submissions Log";
 const MAX_BYTES    = 10 * 1024 * 1024; // 10 MB
 const SEND_CONFIRMATION_TO_POET = true;
+const SEND_ACCEPTANCE_TO_WRITER = true;   // the first time a piece is published, email its writer the link
 const TREE_IMAGE   = "https://thespecimenreview.org/images/tree-email.png";
 
 const GITHUB_REPO   = "tpsparklez/specimen-review";
@@ -665,9 +666,9 @@ function publishRow_(sheet, row, cols) {
 
     sheet.getRange(row, cols["Page"]).setFormula(`=HYPERLINK("${url}", "${piece.file}")`);
     const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
-    setCell_(sheet, row, cols["Status"], date > today
+    let status = date > today
         ? `Scheduled: appears on the site on ${date}.`
-        : "Published. Live in a minute or two.");
+        : "Published. Live in a minute or two.";
 
     const submissions = getSheet_();
     const sub = findSubmission_(submissions, String(get("Submission no.")).trim().toUpperCase());
@@ -676,6 +677,70 @@ function publishRow_(sheet, row, cols) {
         sub.values["Status"] = "Published";
         fileSubmission_(sub.values);
     }
+
+    // The first time a piece gets its page (not when you republish to fix a typo), tell the writer.
+    const firstTime = !pageFormula;
+    if (firstTime && SEND_ACCEPTANCE_TO_WRITER && sub) {
+        try {
+            if (sendAcceptance_(sub.values, title, formName, disciplineName, url, date > today ? dateValue || date : null)) {
+                status += " Writer emailed.";
+            }
+        } catch (err) {
+            console.error(err);
+            status += " (Couldn't email the writer.)";
+        }
+    }
+    setCell_(sheet, row, cols["Status"], status);
+}
+
+/**
+ * The "your piece is in the Garden" email, sent the first time a piece is published.
+ * `appearsOn` is the publish date when it's scheduled for later (otherwise null).
+ * Returns true if it sent.
+ */
+function sendAcceptance_(values, title, form, garden, url, appearsOn) {
+    const email = String(values["Email"] || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return false;
+    const firstName = String(values["Name"] || "").trim().split(/\s+/)[0] || "there";
+    let when = "";
+    if (appearsOn) {
+        const d = appearsOn instanceof Date ? appearsOn : new Date(String(appearsOn) + "T12:00:00");
+        when = Utilities.formatDate(d, Session.getScriptTimeZone(), "MMMM d, yyyy");
+    }
+    const where = when
+        ? `It will be planted in our ${garden} garden on ${when}, and you'll be able to find it here:`
+        : `It's now planted in our ${garden} garden, and you can find it here:`;
+    const opening = `Thank you so much for sending your work to The Specimen Review. I'm delighted to let you know that "${title}" has been reviewed and accepted, and we really enjoyed reading it!`;
+
+    MailApp.sendEmail({
+        to: email,
+        replyTo: EDITOR_EMAIL,
+        name: "The Specimen Review",
+        subject: `"${title}" is now growing in our Garden`,
+        body:
+`Dear ${firstName},
+
+${opening} ${where}
+
+${url}
+
+Thank you for helping our Garden grow.
+
+With warmth,
+Tessa Schauermann
+Editor-in-Chief, The Specimen Review`,
+        htmlBody: `
+<div>
+<p>Dear ${esc_(firstName)},</p>
+<p>${esc_(opening)} ${esc_(where)}</p>
+<p style="margin-left:24px;"><a href="${url}">Read &ldquo;${esc_(title)}&rdquo; in the Garden</a></p>
+<p>Thank you for helping our Garden grow.</p>
+<p>With warmth,<br>Tessa Schauermann<br>Editor-in-Chief, The Specimen Review<br>
+<a href="https://thespecimenreview.org">thespecimenreview.org</a></p>
+<p><a href="https://thespecimenreview.org"><img src="${TREE_IMAGE}" width="60" alt="The Specimen Review tree" style="border:0;width:60px;height:auto;"></a></p>
+</div>`
+    });
+    return true;
 }
 
 

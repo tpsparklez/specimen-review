@@ -102,6 +102,11 @@ says, so it's safe to run again if things get out of place.
 **Several poems from one submission?** Use one row per poem: type the same submission number in
 another row, change the Title, and trim that row's draft to the other poem.
 
+**The writer is emailed automatically** the first time you publish a piece: a short note from you saying
+it was reviewed and accepted, with a link to its page (or the date it will appear, if it's scheduled).
+The Status says "Writer emailed." when it's gone. Ticking Publish again to fix a typo doesn't email them
+again. To turn this off, set `SEND_ACCEPTANCE_TO_WRITER` to `false` near the top of the code.
+
 **Fixing a typo after publishing:** change the row or the draft, then tick **Publish** again. It
 updates the same page.
 

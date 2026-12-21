@@ -39,7 +39,8 @@ const DECISION_COLUMNS = ["Number", "Titles", "Form", "Received", "File", "Decis
 const DECISIONS        = ["Accept", "Decline"];
 
 const NEWSLETTER_COLUMNS = ["Signed up", "Email", "Status", "Last sent"];
-const NOTIFY_GARDENERS = true;            // email a garden's editors when a new piece arrives there
+const NOTIFY_GARDENERS = true;
+const FIELD_NOTES_NAME = "Field Notes";   // a folder of shortcuts to every prose piece, for the Field Notes Editor            // email a garden's editors when a new piece arrives there
 const EMAILS_KEPT_FOR_SUBMISSIONS = 20;  // daily emails held back so submissions always get through
 const STATUSES = ["New", "Reading", "Maybe", "Accepted", "Declined", "Withdrawn", "Published"];
 const FORMS    = ["Poetry", "Fiction", "Nonfiction"];
@@ -68,6 +69,7 @@ function setup() {
     organizeSubmissions_(submissions);
     Object.keys(DISCIPLINES).forEach(gardenFolders_);
     declinedFolder_();
+    fieldNotesFolder_();
     fileAllSubmissions_(submissions);
     syncDecisions();
     setUpDecisionsTrigger_();
@@ -157,6 +159,9 @@ function doPost(e) {
         if (SEND_CONFIRMATION_TO_POET) sendConfirmation_(email, name, titles, discipline, id);
         if (listed) {
             try { notifyGardeners_(discipline, [piece]); } catch (err) { console.error(err); }
+        }
+        if (form !== "Poetry") {
+            try { if (addToFieldNotes_(piece)) notifyFieldNotes_([piece]); } catch (err) { console.error(err); }
         }
 
         return json_({ ok: true, id: id });
@@ -909,6 +914,80 @@ function notifyGardeners_(garden, pieces) {
     }
 }
 
+/** Everyone the Field Notes folder is shared with, apart from the journal itself. */
+function fieldNotesPeople_() {
+    const skip = [String(EDITOR_EMAIL).toLowerCase()];
+    const folder = fieldNotesFolder_();
+    const emails = folder.getEditors().concat(folder.getViewers())
+        .map(user => String(user.getEmail() || "").toLowerCase())
+        .filter(email => email && skip.indexOf(email) < 0);
+    return emails.filter((e, i) => emails.indexOf(e) === i);
+}
+
+/**
+ * Puts a shortcut to a prose piece in the Field Notes folder (once) and lets the Field Notes people
+ * comment on the file. Returns true if it was new there.
+ */
+function addToFieldNotes_(values) {
+    if (["Fiction", "Nonfiction"].indexOf(String(values["Form"]).trim()) < 0) return false;
+    const number = String(values["Number"] || "").trim();
+    const fileId = fileIdFromUrl_(values["File"]);
+    if (!number || !fileId) return false;
+    const props = PropertiesService.getScriptProperties();
+    const listed = JSON.parse(props.getProperty("FIELD_NOTES_LISTED") || "{}");   // number -> file id
+    if (listed[number]) return false;
+
+    const garden = DISCIPLINES[String(values["Discipline"]).trim()] ? String(values["Discipline"]).trim() : "Uncatalogued";
+    const shortcut = DriveApp.createShortcut(fileId);
+    shortcut.setName(`${number} - ${values["Titles"]} (${garden})`.replace(/[\\/:*?"<>|]/g, "").slice(0, 150));
+    shortcut.moveTo(fieldNotesFolder_());
+    const file = DriveApp.getFileById(fileId);
+    fieldNotesPeople_().forEach(email => { try { file.addCommenter(email); } catch (err) { console.error(err); } });
+
+    listed[number] = fileId;
+    props.setProperty("FIELD_NOTES_LISTED", JSON.stringify(listed));
+    return true;
+}
+
+/** When someone new is added to the Field Notes folder, let them comment on the prose already there. */
+function shareFieldNotesWithNewPeople_() {
+    const props = PropertiesService.getScriptProperties();
+    const people = fieldNotesPeople_();
+    const known = JSON.parse(props.getProperty("FIELD_NOTES_PEOPLE") || "[]");
+    const added = people.filter(e => known.indexOf(e) < 0);
+    if (added.length) {
+        const listed = JSON.parse(props.getProperty("FIELD_NOTES_LISTED") || "{}");
+        Object.keys(listed).forEach(n => {
+            try {
+                const file = DriveApp.getFileById(listed[n]);
+                added.forEach(email => file.addCommenter(email));
+            } catch (err) { console.error(err); }
+        });
+    }
+    if (added.length || people.length !== known.length) props.setProperty("FIELD_NOTES_PEOPLE", JSON.stringify(people));
+}
+
+/** Emails the Field Notes people about new prose (titles only, never writers' names). */
+function notifyFieldNotes_(pieces) {
+    if (!NOTIFY_GARDENERS || !pieces.length) return;
+    const to = fieldNotesPeople_();
+    if (!to.length) return;
+    if (MailApp.getRemainingDailyQuota() - to.length < EMAILS_KEPT_FOR_SUBMISSIONS) return;
+    const one = pieces.length === 1;
+    const gardenOf = v => DISCIPLINES[String(v["Discipline"]).trim()] ? String(v["Discipline"]).trim() : "Uncatalogued";
+    const subject = one ? `New Field Note: ${pieces[0]["Titles"]}` : `${pieces.length} new Field Notes`;
+    const htmlBody = `<div style="font-family: Courier New, monospace; font-size: 14px; color: #1E2620; line-height: 1.6;">
+        <p>A new field note has arrived${one ? "" : " (or a few)"}:</p>
+        <ul>${pieces.map(p => `<li><strong>${esc_(p["Number"])}</strong> <a href="${p["File"]}">${esc_(p["Titles"])}</a>
+            (${esc_(String(p["Form"]).toLowerCase())}, ${esc_(gardenOf(p))} garden)</li>`).join("")}</ul>
+        <p>Read ${one ? "it" : "them"} whenever you're ready and leave your thoughts as comments in the file. The garden's
+        editors read ${one ? "it" : "them"} too, and will see your comments as they decide. All the field notes are
+        gathered in the <a href="${fieldNotesFolder_().getUrl()}">Field Notes folder</a>.</p>
+        <p style="color: #6B7468;">With thanks for tending the garden,<br>The Specimen Review</p></div>`;
+    to.forEach(email => MailApp.sendEmail({ to: email, name: "The Specimen Review", replyTo: EDITOR_EMAIL,
+                                            subject: subject, htmlBody: htmlBody }));
+}
+
 /**
  * Runs every 10 minutes (and from setup). Lists Inbox pieces on their garden's Decisions sheet,
  * clears a piece off a sheet if you've moved it to another garden before a decision, and reports
@@ -983,6 +1062,18 @@ function syncDecisions() {
     Object.keys(arrived).forEach(garden => {
         try { notifyGardeners_(garden, arrived[garden]); } catch (err) { console.error(err); }
     });
+
+    // Field Notes: a shortcut for each prose piece still being read, and a note to the Field Notes Editor.
+    try {
+        const fresh = [];
+        Object.keys(byNumber).forEach(n => {
+            const v = byNumber[n].values;
+            if (["", "New", "Reading", "Maybe"].indexOf(String(v["Status"])) < 0) return;
+            if (addToFieldNotes_(v) && lastSync.getTime() > 0) fresh.push(v);
+        });
+        shareFieldNotesWithNewPeople_();
+        if (fresh.length) notifyFieldNotes_(fresh);
+    } catch (err) { console.error(err); }
 
     if (news.length) {
         MailApp.sendEmail({
@@ -1062,6 +1153,16 @@ function gardensFolder_() {
 function declinedFolder_() {
     const parents = gardensFolder_().getParents();
     return childFolder_(parents.hasNext() ? parents.next() : DriveApp.getRootFolder(), DECLINED_NAME);
+}
+/** "Field Notes" sits beside "Gardens": a shortcut to every prose piece, whichever garden it's in. */
+function fieldNotesFolder_() {
+    const props = PropertiesService.getScriptProperties();
+    const id = props.getProperty("FIELD_NOTES_ID");
+    if (id) { try { return DriveApp.getFolderById(id); } catch (err) { /* make it again below */ } }
+    const parents = gardensFolder_().getParents();
+    const folder = childFolder_(parents.hasNext() ? parents.next() : DriveApp.getRootFolder(), FIELD_NOTES_NAME);
+    props.setProperty("FIELD_NOTES_ID", folder.getId());
+    return folder;
 }
 
 function childFolder_(parent, name) {

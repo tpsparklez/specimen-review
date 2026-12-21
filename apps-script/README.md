@@ -60,7 +60,15 @@ for example **Astronomy Inbox** and **Astronomy Garden**. The Submissions tab de
 - **Declined, Withdrawn**: the file moves to **Declined and Withdrawn**, next to the Gardens folder.
 - Change a row's **Discipline** and its file moves to that garden.
 
-### Garden Editors and the Decisions sheets
+### Field Notes and the Field Notes Editor
+
+Prose (Field Notes) goes to the garden the writer picks, like poems, and that garden's editors decide on it.
+The **Field Notes** folder (beside Gardens) also holds a shortcut to every prose piece being read, whichever
+garden it's in. Share that folder with the **Field Notes Editor** as a Commenter: they get an email for each
+new piece with a link to the file, and the script lets them comment on it. Someone added later can comment on
+the pieces already there within 10 minutes.
+
+## Garden Editors and the Decisions sheets
 Each garden folder also holds a small **Decisions** sheet (Astronomy Decisions, say). It lists every piece
 in that garden's Inbox, with no writer names or emails. The Garden Editor picks **Accept** or **Decline**
 and says whether they left **edits** as comments in the file.

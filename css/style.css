@@ -908,9 +908,11 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
     .masthead-plate { max-width: 18rem; margin: 2.5rem auto 0; }
     .support-sheet { grid-template-columns: 1fr; }
     .title-specimens { grid-template-columns: 1fr; }
-    .specimens { width: 100%; height: 11rem; max-width: 20rem; margin: 0 0 3rem auto; }
-    .specimen-beetle { width: 4.6rem; }
-    .specimen-butterfly { width: 10rem; top: 1.6rem; }
+    .specimens { width: 100%; height: 6.2rem; max-width: 11.5rem; margin: -0.5rem 0 2.6rem auto; }
+    .specimen { filter: drop-shadow(0 3px 3px rgba(30, 38, 32, 0.14)); }
+    .specimen-beetle { width: 2.7rem; left: 0.4rem; top: -0.2rem; }
+    .specimen-butterfly { width: 6.4rem; top: 0.7rem; }
+    .specimens figcaption { bottom: -2.1rem; font-size: 0.66rem; }
     .plate-pair { max-width: 30rem; margin: 0 auto; }
 }
 

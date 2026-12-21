@@ -572,6 +572,7 @@ main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
     margin-top: 3rem;
 }
 .submit-layout aside h2:first-child { margin-top: 0; }
+.listed-on { font-size: 0.9rem; color: var(--faded); border-left: 2px solid var(--lichen); padding-left: 0.8rem; }
 .submit-layout aside h2 { font-size: 1.45rem; margin-top: 1.8rem; }
 .submit-layout aside p, .submit-layout aside li { font-size: 0.9375rem; }
 

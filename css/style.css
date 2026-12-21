@@ -599,10 +599,25 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
 .submit-layout aside p, .submit-layout aside li { font-size: 0.9375rem; }
 
 .form {
+    --pad: clamp(1.25rem, 4vw, 2.25rem);
     background: var(--sheet);
     border: 3px double var(--rule);
-    padding: clamp(1.25rem, 4vw, 2.25rem);
+    padding: var(--pad);
 }
+
+/* The form opens on a strip of River Blue, like the submissions box on Issues */
+.form-art {
+    display: block;
+    width: calc(100% + 2 * var(--pad));
+    max-width: none;
+    height: 9rem;
+    margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;
+    object-fit: cover;
+    object-position: 50% 58%;
+    border-bottom: 1px solid var(--moss);
+}
+.form-art-credit { margin: 0.45rem 0 1.6rem; text-align: right; font-size: 0.72rem; color: var(--faded); }
+.form-art-credit em { font-family: var(--serif); font-size: 1.08em; }
 
 .form fieldset { border: 0; padding: 0; margin: 0 0 2rem; }
 .form legend {

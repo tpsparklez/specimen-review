@@ -107,6 +107,15 @@ document.querySelectorAll('[data-list="fieldnotes"]').forEach(list => {
 const TINTS = ["#DCE8D2", "#CFE3C6", "#E1EED8", "#D3E6D8", "#E4EBCB", "#CFE2D6", "#DFE5C8",
                "#D6EBDF", "#E6EED9", "#D9E4C4", "#CDE0CF", "#E2EAD3", "#D5E8CB", "#DDE9DC"];
 
+// Artists' insects that land on a bed when you hover over it (Michele Graham's drawings)
+const BED_VISITORS = {
+    entomology: `
+        <span class="bed-visitors" aria-hidden="true">
+            <img class="visitor visitor-moth" src="${ROOT}images/art/graham-moth.webp" alt="" width="577" height="547">
+            <img class="visitor visitor-beetle" src="${ROOT}images/art/graham-caterpillar-hunter.webp" alt="" width="305" height="556">
+        </span>`,
+};
+
 // Garden: one bed per discipline, with a count of poems.
 document.querySelectorAll('[data-list="beds"]').forEach(list => {
     list.innerHTML = DISCIPLINES.map((d, i) => {
@@ -122,9 +131,9 @@ document.querySelectorAll('[data-list="beds"]').forEach(list => {
             : `<span class="sprouts" aria-hidden="true">${"❦".repeat(Math.min(n, 6))}</span>${parts.join(", ")}`;
         return `
             <li>
-                <a class="bed${n === 0 ? " is-fallow" : ""}" style="--tint: ${TINTS[i % TINTS.length]}" href="disciplines/${d.id}.html">
+                <a class="bed${n === 0 ? " is-fallow" : ""}${BED_VISITORS[d.id] ? " has-visitors" : ""}" style="--tint: ${TINTS[i % TINTS.length]}" href="disciplines/${d.id}.html">
                     <span class="bed-name">${d.name}</span>
-                    <span class="bed-count">${count}</span>
+                    <span class="bed-count">${count}</span>${BED_VISITORS[d.id] || ""}
                 </a>
             </li>`;
     }).join("");

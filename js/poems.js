@@ -56,5 +56,5 @@ const POEMS = [
     { no: 18, title: "Tock Tick", author: "Louis Faber", discipline: "physics", date: "2026-12-20", file: "tock-tick.html" },
     { no: 19, title: "At the Border", author: "Louis Faber", discipline: "astronomy", date: "2026-12-20", file: "at-the-border.html" },
     { no: 20, title: "Space Spaceship Time", author: "Louis Faber", discipline: "astronomy", date: "2026-12-20", file: "space-spaceship-time.html" },
-    { no: 21, title: "Galling", author: "Susanna Schantz", discipline: "uncatalogued", date: "2026-12-20", file: "galling.html" }
+    { no: 21, title: "Galling", author: "Susanna Schantz", discipline: "entomology", date: "2026-12-20", file: "galling.html" }
 ];

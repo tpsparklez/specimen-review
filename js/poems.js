@@ -57,5 +57,6 @@ const POEMS = [
     { no: 19, title: "At the Border", author: "Louis Faber", discipline: "astronomy", date: "2026-12-20", file: "at-the-border.html" },
     { no: 20, title: "Space Spaceship Time", author: "Louis Faber", discipline: "astronomy", date: "2026-12-20", file: "space-spaceship-time.html" },
     { no: 21, title: "Galling", author: "Susanna Schantz", discipline: "entomology", date: "2026-12-20", file: "galling.html" },
-    { no: 22, title: "Copycat", author: "Susanna Schantz", discipline: "entomology", date: "2026-12-20", file: "copycat.html" }
+    { no: 22, title: "Copycat", author: "Susanna Schantz", discipline: "entomology", date: "2026-12-20", file: "copycat.html" },
+    { no: 23, title: "Reproductive Rites", author: "Susanna Schantz", discipline: "botany", date: "2026-12-20", file: "reproductive-rites.html" }
 ];

@@ -263,8 +263,11 @@ function tidyNotes(aside) {
     let current = null;
     for (const p of paras) {
         const startsNote = numbered ? /^\s*\d+\.\s/.test(p.textContent) : !current;
-        const prevEnded = current && /[.!?\u201D"\)]\s*$/.test(current.textContent) && !numbered;
-        if (startsNote || prevEnded || !current) { current = p; continue; }
+        // Without numbers, only a line that carries on a sentence (it starts in lowercase, after a
+        // line with no closing punctuation) is joined to the one before. Lists of names stay as lines.
+        const continues = /^\s*[a-z]/.test(p.textContent)
+            && current && !/[.!?\u201D"\)]\s*$/.test(current.textContent);
+        if (startsNote || (!numbered && !continues) || !current) { current = p; continue; }
         current.append(" ", ...p.childNodes);
         p.remove();
     }

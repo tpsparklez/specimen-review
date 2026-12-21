@@ -391,7 +391,7 @@ main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
 .bed:not(.is-fallow) .bed-name { color: var(--moss); }
 
 /* ---------- Poem page (also used by Field Notes) ---------- */
-.poem-page { max-width: 44rem; }
+.poem-page { max-width: 46rem; }
 .poem-page .back { font-size: 0.9rem; }
 
 .poem-page h1 {
@@ -413,6 +413,7 @@ main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
     font-size: var(--poem-max);
     line-height: 1.75;
     overflow-x: auto;
+    text-wrap: pretty;   /* when a line has to wrap, don't strand a single word on the next line */
 }
 
 /* Keeping the poet's line breaks on any screen (js/site.js sets this up):

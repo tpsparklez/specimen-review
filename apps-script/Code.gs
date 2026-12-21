@@ -1071,10 +1071,15 @@ function draftLines_(body) {
     gaps.slice(1).forEach(g => { counts[g] = (counts[g] || 0) + 1; });
     const usual = Number(Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || 0);
 
+    // A prose poem is written in paragraphs (lines far longer than a line of verse). Word separates
+    // paragraphs with the same small space every time, so give each paragraph its own blank line.
+    const proseParagraphs = paragraphs.some(p => p.getText().length > 120);
+
     const lines = [];
     paragraphs.forEach((p, i) => {
         const text = p.getText();
-        if (i > 0 && text.trim() && gaps[i] >= usual + 6 && lines.length && lines[lines.length - 1].text.trim()) {
+        const breakBefore = proseParagraphs || gaps[i] >= usual + 6;
+        if (i > 0 && text.trim() && breakBefore && lines.length && lines[lines.length - 1].text.trim()) {
             lines.push({ text: "", html: "" });
         }
         const start = p.getIndentStart() || 0;

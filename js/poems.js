@@ -59,5 +59,6 @@ const POEMS = [
     { no: 21, title: "Galling", author: "Susanna Schantz", discipline: "entomology", date: "2026-12-20", file: "galling.html" },
     { no: 22, title: "Copycat", author: "Susanna Schantz", discipline: "entomology", date: "2026-12-20", file: "copycat.html" },
     { no: 23, title: "Reproductive Rites", author: "Susanna Schantz", discipline: "botany", date: "2026-12-20", file: "reproductive-rites.html" },
-    { no: 24, title: "Smoke (and Mirrors) Show", author: "Susanna Schantz", discipline: "zoology", date: "2026-12-20", file: "smoke-and-mirrors-show.html" }
+    { no: 24, title: "Smoke (and Mirrors) Show", author: "Susanna Schantz", discipline: "zoology", date: "2026-12-20", file: "smoke-and-mirrors-show.html" },
+    { no: 25, title: "Swamped", author: "Susanna Schantz", discipline: "ecology", date: "2026-12-20", file: "swamped.html" }
 ];

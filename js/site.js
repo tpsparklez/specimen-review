@@ -320,3 +320,21 @@ document.querySelectorAll(".prose-text p").forEach(p => {
 
 document.querySelectorAll(".poem-notes").forEach(tidyNotes);
 document.querySelectorAll(".poem-text").forEach(poem => { linkFootnotes(poem); layoutPoem(poem); });
+
+// Artwork plates marked data-press settle into place as their container scrolls into view.
+// (The container is watched rather than the plates: a plate's own clip-path hides it until it is placed.)
+(function () {
+    var plates = document.querySelectorAll('[data-press]');
+    if (!plates.length || !('IntersectionObserver' in window)) return;
+    document.documentElement.classList.add('press-ready');
+    var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.querySelectorAll('[data-press]').forEach(function (plate) {
+                plate.classList.add('is-pressed');
+            });
+            observer.unobserve(entry.target);
+        });
+    }, { threshold: 0.3 });
+    plates.forEach(function (plate) { observer.observe(plate.parentElement); });
+})();

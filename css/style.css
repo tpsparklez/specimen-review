@@ -22,6 +22,7 @@
     --bark:   #4B2F24;   /* from the trunk */
     --faded:  #565D52;   /* secondary text */
     --rule:   #9AA592;
+    --field:  #DFE8D5;   /* Field Notes paper: a little greener */
 
     --serif: "IM Fell English", "Iowan Old Style", Georgia, serif;
     --mono:  "Courier Prime", "Courier New", Courier, monospace;
@@ -434,6 +435,15 @@ main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
 
 /* Field Notes: prose is set in the serif, which is easier to read at length */
 .prose-page { max-width: 52rem; }
+
+/* Field Notes get their own paper: a soft sage page, and a notebook's ruled margin beside the text */
+body:has(.prose-page), body:has([data-list="fieldnotes"]) { background-color: var(--field); }
+body:has(.prose-page) .site-header,
+body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rule); }
+.prose-page .prose-text {
+    border-left: 2px solid var(--lichen);
+    padding-left: clamp(1rem, 3vw, 1.75rem);
+}
 .prose-text {
     font-family: var(--serif);
     font-size: 1.3rem;

@@ -736,11 +736,12 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
 .prose li::marker { color: var(--moss); }
 
 /* ---------- About ---------- */
-.about { max-width: 64rem; }
+.about { max-width: 86rem; --measure: 96ch; }
+.about-intro p { max-width: none; }
 .about-intro {
     display: grid;
-    grid-template-columns: minmax(0, 38rem) minmax(0, 19rem);
-    gap: clamp(2rem, 6vw, 5rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
+    gap: clamp(2rem, 5vw, 4.5rem);
     align-items: center;
 }
 

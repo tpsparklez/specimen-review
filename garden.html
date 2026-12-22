@@ -32,12 +32,24 @@
 </header>
 
 <main id="main" class="page" style="max-width: 72rem">
-    <h1>The Garden</h1>
-    <p class="lede">
-        A curated garden of disciplines. Each bed contains work that attends closely to its field, and the Uncatalogued bed holds work that crosses fields or escapes them.
-        Please <a href="about.html#contact">contact us</a> if you feel the Garden needs a new category planted.
-    </p>
+    <section class="garden-hero">
+        <div class="garden-hero-text">
+            <p class="garden-kicker">twenty beds, one garden</p>
+            <h1>The Garden</h1>
+            <p class="lede">
+                A curated garden of disciplines. Each bed contains work that attends closely to its field, and the Uncatalogued bed holds work that crosses fields or escapes them.
+                Please <a href="about.html#contact">contact us</a> if you feel the Garden needs a new category planted.
+            </p>
+        </div>
+        <figure class="garden-hero-art">
+            <img src="images/art/mcchesney-free-spirit.webp" width="988" height="681"
+                 alt="Pressed-flower collage by Susan McChesney: striped crimson and cream petals and sage leaves billowing over a field of blue, gold and lilac blossoms.">
+            <figcaption>Susan McChesney, <em>Free Spirit</em>. Pressed flowers.
+                <a href="https://www.mcchesneyart.com" target="_blank" rel="noopener">mcchesneyart.com</a></figcaption>
+        </figure>
+    </section>
 
+    <section class="garden-beds" aria-label="Disciplines">
     <ul class="beds" data-list="beds">
         <li><a class="bed" href="disciplines/agriculture.html"><span class="bed-name">Agriculture</span></a></li>
         <li><a class="bed" href="disciplines/archaeology.html"><span class="bed-name">Archaeology</span></a></li>
@@ -62,10 +74,13 @@
     </ul>
     <p class="art-credit">The moth and beetle that visit the Entomology bed are drawn by
         <a href="https://www.michelegraham.com" target="_blank" rel="noopener">Michele Graham</a>.</p>
+    </section>
 
-    <a class="callout" href="field-notes/index.html">
+    <a class="callout has-art garden-notes" href="field-notes/index.html">
+        <img class="callout-art" src="images/art/mcchesney-coming-home.webp" alt="" width="988" height="702">
         <span class="callout-title">Field Notes</span>
         <span>Short fiction and creative nonfiction, gathered in one place.</span>
+        <span class="callout-credit">Art: Susan McChesney, <em>Coming Home</em></span>
     </a>
 </main>
 

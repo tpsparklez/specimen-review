@@ -350,3 +350,20 @@ document.querySelectorAll(".poem-text").forEach(poem => { linkFootnotes(poem); l
     }, { passive: true });
     drift();
 })();
+
+// Monthly feature: switch between the Korean original and the English translation
+document.querySelectorAll('[data-feature-toggle]').forEach(function (button) {
+    var feature = button.closest('.feature');
+    var ko = feature.querySelector('[data-lang="ko"]');
+    var en = feature.querySelector('[data-lang="en"]');
+    button.addEventListener('click', function () {
+        var showEnglish = button.getAttribute('aria-pressed') !== 'true';
+        button.setAttribute('aria-pressed', String(showEnglish));
+        var show = showEnglish ? en : ko, hide = showEnglish ? ko : en;
+        hide.hidden = true;
+        show.hidden = false;
+        show.classList.remove('is-entering');
+        void show.offsetWidth;
+        show.classList.add('is-entering');
+    });
+});

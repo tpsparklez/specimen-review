@@ -11,6 +11,9 @@
 @font-face { font-family: "Courier Prime"; src: url("../fonts/courier-prime-latin-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
 @font-face { font-family: "IM Fell English"; src: url("../fonts/im-fell-english-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "IM Fell English"; src: url("../fonts/im-fell-english-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+/* Gowun Batang (SIL Open Font License), trimmed to the characters of the current monthly feature.
+   A new Korean feature needs a new trim: pyftsubset GowunBatang-Regular.ttf --text-file=essay.txt --flavor=woff2 */
+@font-face { font-family: "Gowun Batang"; src: url("../fonts/gowun-batang-essay.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 
 /* ---------- Colors and type ---------- */
 :root {
@@ -153,6 +156,76 @@ main {
     gap: 2rem clamp(2rem, 6vw, 6rem);
     align-items: start;
 }
+
+/* ---------- Monthly feature (homepage) ---------- */
+.home-more { grid-column: 1; }
+.feature {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    margin: 1.5rem 0 1rem;
+    background: var(--sheet);
+    border: 3px double var(--rule);
+}
+.feature-art { margin: 0; display: flex; flex-direction: column; border-right: 1px solid var(--rule); }
+.feature-art img { flex: 1; width: 100%; min-height: 16rem; object-fit: cover; object-position: 50% 20%; display: block; }
+.feature-art figcaption { padding: 0.55rem 0.8rem; font-size: 0.7rem; color: var(--faded); border-top: 1px solid var(--rule); }
+.feature-art figcaption em { font-family: var(--serif); font-size: 1.08em; }
+.feature-body { padding: clamp(1.6rem, 4vw, 3rem) clamp(1.4rem, 5vw, 4rem) clamp(1.8rem, 4vw, 3rem); }
+.feature-label { margin: 0 0 0.9rem; font-size: 0.8rem; color: var(--moss); letter-spacing: 0.04em; }
+.feature-label [lang="ko"] { font-family: "Gowun Batang", serif; margin-left: 0.5rem; color: var(--faded); }
+.feature-title {
+    margin: 0 0 1.4rem;
+    font-weight: 400;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.05;
+}
+.feature-title em { display: block; color: var(--moss); font-size: 0.72em; }
+.feature-title [lang="ko"] { font-family: "Gowun Batang", serif; font-size: 0.55em; color: var(--faded); margin-left: 0.35rem; white-space: nowrap; }
+
+.feature-toggle {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0 0 1.8rem;
+    padding: 0.45rem 0.9rem;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--ink);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.feature-toggle::before { content: "\21C4"; color: var(--moss); }
+.feature-toggle:hover, .feature-toggle:focus-visible { background: var(--ink); color: var(--sheet); }
+.feature-toggle:hover::before, .feature-toggle:focus-visible::before { color: var(--lichen); }
+.feature-toggle [lang="ko"] { font-family: "Gowun Batang", serif; margin-left: 0.3rem; }
+.feature-toggle .when-en { display: none; }
+.feature-toggle[aria-pressed="true"] .when-ko { display: none; }
+.feature-toggle[aria-pressed="true"] .when-en { display: inline; }
+
+.feature-text { max-width: 36rem; }
+.feature-text p { margin: 0 0 1.15em; }
+.feature-text[lang="ko"] {
+    font-family: "Gowun Batang", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
+    font-size: 1.12rem;
+    line-height: 2.05;
+    word-break: keep-all;          /* Korean wraps between words, not inside them */
+}
+.feature-text[lang="en"] { font-family: var(--serif); font-size: 1.2rem; line-height: 1.7; }
+.feature-text p:first-child::first-letter {
+    float: left;
+    font-size: 3.1em;
+    line-height: 0.9;
+    padding: 0.08em 0.12em 0 0;
+    color: var(--moss);
+}
+.feature-text[lang="ko"] p:first-child::first-letter { font-size: 2.6em; line-height: 1; }
+.feature-note { font-family: var(--mono); font-size: 0.75rem; color: var(--faded); }
+.feature-text.is-entering { animation: feature-in 0.55s ease both; }
+@keyframes feature-in { from { opacity: 0; transform: translateY(0.6rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .feature-text.is-entering { animation: none; } }
 
 .home-intro h1 {
     font-size: clamp(3.2rem, 9vw, 7rem);
@@ -963,6 +1036,9 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
 /* ---------- Small screens ---------- */
 @media (max-width: 860px) {
     .home { grid-template-columns: 1fr; }
+    .feature { grid-template-columns: 1fr; }
+    .feature-art { border-right: 0; border-bottom: 1px solid var(--rule); }
+    .feature-art img { min-height: 0; height: 11rem; object-position: 50% 15%; }
     .tree-container { order: -1; justify-self: center; max-width: 170px; margin-bottom: -0.5rem; }
     .home-intro h1 { max-width: none; }
     .submit-layout { grid-template-columns: 1fr; }

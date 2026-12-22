@@ -171,10 +171,13 @@ main {
 }
 .home-band-forest { --band: #1f3a29; }
 .home-band-water  { --band: #dbe7ea; }
-/* Latest work (blue) sits directly on top of the monthly feature (green) */
-.home-band-water + .home-band-forest { margin-top: -2.5rem; }
-.home-band-water h2 { margin-top: 0; }
-.home-band-water .art-credit { color: #4f6168; }
+/* Latest work (green) sits directly on top of the monthly feature (blue) */
+.home-band-forest + .home-band-water { margin-top: -2.5rem; }
+/* Latest work on the dark green band: light text around the cream cards */
+.latest.home-band-forest { color: #e6ede4; }
+.latest.home-band-forest h2 { margin-top: 0; color: #f6f4ec; }
+.latest.home-band-forest > p { color: #cfdccd; }
+.latest.home-band-forest .art-credit { color: #a9bca8; }
 
 /* Latest work cards fade up one after another as they come into view */
 .fade-ready [data-list="latest"] li {

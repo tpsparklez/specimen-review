@@ -188,6 +188,8 @@ main {
     gap: 0.5rem;
     align-items: center;
     margin: 0 0 1.8rem;
+    height: 2.3rem;
+    line-height: 1;
     padding: 0.45rem 0.9rem;
     font: inherit;
     font-size: 0.85rem;
@@ -205,7 +207,11 @@ main {
 .feature-toggle[aria-pressed="true"] .when-ko { display: none; }
 .feature-toggle[aria-pressed="true"] .when-en { display: inline; }
 
-.feature-text { max-width: 36rem; }
+/* Both versions share one grid cell, so the card keeps the height of the longer one
+   and the painting beside it never resizes when you switch languages */
+.feature-texts { display: grid; }
+.feature-text { grid-area: 1 / 1; max-width: 36rem; }
+.feature-text.is-hidden { visibility: hidden; }
 .feature-text p { margin: 0 0 1.15em; }
 .feature-text[lang="ko"] {
     font-family: "Gowun Batang", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
@@ -380,6 +386,22 @@ main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
 }
 .label:hover { border-color: var(--moss); color: var(--ink); transform: translateY(-2px); }
 .label:hover .label-title { color: var(--moss); }
+/* Latest work cards open on a strip of art, like the Issue I box */
+.label.has-art { padding-top: 0; overflow: hidden; }
+.label-art {
+    display: block;
+    width: calc(100% + 2.2rem);
+    max-width: none;
+    height: 5.5rem;
+    margin: 0 -1.1rem 0.85rem;
+    object-fit: cover;
+    object-position: 50% 55%;
+    border-bottom: 1px solid var(--moss);
+    transition: transform 0.6s ease;
+}
+.label.has-art:hover .label-art { transform: scale(1.04); }
+.labels .label.has-art .label-no { top: 6.35rem; }
+.art-credit em { font-family: var(--serif); font-size: 1.08em; }
 
 .label-no {
     position: absolute;

@@ -35,10 +35,11 @@ function formName(piece) {
 }
 
 // One herbarium-style label for one piece.
-function labelHTML(poem) {
+function labelHTML(poem, art) {
+    const strip = art ? `<img class="label-art" src="${ROOT}images/art/${art}" alt="" loading="lazy">` : "";
     return `
         <li data-search="${(poem.title + " " + poem.author).toLowerCase()}">
-            <a class="label" href="${ROOT}${folder(poem)}${poem.file}">
+            <a class="label${art ? " has-art" : ""}" href="${ROOT}${folder(poem)}${poem.file}">${strip}
                 <span class="label-no">${padNo(poem.no)}</span>
                 <span class="label-title">${poem.title}</span>
                 <dl>
@@ -62,7 +63,10 @@ function newestFirst(a, b) {
 // Home page: the most recent poems.
 document.querySelectorAll('[data-list="latest"]').forEach(list => {
     const count = Number(list.dataset.count || 3);
-    list.innerHTML = [...LIVE].sort(newestFirst).slice(0, count).map(labelHTML).join("");
+    // Each card opens on a strip of Susan McChesney's pressed flowers
+    const strips = ["mcchesney-waves.webp", "mcchesney-gold.webp", "mcchesney-blowing.webp"];
+    list.innerHTML = [...LIVE].sort(newestFirst).slice(0, count)
+        .map((poem, i) => labelHTML(poem, strips[i % strips.length])).join("");
 });
 
 // Discipline pages: every poem in that discipline, with search.
@@ -360,8 +364,10 @@ document.querySelectorAll('[data-feature-toggle]').forEach(function (button) {
         var showEnglish = button.getAttribute('aria-pressed') !== 'true';
         button.setAttribute('aria-pressed', String(showEnglish));
         var show = showEnglish ? en : ko, hide = showEnglish ? ko : en;
-        hide.hidden = true;
-        show.hidden = false;
+        hide.classList.add('is-hidden');
+        hide.setAttribute('aria-hidden', 'true');
+        show.classList.remove('is-hidden');
+        show.removeAttribute('aria-hidden');
         show.classList.remove('is-entering');
         void show.offsetWidth;
         show.classList.add('is-entering');

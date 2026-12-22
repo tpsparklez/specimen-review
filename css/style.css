@@ -193,16 +193,14 @@ main {
 /* ---------- Garden page ---------- */
 /* The title sits on a forest band, with a painting hanging off its lower edge */
 .garden-hero {
-    --band: #1f3a29;
+    --band: #f2dfe1;
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
-    gap: clamp(2rem, 5vw, 4rem);
-    align-items: start;
+    grid-template-columns: minmax(0, 46rem);
     margin: calc(-1 * clamp(2rem, 5vw, 4rem)) 0 0;
     padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(2.5rem, 5vw, 3.5rem);
     z-index: 2;
-    color: var(--sheet);
+    color: var(--ink);
 }
 /* the band is drawn behind the hero, full width, so the painting can hang below it */
 .garden-hero::before {
@@ -219,29 +217,45 @@ main {
     font-family: var(--serif);
     font-style: italic;
     font-size: clamp(1.3rem, 2.4vw, 1.7rem);
-    color: var(--lichen);
+    color: #8c3b55;
 }
-.garden-hero h1 { margin: 0 0 1.2rem; color: var(--sheet); }
-.garden-hero .lede { color: #d7dfd2; max-width: 38rem; margin: 0; }
-.garden-hero .lede a { color: var(--lichen); }
-.garden-hero .lede a:hover { color: var(--sheet); }
+.garden-hero h1 { margin: 0 0 1.2rem; color: var(--ink); }
+.garden-hero .lede { color: #4e4448; max-width: 38rem; margin: 0; }
+.garden-hero .lede a { color: #8c3b55; }
+.garden-hero .lede a:hover { color: var(--ink); }
 .garden-hero-art { margin: 0; position: relative; transform: translateY(clamp(3rem, 7vw, 5.5rem)); }
 .garden-hero-art img { display: block; width: 100%; height: auto; padding: 0.55rem; background: var(--sheet); box-shadow: 0 18px 30px -16px rgba(0, 0, 0, 0.5); }
 .garden-hero-art figcaption { margin-top: 0.6rem; text-align: right; font-size: 0.72rem; color: #4f6168; }
 .garden-hero-art figcaption em { font-family: var(--serif); font-size: 1.08em; color: var(--ink); }
 .garden-hero-art figcaption a { color: #4f6168; }
 
-/* The beds sit on a pale water-blue band under the hero */
+/* The beds sit on Susan McChesney's Free Spirit, softened with a light wash, full width */
 .garden-beds {
-    --band: #dbe7ea;
     position: relative;
-    padding: clamp(5.5rem, 11vw, 8rem) 0 clamp(2.5rem, 5vw, 3.5rem);
-    background: var(--band);
-    box-shadow: 0 0 0 100vmax var(--band);
-    clip-path: inset(0 -100vmax);
+    padding: clamp(3rem, 7vw, 5rem) 0 clamp(2.5rem, 5vw, 3.5rem);
+    isolation: isolate;
+}
+.garden-beds::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--bleed-left, 0px);
+    width: var(--bleed-width, 100%);
+    background:
+        linear-gradient(rgba(242, 223, 225, 0.35), rgba(236, 238, 229, 0.25)),
+        url("../images/art/mcchesney-free-spirit-large.webp") center 30% / cover no-repeat;
+    z-index: -1;
+}
+.garden-credit {
+    display: inline-block;
+    margin-top: 1.2rem;
+    padding: 0.45rem 0.7rem;
+    background: rgba(248, 248, 242, 0.92);
+    color: var(--faded);
 }
 .garden-beds .beds { margin-top: 0; }
-.garden-beds .art-credit { color: #4f6168; }
+
 
 /* The beds read as small labelled cards, each with a moss rule that grows on hover */
 .beds li { display: block; }
@@ -259,7 +273,8 @@ main {
     transition: transform 0.35s ease;
 }
 .bed:hover::after, .bed:focus-visible::after { transform: scaleX(1); }
-.beds .bed.is-fallow { background: rgba(248, 248, 242, 0.45); border-style: dashed; }
+.beds .bed.is-fallow { background: rgba(248, 248, 242, 0.78); border-style: dashed; }
+.garden-beds .bed { box-shadow: 0 6px 14px -8px rgba(40, 20, 30, 0.35); }
 
 .garden-notes { margin-top: 3rem; max-width: 34rem; }
 
@@ -1164,9 +1179,7 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
     .home { grid-template-columns: 1fr; }
     .feature { grid-template-columns: 1fr; }
     .garden-hero { grid-template-columns: minmax(0, 1fr); }
-    .garden-hero { gap: 1.5rem; padding-bottom: 0; }
-    .garden-hero-art { max-width: 24rem; transform: none; margin-bottom: -4.5rem; }
-    .garden-beds { padding-top: 6rem; }
+    .garden-beds { padding-top: 2.5rem; }
     .feature-art { border-right: 0; border-bottom: 1px solid var(--rule); }
     .feature-art img { min-height: 0; height: 11rem; object-position: 50% 15%; }
     .tree-container { order: -1; justify-self: center; max-width: 170px; margin-bottom: -0.5rem; }

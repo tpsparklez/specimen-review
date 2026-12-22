@@ -384,3 +384,16 @@ document.querySelectorAll('[data-feature-toggle]').forEach(function (button) {
     }, { threshold: 0.15 });
     io.observe(list);
 })();
+
+// Garden: stretch the painting behind the beds to the full visible width of the window
+(function () {
+    var beds = document.querySelector('.garden-beds');
+    if (!beds) return;
+    function fit() {
+        var left = beds.getBoundingClientRect().left;
+        beds.style.setProperty('--bleed-left', (-left) + 'px');
+        beds.style.setProperty('--bleed-width', document.documentElement.clientWidth + 'px');
+    }
+    fit();
+    window.addEventListener('resize', fit);
+})();

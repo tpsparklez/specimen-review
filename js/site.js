@@ -83,7 +83,7 @@ document.querySelectorAll('[data-list="discipline"]').forEach(list => {
         return;
     }
 
-    list.innerHTML = poems.map(labelHTML).join("");
+    list.innerHTML = poems.map(p => labelHTML(p)).join("");
 
     if (search) {
         search.addEventListener("input", () => {
@@ -103,7 +103,7 @@ document.querySelectorAll('[data-list="fieldnotes"]').forEach(list => {
             Have a short story or essay? <a href="${ROOT}submit.html">Send it to us</a>.</p>`;
         return;
     }
-    list.innerHTML = notes.map(labelHTML).join("");
+    list.innerHTML = notes.map(p => labelHTML(p)).join("");
 });
 
 // Each bed glows a different shade of green when you hover over it:
@@ -150,7 +150,7 @@ document.querySelectorAll('[data-poem-label]').forEach(box => {
     const others = poem ? LIVE.filter(p => p.author === poem.author && p.file !== poem.file).sort(newestFirst) : [];
     if (others.length) {
         box.innerHTML = `<h2 class="more-heading">More by ${poem.author}</h2>
-            <ul class="labels">${others.map(labelHTML).join("")}</ul>`;
+            <ul class="labels">${others.map(p => labelHTML(p)).join("")}</ul>`;
     } else {
         box.innerHTML = `<p class="back-to-garden"><a href="${ROOT}garden.html">Return to the Garden</a></p>`;
     }

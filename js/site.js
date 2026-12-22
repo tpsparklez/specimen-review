@@ -407,3 +407,40 @@ document.querySelectorAll('[data-feature-toggle]').forEach(function (button) {
     var piece = POEMS.find(function (p) { return p.file === file; });
     if (piece) document.body.dataset.bed = piece.discipline;
 })();
+
+// Garden: search every poem, poet and garden at once
+(function () {
+    var input = document.getElementById('garden-search');
+    if (!input) return;
+    var results = document.querySelector('[data-garden-results]');
+    var status = document.getElementById('garden-search-status');
+    var norm = function (t) { return (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+
+    function run() {
+        var q = norm(input.value.trim());
+        var beds = document.querySelectorAll('.beds .bed');
+        if (!q) {
+            results.hidden = true; results.innerHTML = '';
+            beds.forEach(function (b) { b.classList.remove('is-dimmed'); });
+            status.textContent = '';
+            return;
+        }
+        var matches = LIVE.filter(function (p) {
+            return norm(p.title + ' ' + p.author + ' ' + disciplineName(p.discipline)).indexOf(q) !== -1;
+        }).sort(newestFirst);
+        var lit = {};
+        matches.forEach(function (p) { lit[p.discipline] = true; });
+        DISCIPLINES.forEach(function (d) { if (norm(d.name).indexOf(q) !== -1) lit[d.id] = true; });
+        beds.forEach(function (b) {
+            var id = b.getAttribute('href').split('/').pop().replace('.html', '');
+            b.classList.toggle('is-dimmed', !lit[id]);
+        });
+        results.innerHTML = matches.slice(0, 9).map(function (p) { return labelHTML(p); }).join('');
+        results.hidden = matches.length === 0;
+        var n = matches.length;
+        status.textContent = n === 0
+            ? 'Nothing has sprouted for \u201c' + input.value.trim() + '\u201d yet.'
+            : n + (n === 1 ? ' piece' : ' pieces') + ' found' + (n > 9 ? ', showing the newest 9' : '') + '.';
+    }
+    input.addEventListener('input', run);
+})();

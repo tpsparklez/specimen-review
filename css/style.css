@@ -1329,3 +1329,65 @@ body[data-bed] .label dt { color: var(--bed-ink); }
     main { animation: none; }
 }
 body[data-bed] .prose-heading { color: var(--bed-ink); }
+
+/* ---------- Garden search: a little seed-packet label to type into ---------- */
+.garden-search { margin-top: 1.8rem; max-width: 34rem; }
+.garden-search-label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.15rem;
+    color: #8a6a1f;
+}
+.garden-search-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: #fdfcf8;
+    border: 1px solid #c9b47a;
+    border-radius: 999px;
+    box-shadow: 0 6px 16px -10px rgba(122, 92, 20, 0.45);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.garden-search-field:focus-within {
+    border-color: #8a6a1f;
+    box-shadow: 0 0 0 3px rgba(201, 180, 122, 0.45), 0 6px 16px -10px rgba(122, 92, 20, 0.45);
+}
+.garden-search-icon {
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin-left: 1rem;
+    color: #8a6a1f;
+    transition: transform 0.3s ease;
+}
+.garden-search-field:focus-within .garden-search-icon { transform: rotate(-12deg) scale(1.08); }
+.garden-search-field input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.75rem 1.1rem 0.75rem 0.65rem;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    outline: none;
+}
+.garden-search-field input::placeholder { color: #9a8f72; font-style: italic; }
+.garden-search-field input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    width: 0.9rem;
+    height: 0.9rem;
+    margin-left: 0.4rem;
+    cursor: pointer;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 2l8 8M10 2l-8 8' stroke='%238a6a1f' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.garden-search-status { margin: 0.55rem 0 0 1rem; min-height: 1.2em; font-size: 0.85rem; color: #6b5a2c; }
+
+/* matching poems appear above the beds; beds that don't match fade back */
+.garden-results { margin: 0 0 2rem; }
+.garden-results li { animation: page-in 0.35s ease both; }
+.beds .bed.is-dimmed { opacity: 0.28; filter: saturate(0.4); }
+.beds .bed { transition: opacity 0.25s ease, filter 0.25s ease, background-color 0.25s ease; }
+@media (prefers-reduced-motion: reduce) { .garden-results li { animation: none; } }

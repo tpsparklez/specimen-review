@@ -169,15 +169,15 @@ main {
     box-shadow: 0 0 0 100vmax var(--band);
     clip-path: inset(0 -100vmax);
 }
-.home-band-forest { --band: #1f3a29; }
-.home-band-water  { --band: #dbe7ea; }
-/* Latest work (green) sits directly on top of the monthly feature (blue) */
-.home-band-forest + .home-band-water { margin-top: -2.5rem; }
+.home-band-forest { --band: #2e4f37; }   /* softer forest green */
+.home-band-water  { --band: #e6def0; }   /* pale lavender, from the hydrangeas in Sky Petals */
+/* Latest work (green) sits directly on top of the monthly feature (lavender) */
+.home-band-forest + .home-band-water { margin-top: calc(-2.5rem - 1px); }   /* 1px overlap hides a hairline seam */
 /* Latest work on the dark green band: light text around the cream cards */
 .latest.home-band-forest { color: #e6ede4; }
 .latest.home-band-forest h2 { margin-top: 0; color: #f6f4ec; }
 .latest.home-band-forest > p { color: #cfdccd; }
-.latest.home-band-forest .art-credit { color: #a9bca8; }
+.latest.home-band-forest .art-credit { color: #bccbb9; }
 
 /* Latest work cards fade up one after another as they come into view */
 .fade-ready [data-list="latest"] li {

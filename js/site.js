@@ -161,21 +161,11 @@ document.querySelectorAll('[data-blurb]').forEach(el => {
     if (d) el.textContent = d.blurb;
 });
 
-// Garden: leaves from the tree drift down the page, starting at the line under the header
-// and passing behind the beds. They belong to the page, so they scroll with it.
+// Falling leaves: fills a .leaf-fall layer with leaves that drift down its full height.
 // Each leaf gets its own shade of green, size, speed and sway.
-const gardenMain = document.querySelector('[data-list="beds"]') && document.querySelector("main");
-if (gardenMain && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const fall = document.createElement("div");
-    fall.className = "leaf-fall";
-    fall.setAttribute("aria-hidden", "true");
-    gardenMain.classList.add("has-leaves");
-    gardenMain.prepend(fall);
-
+function addFallingLeaves(fall, count, height) {
     const random = (min, max) => min + Math.random() * (max - min);
-    const height = () => gardenMain.offsetHeight;
-
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < count; i++) {
         const leaf = document.createElement("img");
         leaf.src = `${ROOT}images/leaf${1 + (i % 3)}-sm.webp`;
         leaf.alt = "";
@@ -194,8 +184,37 @@ if (gardenMain && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ].join(";");
         fall.appendChild(leaf);
     }
+}
+
+// Garden: leaves from the tree drift down the page, starting at the line under the header
+// and passing behind the beds. They belong to the page, so they scroll with it.
+// Each leaf gets its own shade of green, size, speed and sway.
+const gardenMain = document.querySelector('[data-list="beds"]') && document.querySelector("main");
+if (gardenMain && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const fall = document.createElement("div");
+    fall.className = "leaf-fall";
+    fall.setAttribute("aria-hidden", "true");
+    gardenMain.classList.add("has-leaves");
+    gardenMain.prepend(fall);
+
+    const height = () => gardenMain.offsetHeight;
+    addFallingLeaves(fall, 18, height);
 
     // The leaves fall the full length of the page content.
+    const setFall = () => fall.style.setProperty("--fall", `${height() + 60}px`);
+    setFall();
+    window.addEventListener("resize", setFall);
+}
+
+// Homepage: leaves rain through the lavender band behind the monthly feature
+const featureBand = document.querySelector(".home-band-water");
+if (featureBand && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const fall = document.createElement("div");
+    fall.className = "leaf-fall";
+    fall.setAttribute("aria-hidden", "true");
+    featureBand.prepend(fall);
+    const height = () => featureBand.offsetHeight;
+    addFallingLeaves(fall, 16, height);
     const setFall = () => fall.style.setProperty("--fall", `${height() + 60}px`);
     setFall();
     window.addEventListener("resize", setFall);
@@ -386,12 +405,14 @@ document.querySelectorAll('[data-feature-toggle]').forEach(function (button) {
 
 // Garden: stretch the painting behind the beds to the full visible width of the window
 (function () {
-    var beds = document.querySelector('.garden-beds, .bed-hero');
-    if (!beds) return;
+    var els = document.querySelectorAll('.garden-beds, .bed-hero, .home-band-water');
+    if (!els.length) return;
     function fit() {
-        var left = beds.getBoundingClientRect().left;
-        beds.style.setProperty('--bleed-left', (-left) + 'px');
-        beds.style.setProperty('--bleed-width', document.documentElement.clientWidth + 'px');
+        els.forEach(function (el) {
+            var left = el.getBoundingClientRect().left;
+            el.style.setProperty('--bleed-left', (-left) + 'px');
+            el.style.setProperty('--bleed-width', document.documentElement.clientWidth + 'px');
+        });
     }
     fit();
     window.addEventListener('resize', fit);

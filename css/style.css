@@ -179,6 +179,24 @@ main {
 .latest.home-band-forest > p { color: #cfdccd; }
 .latest.home-band-forest .art-credit { color: #bccbb9; }
 
+/* Monthly feature: the tree's leaves rain through the lavender band, behind the card */
+.home-band-water > .leaf-fall { left: var(--bleed-left, 0px); right: auto; width: var(--bleed-width, 100%); z-index: 0; }
+.home-band-water > .feature { position: relative; z-index: 1; }
+
+/* Newsletter: the same green as Latest work, running down into the footer */
+.home-band-water + .home-signup { margin-top: calc(-2.5rem - 1px); }
+.home-signup { margin-bottom: 0; color: #e6ede4; }
+.home-signup .newsletter { margin: 0; }
+.home-signup .newsletter-label { color: #f6f4ec; }
+.home-signup .newsletter-status { color: #cfe0c6; }
+.home-signup .newsletter-status.error { color: #f6c0b2; }
+.home-signup .newsletter-row input { border-color: #f6f4ec; }
+.home-signup .button { background: #f6f4ec; border-color: #f6f4ec; color: #1e2620; }
+.home-signup .button:hover { background: var(--lichen); border-color: var(--lichen); color: #1e2620; }
+main.home:has(.home-signup) { padding-bottom: 0; }
+body:has(.home-signup) .site-footer { background: #2e4f37; color: #bccbb9; border-top-color: rgba(246, 244, 236, 0.2); }
+body:has(.home-signup) .site-footer a { color: #f6f4ec; }
+
 /* Latest work cards fade up one after another as they come into view */
 .fade-ready [data-list="latest"] li {
     opacity: 0;

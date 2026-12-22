@@ -196,10 +196,9 @@ main {
     --band: #f6edc9;
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 46rem);
+    grid-template-columns: minmax(0, 1fr);
     margin: calc(-1 * clamp(2rem, 5vw, 4rem)) 0 0;
     padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(2.5rem, 5vw, 3.5rem);
-    z-index: 2;
     color: var(--ink);
 }
 /* the band is drawn behind the hero, full width, so the painting can hang below it */
@@ -220,7 +219,7 @@ main {
     color: #8a6a1f;
 }
 .garden-hero h1 { margin: 0 0 1.2rem; color: var(--ink); }
-.garden-hero .lede { color: #4d4a3c; max-width: 38rem; margin: 0; }
+.garden-hero .lede { color: #4d4a3c; max-width: none; margin: 0; }
 .garden-hero .lede a { color: #7a5c14; }
 .garden-hero .lede a:hover { color: var(--ink); }
 .garden-hero-art { margin: 0; position: relative; transform: translateY(clamp(3rem, 7vw, 5.5rem)); }
@@ -1222,3 +1221,12 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
 
 /* Garden: let the hero painting hang over the top of the blue bed band */
 main.has-leaves > .garden-hero { z-index: 3; }
+
+/* Garden: the leaves fall in front of the yellow band and the painting, but behind the text and beds.
+   The two sections stop being their own layers, so their backgrounds, the leaves and their content
+   can be stacked separately. */
+main.has-leaves > .garden-hero,
+main.has-leaves > .garden-beds { z-index: auto; isolation: auto; }
+.garden-hero::before, .garden-beds::before { z-index: 0; }
+main.has-leaves > .leaf-fall { z-index: 1; }
+.garden-hero > *, .garden-beds > * { position: relative; z-index: 2; }

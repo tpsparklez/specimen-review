@@ -272,7 +272,6 @@ main {
     transition: transform 0.35s ease;
 }
 .bed:hover::after, .bed:focus-visible::after { transform: scaleX(1); }
-.beds .bed.is-fallow { background: rgba(248, 248, 242, 0.78); border-style: dashed; }
 .garden-beds .bed { box-shadow: 0 6px 14px -8px rgba(40, 20, 30, 0.35); }
 
 .garden-notes { margin-top: 3rem; max-width: 34rem; }
@@ -599,10 +598,21 @@ main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
 .bed:hover, .bed:focus-visible { background: var(--tint, var(--sheet)); color: var(--ink); }
 .bed-name { font-family: var(--serif); font-size: 1.55rem; line-height: 1.1; }
 .bed:hover .bed-name { color: var(--moss); }
-.bed-count { margin-top: auto; font-size: 0.875rem; color: var(--faded); }
-.bed-count .sprouts { color: var(--moss); letter-spacing: 0.15em; margin-right: 0.4rem; }
-.bed.is-fallow .bed-name { color: var(--faded); }
-.bed:not(.is-fallow) .bed-name { color: var(--moss); }
+.bed .bed-name { color: var(--moss); }
+/* the garden's tagline rises into view on hover */
+.bed-tagline {
+    margin-top: auto;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--faded);
+    opacity: 0;
+    transform: translateY(0.4rem);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.bed:hover .bed-tagline, .bed:focus-visible .bed-tagline { opacity: 1; transform: none; }
+@media (hover: none) { .bed-tagline { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bed-tagline { transition: none; } }
 
 /* ---------- Poem page (also used by Field Notes) ---------- */
 .poem-page { max-width: 46rem; }
@@ -1082,7 +1092,7 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
 /* ---------- Insects (Michele Graham) ----------
    On the Garden, a moth and a tiger beetle land on the Entomology bed when you hover over it. */
 .bed.has-visitors { position: relative; overflow: hidden; }
-.bed.has-visitors .bed-name, .bed.has-visitors .bed-count { position: relative; z-index: 1; }
+.bed.has-visitors .bed-name, .bed.has-visitors .bed-tagline { position: relative; z-index: 1; }
 .bed-visitors { position: absolute; inset: 0; pointer-events: none; }
 .visitor { position: absolute; height: auto; opacity: 0; }
 .visitor-moth   { width: 3.9rem; top: 0.5rem; right: 0.6rem; transform: rotate(-10deg); z-index: 1; }

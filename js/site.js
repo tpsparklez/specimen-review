@@ -120,27 +120,26 @@ const BED_VISITORS = {
         </span>`,
 };
 
-// Garden: one bed per discipline, with a count of poems.
+// Each garden's tagline, shown on its tile when you hover (the same lines as on the garden pages)
+const BED_TAGLINES = {
+    agriculture: "wheat and furrow", archaeology: "what the soil kept", astrology: "charts of the sky",
+    astronomy: "far light", biology: "the living cell", botany: "leaf and root", chemistry: "bonds and reactions",
+    compsci: "logic and code", ecology: "the whole web", entomology: "small lives that hum",
+    geology: "stone and strata", marine: "tide line to the deep", mathematics: "proof and pattern",
+    medicine: "the body, attended", neuroscience: "the mind at work", paleontology: "deep time",
+    physics: "force and field", psychology: "the inner weather", zoology: "creatures great and small",
+    uncatalogued: "between the beds",
+};
+
+// Garden: one bed per discipline
 document.querySelectorAll('[data-list="beds"]').forEach(list => {
-    list.innerHTML = DISCIPLINES.map((d, i) => {
-        const pieces = LIVE.filter(p => p.discipline === d.id);
-        const n = pieces.length;
-        const poems = pieces.filter(p => !isProse(p)).length;
-        const notes = n - poems;
-        const parts = [];
-        if (poems) parts.push(`${poems} ${poems === 1 ? "poem" : "poems"}`);
-        if (notes) parts.push(`${notes} ${notes === 1 ? "field note" : "field notes"}`);
-        const count = n === 0
-            ? "Not yet planted"
-            : `<span class="sprouts" aria-hidden="true">${"❦".repeat(Math.min(n, 6))}</span>${parts.join(", ")}`;
-        return `
+    list.innerHTML = DISCIPLINES.map((d, i) => `
             <li>
-                <a class="bed${n === 0 ? " is-fallow" : ""}${BED_VISITORS[d.id] ? " has-visitors" : ""}" style="--tint: ${TINTS[i % TINTS.length]}" href="disciplines/${d.id}.html">
+                <a class="bed${BED_VISITORS[d.id] ? " has-visitors" : ""}" style="--tint: ${TINTS[i % TINTS.length]}" href="disciplines/${d.id}.html">
                     <span class="bed-name">${d.name}</span>
-                    <span class="bed-count">${count}</span>${BED_VISITORS[d.id] || ""}
+                    <span class="bed-tagline">${BED_TAGLINES[d.id] || ""}</span>${BED_VISITORS[d.id] || ""}
                 </a>
-            </li>`;
-    }).join("");
+            </li>`).join("");
 });
 
 // Poem pages: other work by the same writer, or a way back to the Garden.

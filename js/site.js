@@ -346,4 +346,14 @@ document.querySelectorAll(".poem-text").forEach(poem => { linkFootnotes(poem); l
         });
     }, { threshold: 0.3 });
     plates.forEach(function (plate) { observer.observe(plate.parentElement); });
+
+    // Click an open flower press to close it and open it again
+    document.querySelectorAll('.press').forEach(function (press) {
+        press.addEventListener('click', function () {
+            if (!press.classList.contains('is-pressed')) return;
+            press.classList.remove('is-pressed');
+            press.style.setProperty('--delay', '0s');
+            setTimeout(function () { press.classList.add('is-pressed'); }, 900);
+        });
+    });
 })();

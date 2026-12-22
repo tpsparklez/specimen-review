@@ -777,7 +777,8 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
 .masthead-plate { margin-left: -3.5rem; }
 .masthead-plate figcaption { text-align: right; }
 
-/* Support: two plates are pressed into place as they scroll into view */
+/* Support: two pieces open out of little flower presses as they scroll into view.
+   The wing nuts spin loose, the top board lifts away, and the blotting tissue peels back. */
 .support-sheet {
     display: grid;
     grid-template-columns: minmax(0, 30rem) minmax(0, 28rem);
@@ -785,28 +786,123 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
     align-items: center;
 }
 .plate-pair { margin: 0; padding: 1.5rem 0 1rem; }
-.plate-pair .plate:first-child { width: 78%; }
-.plate-pair .plate:nth-child(2) { width: 70%; margin: -3.8rem 0 0 auto; z-index: 1; }
 .plate-pair > figcaption { margin-top: 1rem; text-align: right; font-size: 0.78rem; line-height: 1.5; color: var(--faded); }
 .plate-pair > figcaption em { font-family: var(--serif); font-size: 1.08em; color: var(--ink); }
 .plate-pair > figcaption a { color: var(--faded); }
 
-.press-ready [data-press] {
-    opacity: 0;
-    transform: translateY(2.5rem) rotate(calc(var(--tilt, 0deg) * -2.5));
-    clip-path: inset(-1rem -1rem 100% -1rem);
-    transition:
-        opacity 0.8s ease var(--delay, 0s),
-        transform 1.3s cubic-bezier(0.2, 0.75, 0.25, 1) var(--delay, 0s),
-        clip-path 1.1s cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0s);
+.presses .press:first-child { width: 78%; }
+.presses .press:nth-child(2) { width: 70%; margin: -3rem 0 0 auto; z-index: 1; }
+
+.press {
+    --wood: #c9a272;
+    position: relative;
+    padding: 1.1rem;
+    border-radius: 4px;
+    background:
+        repeating-linear-gradient(91deg, rgba(255, 240, 210, 0.10) 0 2px, transparent 2px 11px),
+        repeating-linear-gradient(89deg, rgba(105, 66, 30, 0.13) 0 1px, transparent 1px 6px),
+        var(--wood);
+    box-shadow: inset 0 0 0 1px rgba(90, 56, 24, 0.35), 0 3px 0 #8f6a40;
+    cursor: pointer;
 }
-.press-ready [data-press].is-pressed {
-    opacity: 1;
-    transform: rotate(var(--tilt, 0deg));
-    clip-path: inset(-1rem -1rem -1rem -1rem);
+.press img { display: block; width: 100%; height: auto; outline: 1px solid rgba(60, 40, 20, 0.25); }
+
+/* brass bolt heads at each corner of the base board */
+.press-bolt {
+    position: absolute;
+    width: 0.52rem;
+    height: 0.52rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f6e3a4, #b88f3e 55%, #6a5020);
 }
+.press .tl { top: 0.29rem; left: 0.29rem; }
+.press .tr { top: 0.29rem; right: 0.29rem; }
+.press .bl { bottom: 0.29rem; left: 0.29rem; }
+.press .br { bottom: 0.29rem; right: 0.29rem; }
+
+/* blotting tissue, the top board with its label, and the wing nuts: only shown before the press opens */
+
+.press-tissue {
+    position: absolute;
+    inset: 1.1rem;
+    background:
+        repeating-linear-gradient(0deg, rgba(120, 110, 90, 0.05) 0 1px, transparent 1px 4px),
+        #f3efe3;
+    transform-origin: 50% 0;
+}
+.press-board {
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    background:
+        repeating-linear-gradient(90deg, rgba(255, 240, 210, 0.12) 0 2px, transparent 2px 13px),
+        repeating-linear-gradient(88deg, rgba(105, 66, 30, 0.15) 0 1px, transparent 1px 7px),
+        #c39a68;
+    box-shadow: inset 0 0 0 1px rgba(90, 56, 24, 0.4), 0 2px 0 #8f6a40;
+}
+.press-tissue, .press-board, .press-nut { display: none; }
+.press-ready .press-tissue, .press-ready .press-nut { display: block; }
+.press-ready .press-board { display: flex; align-items: center; justify-content: center; }
+.press-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.45rem 0.9rem 0.4rem;
+    background: #f4f0e4;
+    border: 1px solid rgba(60, 45, 25, 0.35);
+    transform: rotate(-1.5deg);
+}
+.press-label em { font-family: var(--serif); font-size: 1.15rem; color: var(--ink); }
+.press-label small { font-size: 0.62rem; letter-spacing: 0.04em; color: var(--faded); }
+
+/* wing nuts sit on top of the board, over the bolts */
+.press-nut {
+    position: absolute;
+    width: 0.52rem;
+    height: 0.52rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f6e3a4, #b88f3e 55%, #6a5020);
+    z-index: 2;
+}
+.press-nut::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1.35rem;
+    height: 0.36rem;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ecd48e, #a8812f);
+    transform: translate(-50%, -50%);
+    z-index: -1;
+}
+
+/* opening sequence, staggered by --delay */
+.press.is-pressed .press-nut    { animation: nut-off 0.75s ease-in calc(var(--delay, 0s) + 0s) both; }
+.press.is-pressed .press-board  { animation: board-off 1.1s cubic-bezier(0.45, 0, 0.3, 1) calc(var(--delay, 0s) + 0.6s) both; }
+.press.is-pressed .press-tissue { animation: tissue-off 0.9s cubic-bezier(0.5, 0, 0.3, 1) calc(var(--delay, 0s) + 1.45s) both; }
+
+@keyframes nut-off {
+    to { transform: translateY(-0.5rem) rotate(720deg) scale(0.6); opacity: 0; }
+}
+@keyframes board-off {
+    0%   { transform: none; }
+    25%  { transform: translateY(-0.5rem) scale(1.03); box-shadow: inset 0 0 0 1px rgba(90, 56, 24, 0.4), 0 14px 18px -8px rgba(40, 28, 14, 0.35); }
+    100% { transform: translate(18%, -60%) rotate(7deg) scale(1.05); opacity: 0; }
+}
+@keyframes tissue-off {
+    to { transform: perspective(700px) rotateX(-88deg); opacity: 0; }
+}
+
+/* clicking an open press closes it and opens it again */
+.press.is-closing .press-nut,
+.press.is-closing .press-board,
+.press.is-closing .press-tissue { animation: none; }
+
 @media (prefers-reduced-motion: reduce) {
-    .press-ready [data-press] { opacity: 1; transform: rotate(var(--tilt, 0deg)); clip-path: none; transition: none; }
+    .press-ready .press-tissue, .press-ready .press-board, .press-ready .press-nut { display: none; }
+    .press { cursor: default; }
     .callout-art { transition: none; }
 }
 

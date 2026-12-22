@@ -560,6 +560,24 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
     clip-path: inset(0 -100vmax);
 }
 .band h2 { margin-top: 0; color: var(--paper); }
+
+/* A painting hangs beside "Help tend the Garden" */
+.band-grid {
+    width: min(78rem, calc(100vw - 2 * clamp(1.25rem, 5vw, 4rem) - 15px));
+    display: grid;
+    grid-template-columns: minmax(0, 46rem) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+}
+.band-art { margin: 0; }
+.band-art img {
+    display: block;
+    width: 100%;
+    height: auto;
+    padding: 0.55rem;
+    background: var(--sheet);
+}
+.band-art figcaption { margin-top: 0.6rem; font-size: 0.78rem; color: var(--lichen); text-align: right; }
 .band a { color: var(--lichen); }
 .band a:hover { color: var(--paper); }
 .band :focus-visible { outline-color: var(--lichen); }
@@ -939,6 +957,8 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
     .masthead-sheet { grid-template-columns: 1fr; }
     .masthead-sheet .masthead-card { margin: 0; }
     .masthead-plate { max-width: 18rem; margin: 2.5rem auto 0; }
+    .band-grid { width: auto; grid-template-columns: minmax(0, 1fr); }
+    .band-art { max-width: 28rem; }
     .spread { display: block; }
     .spread-card, .spread-flip .spread-card { margin: -2.5rem 1rem 0; }
     .spread-flip .spread-card { margin-top: -2.5rem; }

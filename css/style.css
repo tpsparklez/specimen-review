@@ -170,7 +170,7 @@ main {
     clip-path: inset(0 -100vmax);
 }
 .home-band-forest { --band: #2e4f37; }   /* softer forest green */
-.home-band-water  { --band: #e6def0; }   /* pale lavender, from the hydrangeas in Sky Petals */
+.home-band-water  { --band: #bcaec2; }   /* the grey-lilac petal in Sky Petals */
 /* Latest work (green) sits directly on top of the monthly feature (lavender) */
 .home-band-forest + .home-band-water { margin-top: calc(-2.5rem - 1px); }   /* 1px overlap hides a hairline seam */
 /* Latest work on the dark green band: light text around the cream cards */

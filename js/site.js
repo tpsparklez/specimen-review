@@ -330,30 +330,23 @@ document.querySelectorAll(".prose-text p").forEach(p => {
 document.querySelectorAll(".poem-notes").forEach(tidyNotes);
 document.querySelectorAll(".poem-text").forEach(poem => { linkFootnotes(poem); layoutPoem(poem); });
 
-// Artwork plates marked data-press settle into place as their container scrolls into view.
-// (The container is watched rather than the plates: a plate's own clip-path hides it until it is placed.)
-(function () {
-    var plates = document.querySelectorAll('[data-press]');
-    if (!plates.length || !('IntersectionObserver' in window)) return;
-    document.documentElement.classList.add('press-ready');
-    var observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-            if (!entry.isIntersecting) return;
-            entry.target.querySelectorAll('[data-press]').forEach(function (plate) {
-                plate.classList.add('is-pressed');
-            });
-            observer.unobserve(entry.target);
-        });
-    }, { threshold: 0.3 });
-    plates.forEach(function (plate) { observer.observe(plate.parentElement); });
 
-    // Click an open flower press to close it and open it again
-    document.querySelectorAll('.press').forEach(function (press) {
-        press.addEventListener('click', function () {
-            if (!press.classList.contains('is-pressed')) return;
-            press.classList.remove('is-pressed');
-            press.style.setProperty('--delay', '0s');
-            setTimeout(function () { press.classList.add('is-pressed'); }, 900);
+// Artwork spreads: the art drifts a little slower than the page as you scroll
+(function () {
+    var art = document.querySelectorAll('.spread-art');
+    if (!art.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var ticking = false;
+    function drift() {
+        var mid = window.innerHeight / 2;
+        art.forEach(function (img) {
+            var r = img.getBoundingClientRect();
+            var offset = (r.top + r.height / 2 - mid) * -0.05;
+            img.style.transform = 'translateY(' + offset.toFixed(1) + 'px)';
         });
-    });
+        ticking = false;
+    }
+    window.addEventListener('scroll', function () {
+        if (!ticking) { requestAnimationFrame(drift); ticking = true; }
+    }, { passive: true });
+    drift();
 })();

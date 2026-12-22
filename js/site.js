@@ -464,3 +464,6 @@ document.querySelectorAll('[data-feature-toggle]').forEach(function (button) {
     }
     input.addEventListener('input', run);
 })();
+
+// Footer: keep the copyright range current (2025 to this year)
+document.querySelectorAll("[data-year]").forEach(el => { el.textContent = new Date().getFullYear(); });

@@ -171,9 +171,8 @@ main {
 }
 .home-band-forest { --band: #1f3a29; }
 .home-band-water  { --band: #dbe7ea; }
-.home-band-forest { margin-bottom: 0; }
-.home-band-forest + .home-more { margin-top: -2rem; }   /* close the grid gap so green meets blue */
-.home-band-forest + .home-more .home-band-water { margin-top: 0; }
+/* Latest work (blue) sits directly on top of the monthly feature (green) */
+.home-band-water + .home-band-forest { margin-top: -2.5rem; }
 .home-band-water h2 { margin-top: 0; }
 .home-band-water .art-credit { color: #4f6168; }
 
@@ -291,7 +290,8 @@ main {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
-    margin: 0;
+    max-width: 60rem;
+    margin: 0 auto;
     background: var(--sheet);
     border: 3px double var(--rule);
 }

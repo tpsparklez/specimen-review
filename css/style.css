@@ -1232,35 +1232,35 @@ main.has-leaves > .leaf-fall { z-index: 1; }
 .garden-hero > *, .garden-beds > * { position: relative; z-index: 2; }
 
 /* ---------- Discipline pages: each bed has its own color ---------- */
-body:has(.bed-hero[data-bed="agriculture"]) { --bed: #efe3c4; --bed-ink: #7a5c14; }
-body:has(.bed-hero[data-bed="archaeology"]) { --bed: #ecd8c8; --bed-ink: #8a4a2c; }
-body:has(.bed-hero[data-bed="astrology"]) { --bed: #e3ddf0; --bed-ink: #5b4a8a; }
-body:has(.bed-hero[data-bed="astronomy"]) { --bed: #d8dfef; --bed-ink: #34487a; }
-body:has(.bed-hero[data-bed="biology"]) { --bed: #d8eddf; --bed-ink: #2f6b45; }
-body:has(.bed-hero[data-bed="botany"]) { --bed: #dde8cd; --bed-ink: #456b2c; }
-body:has(.bed-hero[data-bed="chemistry"]) { --bed: #d3ebe7; --bed-ink: #1f6a63; }
-body:has(.bed-hero[data-bed="compsci"]) { --bed: #dde3ea; --bed-ink: #3d5266; }
-body:has(.bed-hero[data-bed="ecology"]) { --bed: #e1e8cb; --bed-ink: #55682a; }
-body:has(.bed-hero[data-bed="entomology"]) { --bed: #f3e6c0; --bed-ink: #86641a; }
-body:has(.bed-hero[data-bed="geology"]) { --bed: #e4ddd2; --bed-ink: #6a5640; }
-body:has(.bed-hero[data-bed="marine"]) { --bed: #d2e6ec; --bed-ink: #245f73; }
-body:has(.bed-hero[data-bed="mathematics"]) { --bed: #e0e7f3; --bed-ink: #3b5585; }
-body:has(.bed-hero[data-bed="medicine"]) { --bed: #f1dcdb; --bed-ink: #8a3a3a; }
-body:has(.bed-hero[data-bed="neuroscience"]) { --bed: #e7dbef; --bed-ink: #65428a; }
-body:has(.bed-hero[data-bed="paleontology"]) { --bed: #ede1c9; --bed-ink: #7d5a26; }
-body:has(.bed-hero[data-bed="physics"]) { --bed: #dcdff3; --bed-ink: #40488f; }
-body:has(.bed-hero[data-bed="psychology"]) { --bed: #f3dfd5; --bed-ink: #8d4b32; }
-body:has(.bed-hero[data-bed="zoology"]) { --bed: #e2e7cb; --bed-ink: #5c6626; }
-body:has(.bed-hero[data-bed="uncatalogued"]) { --bed: #ebe4da; --bed-ink: #6b5a4a; }
+body:has(.bed-hero[data-bed="agriculture"]), body[data-bed="agriculture"] { --bed: #efe3c4; --bed-ink: #7a5c14; }
+body:has(.bed-hero[data-bed="archaeology"]), body[data-bed="archaeology"] { --bed: #ecd8c8; --bed-ink: #8a4a2c; }
+body:has(.bed-hero[data-bed="astrology"]), body[data-bed="astrology"] { --bed: #e3ddf0; --bed-ink: #5b4a8a; }
+body:has(.bed-hero[data-bed="astronomy"]), body[data-bed="astronomy"] { --bed: #d8dfef; --bed-ink: #34487a; }
+body:has(.bed-hero[data-bed="biology"]), body[data-bed="biology"] { --bed: #d8eddf; --bed-ink: #2f6b45; }
+body:has(.bed-hero[data-bed="botany"]), body[data-bed="botany"] { --bed: #dde8cd; --bed-ink: #456b2c; }
+body:has(.bed-hero[data-bed="chemistry"]), body[data-bed="chemistry"] { --bed: #d3ebe7; --bed-ink: #1f6a63; }
+body:has(.bed-hero[data-bed="compsci"]), body[data-bed="compsci"] { --bed: #dde3ea; --bed-ink: #3d5266; }
+body:has(.bed-hero[data-bed="ecology"]), body[data-bed="ecology"] { --bed: #e1e8cb; --bed-ink: #55682a; }
+body:has(.bed-hero[data-bed="entomology"]), body[data-bed="entomology"] { --bed: #f3e6c0; --bed-ink: #86641a; }
+body:has(.bed-hero[data-bed="geology"]), body[data-bed="geology"] { --bed: #e4ddd2; --bed-ink: #6a5640; }
+body:has(.bed-hero[data-bed="marine"]), body[data-bed="marine"] { --bed: #d2e6ec; --bed-ink: #245f73; }
+body:has(.bed-hero[data-bed="mathematics"]), body[data-bed="mathematics"] { --bed: #e0e7f3; --bed-ink: #3b5585; }
+body:has(.bed-hero[data-bed="medicine"]), body[data-bed="medicine"] { --bed: #f1dcdb; --bed-ink: #8a3a3a; }
+body:has(.bed-hero[data-bed="neuroscience"]), body[data-bed="neuroscience"] { --bed: #e7dbef; --bed-ink: #65428a; }
+body:has(.bed-hero[data-bed="paleontology"]), body[data-bed="paleontology"] { --bed: #ede1c9; --bed-ink: #7d5a26; }
+body:has(.bed-hero[data-bed="physics"]), body[data-bed="physics"] { --bed: #dcdff3; --bed-ink: #40488f; }
+body:has(.bed-hero[data-bed="psychology"]), body[data-bed="psychology"] { --bed: #f3dfd5; --bed-ink: #8d4b32; }
+body:has(.bed-hero[data-bed="zoology"]), body[data-bed="zoology"] { --bed: #e2e7cb; --bed-ink: #5c6626; }
+body:has(.bed-hero[data-bed="uncatalogued"]), body[data-bed="uncatalogued"] { --bed: #ebe4da; --bed-ink: #6b5a4a; }
 
 /* The page below the band is a pale wash of the same color */
-body:has(.bed-hero) { --bed-wash: color-mix(in srgb, var(--bed) 38%, #fdfcf8); background-color: var(--bed-wash); }
+body:has(.bed-hero), body[data-bed] { --bed-wash: color-mix(in srgb, var(--bed) 38%, #fdfcf8); background-color: var(--bed-wash); }
 body:has(.bed-hero) .site-header { background: var(--bed); border-bottom-color: transparent; }
 body:has(.bed-hero) .site-footer { border-top-color: color-mix(in srgb, var(--bed-ink) 30%, transparent); }
 
 .bed-hero {
     position: relative;
-    margin: calc(-1 * clamp(2rem, 5vw, 4rem)) 0 3.5rem;
+    margin: calc(-1 * clamp(2rem, 5vw, 4rem)) 0 2.5rem;
     padding: clamp(2rem, 5vw, 3.5rem) 0 clamp(2.2rem, 5vw, 3.2rem);
     isolation: isolate;
 }
@@ -1274,16 +1274,6 @@ body:has(.bed-hero) .site-footer { border-top-color: color-mix(in srgb, var(--be
     width: var(--bleed-width, 100%);
     background: var(--bed);
     z-index: -1;
-}
-/* a scalloped lower edge, like the rim of a seed packet, joins the band to the wash below */
-.bed-hero::after {
-    content: "";
-    position: absolute;
-    top: 100%;
-    left: var(--bleed-left, 0px);
-    width: var(--bleed-width, 100%);
-    height: 1.1rem;
-    background: radial-gradient(circle at 50% 0, var(--bed) 0.95rem, transparent calc(0.95rem + 1px)) 0 0 / 2.2rem 1.1rem repeat-x;
 }
 .bed-back { margin: 0 0 1.6rem; font-size: 0.9rem; }
 .bed-back a { color: var(--bed-ink); }
@@ -1313,3 +1303,29 @@ main:has(.bed-hero) .label:hover { border-color: var(--bed-ink); }
 main:has(.bed-hero) .label:hover .label-title { color: var(--bed-ink); }
 main:has(.bed-hero) .search:focus { border-color: var(--bed-ink); box-shadow: 0 0 0 2px var(--bed); }
 main:has(.bed-hero) .empty { padding: 1.2rem 1.4rem; background: #fdfcf8; border-color: var(--bed-ink); color: var(--bed-ink); max-width: 34rem; }
+
+/* ---------- Poem and Field Notes pages take the pastel of their garden ---------- */
+body[data-bed] .site-header { border-bottom-color: color-mix(in srgb, var(--bed-ink) 22%, transparent); }
+body[data-bed] .site-footer { border-top-color: color-mix(in srgb, var(--bed-ink) 22%, transparent); }
+body[data-bed] .poem-page .back,
+body[data-bed] .poem-page a:not(.label):not(.button) { color: var(--bed-ink); }
+body[data-bed] .prose-page .prose-text { border-left-color: var(--bed); }
+body[data-bed] .poem-notes { border-top-color: var(--bed); }
+body[data-bed] .label { background: #fdfcf8; border-color: color-mix(in srgb, var(--bed-ink) 35%, var(--rule)); }
+body[data-bed] .label dt { color: var(--bed-ink); }
+
+/* ---------- A soft fade between pages ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: page-out 0.28s ease both; }
+::view-transition-new(root) { animation: page-in 0.45s ease both; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* browsers without page transitions: the page content fades in as it opens */
+@supports not (view-transition-name: none) {
+    main { animation: page-in 0.5s ease both; }
+}
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+    main { animation: none; }
+}
+body[data-bed] .prose-heading { color: var(--bed-ink); }

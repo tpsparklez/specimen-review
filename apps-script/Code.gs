@@ -1376,7 +1376,7 @@ ${p.notes.map(n => `        <p>${n}</p>`).join("\n")}
     <link rel="stylesheet" href="../css/style.css">
     <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 </head>
-<body data-root="../">
+<body data-root="../" data-bed="${p.discipline}">
 
 <a class="visually-hidden" href="#main">Skip to content</a>
 

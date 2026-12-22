@@ -397,3 +397,13 @@ document.querySelectorAll('[data-feature-toggle]').forEach(function (button) {
     fit();
     window.addEventListener('resize', fit);
 })();
+
+// A poem or Field Notes page published before its data-bed tag existed: look up its garden
+(function () {
+    if (document.body.dataset.bed || !window.POEMS) return;
+    var file = location.pathname.split("/").pop();
+    var dir = location.pathname.split("/").slice(-2, -1)[0];
+    if (dir !== "poems" && dir !== "field-notes") return;
+    var piece = POEMS.find(function (p) { return p.file === file; });
+    if (piece) document.body.dataset.bed = piece.discipline;
+})();

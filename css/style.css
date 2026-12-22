@@ -937,6 +937,17 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
 }
 .specimens figcaption em { font-family: var(--serif); font-size: 1.08em; color: var(--ink); }
 .specimens figcaption a { color: var(--faded); }
+/* A framed painting beside a discipline title (Marine Science) */
+.title-painting { margin: 0; }
+.title-painting img {
+    display: block;
+    width: 100%;
+    height: auto;
+    padding: 0.55rem;
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+}
+.title-painting figcaption { margin-top: 0.6rem; text-align: right; font-size: 0.72rem; color: var(--faded); }
 @keyframes butterfly-settle {
     0%   { opacity: 0; transform: translate(3rem, -2.5rem) rotate(24deg) scaleX(0.4); }
     35%  { opacity: 1; transform: translate(1.2rem, -0.8rem) rotate(14deg) scaleX(1); }
@@ -969,6 +980,9 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
     .spread-card, .spread-flip .spread-card { margin: -1.5rem 1rem 0; }
     .spread-flip .spread-card { margin-top: -1.5rem; }
     .title-specimens { grid-template-columns: 1fr; }
+    .title-painting { max-width: 13rem; margin: -0.5rem 0 2rem auto; }
+    .title-painting img { padding: 0.35rem; }
+    .title-painting figcaption { font-size: 0.66rem; }
     .specimens { width: 100%; height: 6.2rem; max-width: 11.5rem; margin: -0.5rem 0 2.6rem auto; }
     .specimen { filter: drop-shadow(0 3px 3px rgba(30, 38, 32, 0.14)); }
     .specimen-beetle { width: 2.7rem; left: 0.4rem; top: -0.2rem; }

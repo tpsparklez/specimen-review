@@ -157,13 +157,46 @@ main {
     align-items: start;
 }
 
+/* ---------- Homepage color bands ----------
+   Sections alternate between paper, a deep forest green and a pale water blue,
+   each band running the full width of the window. */
+.home-band {
+    grid-column: 1 / -1;
+    position: relative;
+    padding: clamp(2.5rem, 6vw, 4.5rem) 0;
+    margin: 2.5rem 0;
+    background: var(--band);
+    box-shadow: 0 0 0 100vmax var(--band);
+    clip-path: inset(0 -100vmax);
+}
+.home-band-forest { --band: #1f3a29; }
+.home-band-water  { --band: #dbe7ea; }
+.home-band-forest { margin-bottom: 0; }
+.home-band-forest + .home-more { margin-top: -2rem; }   /* close the grid gap so green meets blue */
+.home-band-forest + .home-more .home-band-water { margin-top: 0; }
+.home-band-water h2 { margin-top: 0; }
+.home-band-water .art-credit { color: #4f6168; }
+
+/* Latest work cards fade up one after another as they come into view */
+.fade-ready [data-list="latest"] li {
+    opacity: 0;
+    transform: translateY(1.2rem);
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.fade-ready [data-list="latest"] li:nth-child(2) { transition-delay: 0.15s; }
+.fade-ready [data-list="latest"] li:nth-child(3) { transition-delay: 0.3s; }
+.fade-ready [data-list="latest"].is-shown li { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+    .fade-ready [data-list="latest"] li { opacity: 1; transform: none; transition: none; }
+}
+
 /* ---------- Monthly feature (homepage) ---------- */
 .home-more { grid-column: 1; }
 .feature {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
-    margin: 1.5rem 0 1rem;
+    margin: 0;
     background: var(--sheet);
     border: 3px double var(--rule);
 }

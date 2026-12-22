@@ -373,3 +373,14 @@ document.querySelectorAll('[data-feature-toggle]').forEach(function (button) {
         show.classList.add('is-entering');
     });
 });
+
+// Home: the Latest work cards fade in when the section scrolls into view
+(function () {
+    var list = document.querySelector('[data-list="latest"]');
+    if (!list || !('IntersectionObserver' in window)) return;
+    document.documentElement.classList.add('fade-ready');
+    var io = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) { list.classList.add('is-shown'); io.disconnect(); }
+    }, { threshold: 0.15 });
+    io.observe(list);
+})();

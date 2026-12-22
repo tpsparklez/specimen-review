@@ -387,7 +387,7 @@ document.querySelectorAll('[data-feature-toggle]').forEach(function (button) {
 
 // Garden: stretch the painting behind the beds to the full visible width of the window
 (function () {
-    var beds = document.querySelector('.garden-beds');
+    var beds = document.querySelector('.garden-beds, .bed-hero');
     if (!beds) return;
     function fit() {
         var left = beds.getBoundingClientRect().left;

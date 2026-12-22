@@ -1232,34 +1232,58 @@ main.has-leaves > .leaf-fall { z-index: 1; }
 .garden-hero > *, .garden-beds > * { position: relative; z-index: 2; }
 
 /* ---------- Discipline pages: each bed has its own color ---------- */
-.bed-hero[data-bed="agriculture"], main:has(.bed-hero[data-bed="agriculture"]) { --bed: #efe3c4; --bed-ink: #7a5c14; }
-.bed-hero[data-bed="archaeology"], main:has(.bed-hero[data-bed="archaeology"]) { --bed: #ecd8c8; --bed-ink: #8a4a2c; }
-.bed-hero[data-bed="astrology"], main:has(.bed-hero[data-bed="astrology"]) { --bed: #e3ddf0; --bed-ink: #5b4a8a; }
-.bed-hero[data-bed="astronomy"], main:has(.bed-hero[data-bed="astronomy"]) { --bed: #d8dfef; --bed-ink: #34487a; }
-.bed-hero[data-bed="biology"], main:has(.bed-hero[data-bed="biology"]) { --bed: #d8eddf; --bed-ink: #2f6b45; }
-.bed-hero[data-bed="botany"], main:has(.bed-hero[data-bed="botany"]) { --bed: #dde8cd; --bed-ink: #456b2c; }
-.bed-hero[data-bed="chemistry"], main:has(.bed-hero[data-bed="chemistry"]) { --bed: #d3ebe7; --bed-ink: #1f6a63; }
-.bed-hero[data-bed="compsci"], main:has(.bed-hero[data-bed="compsci"]) { --bed: #dde3ea; --bed-ink: #3d5266; }
-.bed-hero[data-bed="ecology"], main:has(.bed-hero[data-bed="ecology"]) { --bed: #e1e8cb; --bed-ink: #55682a; }
-.bed-hero[data-bed="entomology"], main:has(.bed-hero[data-bed="entomology"]) { --bed: #f3e6c0; --bed-ink: #86641a; }
-.bed-hero[data-bed="geology"], main:has(.bed-hero[data-bed="geology"]) { --bed: #e4ddd2; --bed-ink: #6a5640; }
-.bed-hero[data-bed="marine"], main:has(.bed-hero[data-bed="marine"]) { --bed: #d2e6ec; --bed-ink: #245f73; }
-.bed-hero[data-bed="mathematics"], main:has(.bed-hero[data-bed="mathematics"]) { --bed: #e0e7f3; --bed-ink: #3b5585; }
-.bed-hero[data-bed="medicine"], main:has(.bed-hero[data-bed="medicine"]) { --bed: #f1dcdb; --bed-ink: #8a3a3a; }
-.bed-hero[data-bed="neuroscience"], main:has(.bed-hero[data-bed="neuroscience"]) { --bed: #e7dbef; --bed-ink: #65428a; }
-.bed-hero[data-bed="paleontology"], main:has(.bed-hero[data-bed="paleontology"]) { --bed: #ede1c9; --bed-ink: #7d5a26; }
-.bed-hero[data-bed="physics"], main:has(.bed-hero[data-bed="physics"]) { --bed: #dcdff3; --bed-ink: #40488f; }
-.bed-hero[data-bed="psychology"], main:has(.bed-hero[data-bed="psychology"]) { --bed: #f3dfd5; --bed-ink: #8d4b32; }
-.bed-hero[data-bed="zoology"], main:has(.bed-hero[data-bed="zoology"]) { --bed: #e2e7cb; --bed-ink: #5c6626; }
-.bed-hero[data-bed="uncatalogued"], main:has(.bed-hero[data-bed="uncatalogued"]) { --bed: #ebe4da; --bed-ink: #6b5a4a; }
+body:has(.bed-hero[data-bed="agriculture"]) { --bed: #efe3c4; --bed-ink: #7a5c14; }
+body:has(.bed-hero[data-bed="archaeology"]) { --bed: #ecd8c8; --bed-ink: #8a4a2c; }
+body:has(.bed-hero[data-bed="astrology"]) { --bed: #e3ddf0; --bed-ink: #5b4a8a; }
+body:has(.bed-hero[data-bed="astronomy"]) { --bed: #d8dfef; --bed-ink: #34487a; }
+body:has(.bed-hero[data-bed="biology"]) { --bed: #d8eddf; --bed-ink: #2f6b45; }
+body:has(.bed-hero[data-bed="botany"]) { --bed: #dde8cd; --bed-ink: #456b2c; }
+body:has(.bed-hero[data-bed="chemistry"]) { --bed: #d3ebe7; --bed-ink: #1f6a63; }
+body:has(.bed-hero[data-bed="compsci"]) { --bed: #dde3ea; --bed-ink: #3d5266; }
+body:has(.bed-hero[data-bed="ecology"]) { --bed: #e1e8cb; --bed-ink: #55682a; }
+body:has(.bed-hero[data-bed="entomology"]) { --bed: #f3e6c0; --bed-ink: #86641a; }
+body:has(.bed-hero[data-bed="geology"]) { --bed: #e4ddd2; --bed-ink: #6a5640; }
+body:has(.bed-hero[data-bed="marine"]) { --bed: #d2e6ec; --bed-ink: #245f73; }
+body:has(.bed-hero[data-bed="mathematics"]) { --bed: #e0e7f3; --bed-ink: #3b5585; }
+body:has(.bed-hero[data-bed="medicine"]) { --bed: #f1dcdb; --bed-ink: #8a3a3a; }
+body:has(.bed-hero[data-bed="neuroscience"]) { --bed: #e7dbef; --bed-ink: #65428a; }
+body:has(.bed-hero[data-bed="paleontology"]) { --bed: #ede1c9; --bed-ink: #7d5a26; }
+body:has(.bed-hero[data-bed="physics"]) { --bed: #dcdff3; --bed-ink: #40488f; }
+body:has(.bed-hero[data-bed="psychology"]) { --bed: #f3dfd5; --bed-ink: #8d4b32; }
+body:has(.bed-hero[data-bed="zoology"]) { --bed: #e2e7cb; --bed-ink: #5c6626; }
+body:has(.bed-hero[data-bed="uncatalogued"]) { --bed: #ebe4da; --bed-ink: #6b5a4a; }
+
+/* The page below the band is a pale wash of the same color */
+body:has(.bed-hero) { --bed-wash: color-mix(in srgb, var(--bed) 38%, #fdfcf8); background-color: var(--bed-wash); }
+body:has(.bed-hero) .site-header { background: var(--bed); border-bottom-color: transparent; }
+body:has(.bed-hero) .site-footer { border-top-color: color-mix(in srgb, var(--bed-ink) 30%, transparent); }
 
 .bed-hero {
     position: relative;
-    margin: calc(-1 * clamp(2rem, 5vw, 4rem)) 0 2.5rem;
+    margin: calc(-1 * clamp(2rem, 5vw, 4rem)) 0 3.5rem;
     padding: clamp(2rem, 5vw, 3.5rem) 0 clamp(2.2rem, 5vw, 3.2rem);
+    isolation: isolate;
+}
+/* the band itself, stretched to the window's full width */
+.bed-hero::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--bleed-left, 0px);
+    width: var(--bleed-width, 100%);
     background: var(--bed);
-    box-shadow: 0 0 0 100vmax var(--bed);
-    clip-path: inset(0 -100vmax);
+    z-index: -1;
+}
+/* a scalloped lower edge, like the rim of a seed packet, joins the band to the wash below */
+.bed-hero::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: var(--bleed-left, 0px);
+    width: var(--bleed-width, 100%);
+    height: 1.1rem;
+    background: radial-gradient(circle at 50% 0, var(--bed) 0.95rem, transparent calc(0.95rem + 1px)) 0 0 / 2.2rem 1.1rem repeat-x;
 }
 .bed-back { margin: 0 0 1.6rem; font-size: 0.9rem; }
 .bed-back a { color: var(--bed-ink); }
@@ -1277,8 +1301,15 @@ main.has-leaves > .leaf-fall { z-index: 1; }
 .bed-hero .title-painting img { border-color: transparent; }
 
 /* the poem cards pick up the bed's color */
-main:has(.bed-hero) .label { border-color: color-mix(in srgb, var(--bed-ink) 35%, var(--rule)); }
+main:has(.bed-hero) .label {
+    border-color: color-mix(in srgb, var(--bed-ink) 35%, var(--rule));
+    background: #fdfcf8;
+    box-shadow: 0 8px 18px -12px color-mix(in srgb, var(--bed-ink) 45%, transparent);
+}
+main:has(.bed-hero) .label dl { border-top: 2px solid var(--bed); }
+main:has(.bed-hero) .label dt { color: var(--bed-ink); }
+main:has(.bed-hero) .search { background: #fdfcf8; border-color: color-mix(in srgb, var(--bed-ink) 30%, var(--rule)); }
 main:has(.bed-hero) .label:hover { border-color: var(--bed-ink); }
 main:has(.bed-hero) .label:hover .label-title { color: var(--bed-ink); }
 main:has(.bed-hero) .search:focus { border-color: var(--bed-ink); box-shadow: 0 0 0 2px var(--bed); }
-main:has(.bed-hero) .empty { padding: 1.2rem 1.4rem; background: var(--bed); color: var(--bed-ink); max-width: 34rem; }
+main:has(.bed-hero) .empty { padding: 1.2rem 1.4rem; background: #fdfcf8; border-color: var(--bed-ink); color: var(--bed-ink); max-width: 34rem; }

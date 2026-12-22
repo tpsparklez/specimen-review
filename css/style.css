@@ -277,7 +277,16 @@ main {
 .garden-notes { margin-top: 3rem; max-width: 34rem; }
 
 /* ---------- Monthly feature (homepage) ---------- */
-.home-more { grid-column: 1; }
+.home-more { grid-column: 1 / -1; }
+/* Latest work: five cards across on a wide screen */
+.labels[data-list="latest"] { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
+.labels[data-list="latest"] .label { padding-left: 0.9rem; padding-right: 0.9rem; }
+.labels[data-list="latest"] .label-art { width: calc(100% + 1.8rem); margin-left: -0.9rem; margin-right: -0.9rem; }
+.labels[data-list="latest"] .label-title { font-size: 1.25rem; margin-right: 3.3rem; }
+.labels[data-list="latest"] .label-no { right: 0.75rem; font-size: 0.72rem; }
+.labels[data-list="latest"] dl { font-size: 0.82rem; gap: 0.1rem 0.6rem; }
+.labels[data-list="latest"] dt { font-size: 0.85rem; }
+@media (max-width: 1180px) { .labels[data-list="latest"] { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); } }
 .feature {
     grid-column: 1 / -1;
     display: grid;
@@ -736,7 +745,7 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
 .prose li::marker { color: var(--moss); }
 
 /* ---------- About ---------- */
-.about { max-width: 86rem; --measure: 96ch; }
+.about, .submit-page { max-width: 86rem; --measure: 96ch; }
 .about-intro p { max-width: none; }
 .about-intro {
     display: grid;
@@ -830,8 +839,8 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
 /* ---------- Submission form ---------- */
 .submit-layout {
     display: grid;
-    grid-template-columns: minmax(0, 20rem) minmax(0, 40rem);
-    gap: 2rem clamp(2rem, 6vw, 5rem);
+    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    gap: 2rem clamp(2rem, 5vw, 4.5rem);
     align-items: start;
     margin-top: 3rem;
 }

@@ -64,7 +64,7 @@ function newestFirst(a, b) {
 document.querySelectorAll('[data-list="latest"]').forEach(list => {
     const count = Number(list.dataset.count || 3);
     // Each card opens on a strip of Susan McChesney's pressed flowers
-    const strips = ["mcchesney-waves.webp", "mcchesney-gold.webp", "mcchesney-blowing.webp"];
+    const strips = ["mcchesney-waves.webp", "mcchesney-gold.webp", "mcchesney-blowing.webp", "mcchesney-free-spirit.webp", "mcchesney-coming-home.webp"];
     list.innerHTML = [...LIVE].sort(newestFirst).slice(0, count)
         .map((poem, i) => labelHTML(poem, strips[i % strips.length])).join("");
 });

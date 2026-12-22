@@ -845,6 +845,11 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
 .spread-card { grid-column: 2 / 7; }
 .spread-flip .spread-art  { grid-column: 1 / 8; }
 .spread-flip .spread-card { grid-column: 7 / 12; margin-top: clamp(3rem, 8vw, 6.5rem); }
+/* A spread whose art is cut out (insects floating on the field): the card sits beside it, not over it */
+.spread-loose { align-items: center; }
+.spread-loose .spread-art  { grid-column: 6 / 13; }
+.spread-loose .spread-card { grid-column: 2 / 6; margin-top: 0; }
+.spread-cutout { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35)); }
 .spread-title {
     margin: 0 0 1.1rem;
     font-family: var(--serif);
@@ -960,8 +965,9 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
     .band-grid { width: auto; grid-template-columns: minmax(0, 1fr); }
     .band-art { max-width: 28rem; }
     .spread { display: block; }
-    .spread-card, .spread-flip .spread-card { margin: -2.5rem 1rem 0; }
-    .spread-flip .spread-card { margin-top: -2.5rem; }
+    .spread-loose .spread-card { margin-top: 0.5rem; }
+    .spread-card, .spread-flip .spread-card { margin: -1.5rem 1rem 0; }
+    .spread-flip .spread-card { margin-top: -1.5rem; }
     .title-specimens { grid-template-columns: 1fr; }
     .specimens { width: 100%; height: 6.2rem; max-width: 11.5rem; margin: -0.5rem 0 2.6rem auto; }
     .specimen { filter: drop-shadow(0 3px 3px rgba(30, 38, 32, 0.14)); }

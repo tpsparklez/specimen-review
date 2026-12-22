@@ -334,7 +334,7 @@ document.querySelectorAll(".poem-text").forEach(poem => { linkFootnotes(poem); l
 // Artwork spreads: the art drifts a little slower than the page as you scroll
 (function () {
     var art = document.querySelectorAll('.spread-art');
-    if (!art.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!art.length || window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 860px)').matches) return;
     var ticking = false;
     function drift() {
         var mid = window.innerHeight / 2;

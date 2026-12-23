@@ -1223,10 +1223,14 @@ function draftLines_(body) {
     // paragraphs with the same small space every time, so give each paragraph its own blank line.
     const proseParagraphs = paragraphs.some(p => p.getText().length > 120);
 
+    // If the poet marked stanza breaks with empty lines, trust those and ignore paragraph spacing,
+    // which Word often sets unevenly from line to line.
+    const hasBlankLines = paragraphs.some((p, i) => i > 0 && i < paragraphs.length - 1 && !p.getText().trim());
+
     const lines = [];
     paragraphs.forEach((p, i) => {
         const text = p.getText();
-        const breakBefore = proseParagraphs || gaps[i] >= usual + 6;
+        const breakBefore = proseParagraphs || (!hasBlankLines && gaps[i] >= usual + 6);
         if (i > 0 && text.trim() && breakBefore && lines.length && lines[lines.length - 1].text.trim()) {
             lines.push({ text: "", html: "" });
         }

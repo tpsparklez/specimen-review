@@ -70,5 +70,6 @@ const POEMS = [
     { no: 32, title: "Some Days I'm a Neutron", author: "Doris Keziah Ndassi", discipline: "physics", date: "2026-12-22", file: "some-days-i-m-a-neutron.html" },
     { no: 33, title: "The Bragg Peak", author: "Doris Keziah Ndassi", discipline: "physics", date: "2026-12-22", file: "the-bragg-peak.html" },
     { no: 34, title: "Between My EKG Lines & I", author: "Chike Nzerue", discipline: "medicine", date: "2026-12-22", file: "between-my-ekg-lines-i.html" },
-    { no: 35, title: "Pain", author: "Chike Nzerue", discipline: "medicine", date: "2026-12-22", file: "pain.html" }
+    { no: 35, title: "Pain", author: "Chike Nzerue", discipline: "medicine", date: "2026-12-22", file: "pain.html" },
+    { no: 36, title: "Hospice", author: "Chike Nzerue", discipline: "medicine", date: "2026-12-22", file: "hospice.html" }
 ];

@@ -71,5 +71,6 @@ const POEMS = [
     { no: 33, title: "The Bragg Peak", author: "Doris Keziah Ndassi", discipline: "physics", date: "2026-12-22", file: "the-bragg-peak.html" },
     { no: 34, title: "Between My EKG Lines & I", author: "Chike Nzerue", discipline: "medicine", date: "2026-12-22", file: "between-my-ekg-lines-i.html" },
     { no: 35, title: "Pain", author: "Chike Nzerue", discipline: "medicine", date: "2026-12-22", file: "pain.html" },
-    { no: 36, title: "Hospice", author: "Chike Nzerue", discipline: "medicine", date: "2026-12-22", file: "hospice.html" }
+    { no: 36, title: "Hospice", author: "Chike Nzerue", discipline: "medicine", date: "2026-12-22", file: "hospice.html" },
+    { no: 37, title: "Urology Waiting Room", author: "Chike Nzerue", discipline: "medicine", date: "2026-12-22", file: "urology-waiting-room.html" }
 ];

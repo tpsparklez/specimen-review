@@ -35,8 +35,13 @@ const PUBLISH_COLUMNS    = ["Submission no.", "Title", "Writer", "Form", "Discip
                             "Draft", "Publish date", "Publish", "Status", "Page"];
 
 // Each garden's Decisions sheet: what its Garden Editor sees and fills in.
-const DECISION_COLUMNS = ["Number", "Titles", "Form", "Received", "File", "Decision", "Edits left?", "Notes"];
+const DECISION_COLUMNS = ["Number", "Titles", "Form", "Received", "File", "Decision", "Edits left?", "Notes", "Stewards"];
 const DECISIONS        = ["Accept", "Decline"];
+
+// Each Garden Steward's own sheet ("Mollie – Steward Sheet"): every piece in the gardens they steward.
+const STEWARD_SHEETS_NAME = "Steward Sheets";   // a folder inside Gardens
+const STEWARD_COLUMNS = ["Number", "Titles", "Form", "Garden", "Received", "File", "Recommendation", "Date", "Notes"];
+const RECOMMENDATIONS = ["Accept", "Accept with edits", "Decline", "Another garden"];
 
 const NEWSLETTER_COLUMNS = ["Signed up", "Email", "Status", "Last sent"];
 const NOTIFY_GARDENERS = true;
@@ -71,6 +76,7 @@ function setup() {
     declinedFolder_();
     fieldNotesFolder_();
     fileAllSubmissions_(submissions);
+    PropertiesService.getScriptProperties().deleteProperty("STEWARDS_REFRESHED");   // make Steward sheets now
     syncDecisions();
     setUpDecisionsTrigger_();
     setUpPublishTab_(submissions.getParent());
@@ -839,9 +845,15 @@ function formatDecisionsSheet_(sheet) {
     dropdown_(sheet.getRange(2, cols["Edits left?"], rows), ["Yes", "No"]);
     sheet.getRange(2, cols["Received"], rows).setNumberFormat("mmm d, yyyy");
     [["Number", 90], ["Titles", 260], ["Form", 90], ["Received", 110], ["File", 80],
-     ["Decision", 100], ["Edits left?", 90], ["Notes", 280]].forEach(([h, w]) => sheet.setColumnWidth(cols[h], w));
+     ["Decision", 100], ["Edits left?", 90], ["Notes", 280], ["Stewards", 280]]
+        .forEach(([h, w]) => { if (cols[h]) sheet.setColumnWidth(cols[h], w); });
     sheet.getRange(2, cols["Titles"], rows).setWrap(true);
     sheet.getRange(2, cols["Notes"], rows).setWrap(true);
+    if (cols["Stewards"]) {
+        sheet.getRange(2, cols["Stewards"], rows).setWrap(true);
+        sheet.getRange(1, cols["Stewards"]).setNote(
+            "Filled in automatically: each Garden Steward's recommendation from their Steward Sheet.");
+    }
     sheet.getRange(1, cols["Decision"]).setNote(
         "Choose Accept or Decline for each piece. If you left typo fixes or suggestions as comments " +
         "in the file, choose Yes under Edits left?. Tessa is notified automatically.");
@@ -873,22 +885,31 @@ function addToDecisions_(values) {
 
 /**
  * Who a garden is shared with, apart from the journal itself:
- *   editors:  shared on the whole garden folder (they can open the Decisions sheet too)
- *   stewards: shared only on the garden's Inbox
+ *   editors:  can edit the garden's Decisions sheet (or the whole garden folder)
+ *   stewards: everyone else the garden folder or its Inbox is shared with
  * Sharing a garden is all it takes for someone to start getting notes.
  */
 function gardenersOf_(garden) {
     const name = DISCIPLINES[String(garden).trim()] ? String(garden).trim() : "Uncatalogued";
     const skip = [String(EDITOR_EMAIL).toLowerCase()];   // the journal itself
-    const emailsOf = folder => {
+    const names = gardenersOf_.names = gardenersOf_.names || {};   // email -> name, for naming Steward sheets
+    const emailsOf = getUsers => {
         try {
-            return folder.getEditors().concat(folder.getViewers())
-                .map(user => String(user.getEmail() || "").toLowerCase())
-                .filter(email => email && skip.indexOf(email) < 0);
+            return getUsers().map(user => {
+                const email = String(user.getEmail() || "").toLowerCase();
+                try { if (email && user.getName()) names[email] = user.getName(); } catch (err) { /* no name */ }
+                return email;
+            }).filter(email => email && skip.indexOf(email) < 0);
         } catch (err) { console.error(err); return []; }
     };
-    const editors = emailsOf(childFolder_(gardensFolder_(), name));
-    const stewards = emailsOf(gardenFolders_(name).inbox).filter(e => editors.indexOf(e) < 0);
+    const bed = childFolder_(gardensFolder_(), name);
+    const inbox = gardenFolders_(name).inbox;
+    const sheetId = PropertiesService.getScriptProperties().getProperty("DECISIONS_" + DISCIPLINES[name])
+                    || decisionsSheet_(name).getParent().getId();
+    const sheetFile = DriveApp.getFileById(sheetId);
+    const editors = emailsOf(() => sheetFile.getEditors().concat(bed.getEditors()));
+    const stewards = emailsOf(() => bed.getViewers().concat(inbox.getEditors(), inbox.getViewers()))
+        .filter(e => editors.indexOf(e) < 0);
     const unique = list => list.filter((e, i) => list.indexOf(e) === i);
     return { editors: unique(editors), stewards: unique(stewards) };
 }
@@ -929,13 +950,237 @@ function notifyGardeners_(garden, pieces) {
         decision in the <a href="${sheetUrl}">${esc_(name)} Decisions sheet</a> whenever you're ready.</p>`);
         people.editors.forEach(email => send(email, editorBody));
     }
-    if (people.stewards.length) {
-        const stewardBody = wrap(`<p><a href="${inboxUrl}">Open the ${esc_(name)} Inbox</a> to read ${it} whenever you're ready.
-        Please leave your thoughts as comments in the file: what's working, any typos or suggested edits, and your
-        recommendation on whether to accept ${it}. If you think ${one ? "it would" : "any would"} fit better in another garden,
-        let us know that too. Your comments help the Garden Editors make their decision.</p>`);
-        people.stewards.forEach(email => send(email, stewardBody));
+    people.stewards.forEach(email => {
+        let sheetUrl = "";
+        try { sheetUrl = stewardSheet_(email).getParent().getUrl(); } catch (err) { console.error(err); }
+        const where = sheetUrl ? `in <a href="${sheetUrl}">your Steward Sheet</a>` : "in a comment on the file";
+        send(email, wrap(`<p><a href="${inboxUrl}">Open the ${esc_(name)} Inbox</a> to read ${it} whenever you're ready.
+        Please leave your thoughts as comments in the file: what's working, and any typos or suggested edits. Then
+        choose your recommendation ${where}. If you think ${one ? "it would" : "any would"} fit better in another garden,
+        choose Another garden and say which in the Notes. Your recommendations go straight to the Garden Editors.</p>`));
+    });
+}
+
+// ---------- Garden Stewards' sheets ----------
+//
+// Each steward gets one sheet of their own in Gardens/Steward Sheets ("Mollie – Steward Sheet"),
+// shared with just them. It lists every piece in the gardens they steward. They pick a
+// Recommendation (and add Notes); the script dates it and copies it into the Stewards column of
+// that garden's Decisions sheet, so the editors see it. A steward is anyone a garden folder or
+// its Inbox is shared with who can't edit the Decisions sheet.
+
+/** A steward's own sheet (its "Pieces" tab), made and shared with them if it's missing. */
+function stewardSheet_(email) {
+    email = String(email).toLowerCase();
+    const cache = stewardSheet_.cache = stewardSheet_.cache || {};
+    if (cache[email]) return cache[email];
+
+    const props = PropertiesService.getScriptProperties();
+    const ids = JSON.parse(props.getProperty("STEWARD_SHEETS") || "{}");   // email -> spreadsheet id
+    let ss = null;
+    if (ids[email]) { try { ss = SpreadsheetApp.openById(ids[email]); } catch (err) { ss = null; } }
+    if (!ss) {
+        const fullName = String((gardenersOf_.names || {})[email] || "").trim();
+        const first = fullName.split(/\s+/)[0] || email.split("@")[0];
+        ss = SpreadsheetApp.create(`${first} – Steward Sheet`);
+        const file = DriveApp.getFileById(ss.getId());
+        file.moveTo(childFolder_(gardensFolder_(), STEWARD_SHEETS_NAME));
+        try { file.addEditor(email); } catch (err) { console.error(`Couldn't share a Steward Sheet with ${email}: ${err}`); }
+        const sheet = ss.getSheets()[0];
+        sheet.setName("Pieces");
+        sheet.getRange(1, 1, 1, STEWARD_COLUMNS.length).setValues([STEWARD_COLUMNS]);
+        formatStewardSheet_(sheet);
+        stewardSummary_(ss);
+        const latest = JSON.parse(props.getProperty("STEWARD_SHEETS") || "{}");
+        latest[email] = ss.getId();
+        props.setProperty("STEWARD_SHEETS", JSON.stringify(latest));
     }
+    return cache[email] = ss.getSheetByName("Pieces") || ss.getSheets()[0];
+}
+
+function formatStewardSheet_(sheet) {
+    styleHeader_(sheet, STEWARD_COLUMNS.length);
+    const rows = Math.max(sheet.getMaxRows() - 1, 1);
+    const cols = headerMap_(sheet);
+    dropdown_(sheet.getRange(2, cols["Recommendation"], rows), RECOMMENDATIONS);
+    sheet.getRange(2, cols["Received"], rows).setNumberFormat("mmm d, yyyy");
+    sheet.getRange(2, cols["Date"], rows).setNumberFormat("mmm d, yyyy");
+    [["Number", 90], ["Titles", 260], ["Form", 90], ["Garden", 120], ["Received", 110], ["File", 70],
+     ["Recommendation", 150], ["Date", 100], ["Notes", 300]].forEach(([h, w]) => sheet.setColumnWidth(cols[h], w));
+    sheet.getRange(2, cols["Titles"], rows).setWrap(true);
+    sheet.getRange(2, cols["Notes"], rows).setWrap(true);
+    sheet.getRange(1, cols["Recommendation"]).setNote(
+        "After reading a piece (and leaving any comments in the file), choose your recommendation. " +
+        "It goes to the garden's editors automatically, and the Date fills itself in.");
+    sheet.getRange(1, cols["Notes"]).setNote(
+        "Anything the editors should know, like which poems you'd take when a writer sent several, " +
+        "or which garden suits a piece better.");
+    const rec = sheet.getRange(2, cols["Recommendation"], rows);
+    const rule = (text, color) => SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(text)
+        .setBackground(color).setRanges([rec]).build();
+    sheet.setConditionalFormatRules([rule("Accept", "#D9EAD3"), rule("Accept with edits", "#E8F1DF"),
+                                     rule("Decline", "#EEEEEE"), rule("Another garden", "#FFF2CC")]);
+}
+
+/** A Summary tab of counts, like the tracker Mollie made. */
+function stewardSummary_(ss) {
+    const sheet = ss.insertSheet("Summary");
+    const col = h => String.fromCharCode(64 + STEWARD_COLUMNS.indexOf(h) + 1);
+    const range = h => `Pieces!${col(h)}2:${col(h)}`;
+    const count = (h, value) => `=COUNTIF(${range(h)}, "${value}")`;
+    const rows = [
+        ["Pieces", `=COUNTA(${range("Number")})`],
+        ["Still to read", `=COUNTA(${range("Number")}) - COUNTA(${range("Recommendation")})`],
+        ["Recommended", `=COUNTA(${range("Recommendation")})`],
+        ["", ""],
+        ["Accept", count("Recommendation", "Accept")],
+        ["Accept with edits", count("Recommendation", "Accept with edits")],
+        ["Decline", count("Recommendation", "Decline")],
+        ["Another garden", count("Recommendation", "Another garden")],
+        ["Acceptance rate", `=IFERROR((B5 + B6) / B3, "")`],
+        ["", ""],
+        ["Poetry", count("Form", "Poetry")],
+        ["Fiction", count("Form", "Fiction")],
+        ["Nonfiction", count("Form", "Nonfiction")]
+    ];
+    sheet.getRange(1, 1, rows.length, 2).setValues(rows);
+    sheet.getRange(9, 2).setNumberFormat("0%");
+    sheet.getRange(1, 1, rows.length, 1).setFontWeight("bold");
+    sheet.setColumnWidth(1, 160);
+}
+
+/** The steward sheet's numbers, read once per run. */
+function stewardNumbers_(sheet) {
+    const cache = stewardNumbers_.cache = stewardNumbers_.cache || {};
+    const key = sheet.getParent().getId();
+    if (!cache[key]) {
+        const col = headerMap_(sheet)["Number"];
+        cache[key] = sheet.getLastRow() > 1
+            ? sheet.getRange(2, col, sheet.getLastRow() - 1).getValues().map(r => String(r[0]).trim()) : [];
+    }
+    return cache[key];
+}
+
+/** Adds a piece to a steward's sheet, or updates its Garden if it moved between two of their gardens. */
+function addToStewardSheet_(sheet, values, garden) {
+    const number = String(values["Number"] || "").trim();
+    if (!number) return;
+    const cols = headerMap_(sheet);
+    const numbers = stewardNumbers_(sheet);
+    const at = numbers.indexOf(number);
+    if (at >= 0) {
+        const cell = sheet.getRange(at + 2, cols["Garden"]);
+        if (String(cell.getValue()) !== garden) cell.setValue(garden);
+        return;
+    }
+    const row = new Array(STEWARD_COLUMNS.length).fill("");
+    row[cols["Number"] - 1] = number;
+    row[cols["Titles"] - 1] = values["Titles"];
+    row[cols["Form"] - 1] = values["Form"] || "Poetry";
+    row[cols["Garden"] - 1] = garden;
+    row[cols["Received"] - 1] = values["Received"];
+    if (values["File"]) row[cols["File"] - 1] = `=HYPERLINK("${values["File"]}", "Open")`;
+    sheet.appendRow(row);
+    numbers.push(number);
+}
+
+/** Takes a piece off a steward's sheet when it leaves their garden, unless they already recommended it. */
+function removeFromStewardSheet_(sheet, number, fromGarden) {
+    const cols = headerMap_(sheet);
+    const numbers = stewardNumbers_(sheet);
+    const at = numbers.indexOf(number);
+    if (at < 0) return;
+    const row = sheet.getRange(at + 2, 1, 1, sheet.getLastColumn()).getValues()[0];
+    if (String(row[cols["Garden"] - 1]) !== fromGarden || String(row[cols["Recommendation"] - 1]).trim()) return;
+    sheet.deleteRow(at + 2);
+    numbers.splice(at, 1);
+}
+
+/**
+ * Called by syncDecisions. Once an hour it checks who stewards each garden, makes any missing
+ * Steward sheets, and lists the pieces being read in their gardens. Every time, it adds newly
+ * arrived pieces and copies new recommendations into the Decisions sheets.
+ * `placed` is the pieces newly listed in a garden this run: { number, garden, from }.
+ */
+function syncStewards_(byNumber, placed, lastSync) {
+    const props = PropertiesService.getScriptProperties();
+    const reading = v => ["", "New", "Reading", "Maybe"].indexOf(String(v["Status"])) >= 0;
+    const gardenOf = v => DISCIPLINES[String(v["Discipline"]).trim()] ? String(v["Discipline"]).trim() : "Uncatalogued";
+    let roster = JSON.parse(props.getProperty("STEWARD_ROSTER") || "{}");   // garden -> steward emails
+
+    if (Date.now() - Number(props.getProperty("STEWARDS_REFRESHED") || 0) > 60 * 60 * 1000) {
+        const fresh = {};
+        Object.keys(DISCIPLINES).forEach(garden => {
+            const stewards = gardenersOf_(garden).stewards;
+            if (stewards.length) fresh[garden] = stewards;
+        });
+        Object.keys(fresh).forEach(garden => fresh[garden].forEach(email => {
+            const sheet = stewardSheet_(email);
+            Object.keys(byNumber).forEach(n => {
+                const v = byNumber[n].values;
+                if (reading(v) && gardenOf(v) === garden) addToStewardSheet_(sheet, v, garden);
+            });
+        }));
+        roster = fresh;
+        props.setProperty("STEWARD_ROSTER", JSON.stringify(roster));
+        props.setProperty("STEWARDS_REFRESHED", String(Date.now()));
+    }
+
+    placed.forEach(p => {
+        if (p.from) (roster[p.from] || []).forEach(email => {
+            try { removeFromStewardSheet_(stewardSheet_(email), p.number, p.from); } catch (err) { console.error(err); }
+        });
+        (roster[p.garden] || []).forEach(email => {
+            try { addToStewardSheet_(stewardSheet_(email), byNumber[p.number].values, p.garden); } catch (err) { console.error(err); }
+        });
+    });
+
+    copyRecommendations_(byNumber, lastSync);
+}
+
+/** Copies stewards' recommendations into the Stewards column of each garden's Decisions sheet. */
+function copyRecommendations_(byNumber, lastSync) {
+    const props = PropertiesService.getScriptProperties();
+    const ids = JSON.parse(props.getProperty("STEWARD_SHEETS") || "{}");
+    const gardenOf = v => DISCIPLINES[String(v["Discipline"]).trim()] ? String(v["Discipline"]).trim() : "Uncatalogued";
+    const today = new Date();
+    const lines = {};   // number -> { steward: "Mollie: Accept with edits. Note: …" or "" }
+
+    Object.keys(ids).forEach(email => {
+        try { if (DriveApp.getFileById(ids[email]).getLastUpdated() < lastSync) return; } catch (err) { return; }
+        const sheet = stewardSheet_(email);
+        if (sheet.getLastRow() < 2) return;
+        const who = sheet.getParent().getName().replace(/\s+[–-]\s+Steward Sheet\s*$/i, "").trim();
+        const cols = headerMap_(sheet);
+        const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues();
+        rows.forEach((row, i) => {
+            const cell = h => cols[h] ? String(row[cols[h] - 1]).trim() : "";
+            const number = cell("Number"), rec = cell("Recommendation"), notes = cell("Notes");
+            if (!number) return;
+            if (rec && !row[cols["Date"] - 1]) sheet.getRange(i + 2, cols["Date"]).setValue(today);
+            (lines[number] = lines[number] || {})[who] = rec ? `${who}: ${rec}${notes ? `. Note: ${notes}` : ""}` : "";
+        });
+    });
+
+    Object.keys(lines).forEach(number => {
+        const sub = byNumber[number];
+        if (!sub) return;
+        const sheet = decisionsSheet_(gardenOf(sub.values));
+        const cols = headerMap_(sheet);
+        if (!cols["Stewards"] || sheet.getLastRow() < 2) return;
+        const numbers = sheet.getRange(2, cols["Number"], sheet.getLastRow() - 1).getValues().map(r => String(r[0]).trim());
+        const at = numbers.indexOf(number);
+        if (at < 0) return;
+        const cell = sheet.getRange(at + 2, cols["Stewards"]);
+        const before = String(cell.getValue() || "");
+        let kept = before.split("\n").filter(Boolean);
+        Object.keys(lines[number]).forEach(who => {
+            kept = kept.filter(line => line.indexOf(who + ": ") !== 0);
+            if (lines[number][who]) kept.push(lines[number][who]);
+        });
+        const after = kept.join("\n");
+        if (after !== before) cell.setValue(after);
+    });
 }
 
 /** Everyone the Field Notes folder is shared with, apart from the journal itself. */
@@ -1037,12 +1282,13 @@ function syncDecisions() {
     }
 
     // 1. List each piece still being read in its garden (only when it's new there, so this stays quick).
-    const check = {}, arrived = {};
+    const check = {}, arrived = {}, placed = [];
     Object.keys(byNumber).forEach(n => {
         const v = byNumber[n].values;
         if (["", "New", "Reading", "Maybe"].indexOf(String(v["Status"])) < 0) return;
         const garden = gardenOf(v);
         if (listed[n] === garden) return;
+        placed.push({ number: n, garden: garden, from: listed[n] || "" });
         if (listed[n]) check[listed[n]] = true;   // it moved: tidy the old garden's sheet
         // Let the garden's editors know, except on the very first sync (when everything is "new").
         if (addToDecisions_(v) && lastSync.getTime() > 0) (arrived[garden] = arrived[garden] || []).push(v);
@@ -1082,6 +1328,9 @@ function syncDecisions() {
 
     props.setProperty("DECISIONS_LISTED", JSON.stringify(listed));
     props.setProperty("DECISIONS_SYNCED", String(startedAt.getTime()));
+
+    // Garden Stewards: their own sheets, and their recommendations in the Decisions sheets.
+    try { syncStewards_(byNumber, placed, lastSync); } catch (err) { console.error(err); }
 
     Object.keys(arrived).forEach(garden => {
         try { notifyGardeners_(garden, arrived[garden]); } catch (err) { console.error(err); }

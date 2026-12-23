@@ -82,14 +82,26 @@ To bring on a **Garden Editor** for Astronomy:
 2. Share **Astronomy Decisions** with them as an **Editor**, so they can use the dropdowns.
 
 To bring on a **Garden Steward** for Astronomy, share only the **Astronomy Inbox** folder with them as a
-**Commenter**. They read and vote in comments; they don't see the Decisions sheet, so the editor's call
-doesn't sway them.
+**Commenter**. They read in the Inbox and leave comments in the files; they don't see the Decisions sheet,
+so the editor's call doesn't sway them. (The script counts as an editor anyone who can edit the garden's
+Decisions sheet, and everyone else the garden or its Inbox is shared with as a steward.)
+
+## Steward Sheets
+Within an hour of being shared on a garden, each steward gets their own sheet in **Gardens/Steward Sheets**,
+named after them (**Mollie – Steward Sheet**) and shared with just them. One sheet covers every garden they
+steward. It lists each piece being read there (number, titles, form, garden, received date, a link to the
+file), and they choose a **Recommendation**: Accept, Accept with edits, Decline or Another garden, with
+**Notes**. The Date fills itself in, and a **Summary** tab counts what they've read.
+
+Every 10 minutes the script copies each recommendation into the **Stewards** column of that garden's
+Decisions sheet ("Mollie: Accept with edits. Note: one typo in line 4"), so the editors see it next to the
+piece. Running **setup** makes any missing Steward sheets straight away.
 
 **Everyone a garden is shared with gets an email when new work arrives there:** a new submission in their
 garden, or a piece you move into it by changing its Discipline. The email gives the number, the titles and
 whether it's poetry or prose (never the writer's name). **Editors** (shared on the whole garden folder) get
-links to the Inbox and the Decisions sheet. **Stewards** (shared on the Inbox only) get a link to the Inbox
-and are asked to leave comments, a recommendation, and say if another garden would suit it better. For
+links to the Inbox and the Decisions sheet. **Stewards** get a link to the Inbox and their Steward Sheet, and are
+asked to leave comments in the file and choose a recommendation (or Another garden) in their sheet. For
 Uncatalogued, both are asked which garden each piece belongs in.
 Sharing a garden is all it takes to sign someone up, and unsharing stops the emails. Pieces moved in
 together are sent as one email. To pause these emails for everyone, set `NOTIFY_GARDENERS` to `false`

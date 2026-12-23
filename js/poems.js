@@ -68,5 +68,6 @@ const POEMS = [
     { no: 30, title: "Flood Pulse", author: "Lisa Bellamy", discipline: "biology", date: "2026-12-22", file: "flood-pulse.html" },
     { no: 31, title: "A Proton's Guide to Positivity", author: "Doris Keziah Ndassi", discipline: "physics", date: "2026-12-22", file: "a-proton-s-guide-to-positivity.html" },
     { no: 32, title: "Some Days I'm a Neutron", author: "Doris Keziah Ndassi", discipline: "physics", date: "2026-12-22", file: "some-days-i-m-a-neutron.html" },
-    { no: 33, title: "The Bragg Peak", author: "Doris Keziah Ndassi", discipline: "physics", date: "2026-12-22", file: "the-bragg-peak.html" }
+    { no: 33, title: "The Bragg Peak", author: "Doris Keziah Ndassi", discipline: "physics", date: "2026-12-22", file: "the-bragg-peak.html" },
+    { no: 34, title: "Between My EKG Lines & I", author: "Chike Nzerue", discipline: "medicine", date: "2026-12-22", file: "between-my-ekg-lines-i.html" }
 ];

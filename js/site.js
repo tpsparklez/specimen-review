@@ -69,6 +69,32 @@ document.querySelectorAll('[data-list="latest"]').forEach(list => {
         .map((poem, i) => labelHTML(poem, strips[i % strips.length])).join("");
 });
 
+// Who tends each garden, shown under its title. Editors first, then stewards.
+// Keep this in step with the masthead on about.html.
+const GARDENERS = {
+    astronomy:    { editors: ["Eric Paul Shaffer"] },
+    botany:       { editors: ["Marelin Bermeo"] },
+    ecology:      { editors: ["Eric Paul Shaffer"] },
+    marine:       { editors: ["Patricia Pedraza-Nafziger"] },
+    medicine:     { editors: ["Monica Sharma", "Alyssa Wang"], stewards: ["Mollie Sternberg"] },
+    physics:      { editors: ["Eric Paul Shaffer"] },
+    psychology:   { editors: ["Patricia Pedraza-Nafziger"] },
+    uncatalogued: { stewards: ["Eric Paul Shaffer", "Mollie Sternberg"] }
+};
+
+document.querySelectorAll(".bed-hero[data-bed]").forEach(hero => {
+    const people = GARDENERS[hero.dataset.bed];
+    if (!people) return;
+    const and = names => names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
+    const group = (names, role) => names && names.length
+        ? `${and(names)} <span class="tended-role">(${role}${names.length > 1 ? "s" : ""})</span>` : "";
+    const parts = [group(people.editors, "Garden Editor"), group(people.stewards, "Garden Steward")].filter(Boolean);
+    const line = document.createElement("p");
+    line.className = "bed-tended";
+    line.innerHTML = "Tended by " + parts.join(" and ");
+    hero.appendChild(line);
+});
+
 // Discipline pages: every poem in that discipline, with search.
 document.querySelectorAll('[data-list="discipline"]').forEach(list => {
     const id = list.dataset.discipline;

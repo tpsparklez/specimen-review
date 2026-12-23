@@ -1330,6 +1330,8 @@ body:has(.bed-hero) .site-footer { border-top-color: color-mix(in srgb, var(--be
 }
 .bed-hero h1 { margin-top: 0; }
 .bed-hero .lede { color: var(--ink); opacity: 0.78; margin-bottom: 0; max-width: 46rem; }
+.bed-tended { margin: 1rem 0 0; font-style: italic; color: var(--bed-ink); max-width: 46rem; }
+.bed-tended .tended-role { font-style: normal; font-size: 0.85em; opacity: 0.8; }
 .bed-hero .title-specimens .lede { max-width: none; }
 .bed-hero .title-painting img { border-color: transparent; }
 

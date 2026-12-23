@@ -78,5 +78,6 @@ const POEMS = [
     { no: 40, title: "Through a City Window", author: "Pamela Hobart Carter", discipline: "physics", date: "2026-12-22", file: "through-a-city-window.html" },
     { no: 41, title: "I Talk to Trees", author: "Pamela Hobart Carter", discipline: "botany", date: "2026-12-22", file: "i-talk-to-trees.html" },
     { no: 42, title: "Aura as Abecedarian", author: "Pamela Hobart Carter", discipline: "neuroscience", date: "2026-12-22", file: "aura-as-acebecerian.html" },
-    { no: 43, title: "Divining", author: "Don Heneghan", discipline: "geology", date: "2026-12-22", file: "divining.html" }
+    { no: 43, title: "Divining", author: "Don Heneghan", discipline: "geology", date: "2026-12-22", file: "divining.html" },
+    { no: 44, title: "the cloudy mother", author: "Rebekah Wolman", discipline: "chemistry", date: "2026-12-22", file: "the-cloudy-mother.html" }
 ];

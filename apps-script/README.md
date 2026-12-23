@@ -91,7 +91,10 @@ Within an hour of being shared on a garden, each steward gets their own sheet in
 named after them (**Mollie – Steward Sheet**) and shared with just them. One sheet covers every garden they
 steward. It lists each piece being read there (number, titles, form, garden, received date, a link to the
 file), and they choose a **Recommendation**: Accept, Accept with edits, Decline or Another garden, with
-**Notes**. The Date fills itself in, and a **Summary** tab counts what they've read.
+**Notes**. The Date fills itself in. Above the table sits their tracker: count cards (pieces, pending
+review, recommended to accept, acceptance rate), a bar showing how many they've reviewed, small Type and
+Recommendation tables, and a chart of each. Sheets made before this layout update themselves, keeping
+everything already filled in.
 
 Every 10 minutes the script copies each recommendation into the **Stewards** column of that garden's
 Decisions sheet ("Mollie: Accept with edits. Note: one typo in line 4"), so the editors see it next to the

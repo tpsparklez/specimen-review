@@ -42,6 +42,8 @@ const DECISIONS        = ["Accept", "Decline"];
 const STEWARD_SHEETS_NAME = "Steward Sheets";   // a folder inside Gardens
 const STEWARD_COLUMNS = ["Number", "Titles", "Form", "Garden", "Received", "File", "Recommendation", "Date", "Notes"];
 const RECOMMENDATIONS = ["Accept", "Accept with edits", "Decline", "Another garden"];
+const STEWARD_HEADER_ROW = 7;   // the table's header row; the tracker's counts and charts sit above and beside it
+const STEWARD_COLORS = { header: "#9B4F72", navy: "#2F4B7C", card: "#F3F6FB", line: "#D6DEEB", band: "#F7F8FC" };
 
 const NEWSLETTER_COLUMNS = ["Signed up", "Email", "Status", "Last sent"];
 const NOTIFY_GARDENERS = true;
@@ -980,73 +982,171 @@ function stewardSheet_(email) {
     let ss = null;
     if (ids[email]) { try { ss = SpreadsheetApp.openById(ids[email]); } catch (err) { ss = null; } }
     if (!ss) {
-        const fullName = String((gardenersOf_.names || {})[email] || "").trim();
-        const first = fullName.split(/\s+/)[0] || email.split("@")[0];
+        const first = firstName_((gardenersOf_.names || {})[email] || email);
         ss = SpreadsheetApp.create(`${first} – Steward Sheet`);
         const file = DriveApp.getFileById(ss.getId());
         file.moveTo(childFolder_(gardensFolder_(), STEWARD_SHEETS_NAME));
         try { file.addEditor(email); } catch (err) { console.error(`Couldn't share a Steward Sheet with ${email}: ${err}`); }
         const sheet = ss.getSheets()[0];
         sheet.setName("Pieces");
-        sheet.getRange(1, 1, 1, STEWARD_COLUMNS.length).setValues([STEWARD_COLUMNS]);
-        formatStewardSheet_(sheet);
-        stewardSummary_(ss);
+        sheet.getRange(STEWARD_HEADER_ROW, 1, 1, STEWARD_COLUMNS.length).setValues([STEWARD_COLUMNS]);
+        buildStewardTracker_(sheet);
         const latest = JSON.parse(props.getProperty("STEWARD_SHEETS") || "{}");
         latest[email] = ss.getId();
         props.setProperty("STEWARD_SHEETS", JSON.stringify(latest));
     }
-    return cache[email] = ss.getSheetByName("Pieces") || ss.getSheets()[0];
+    const sheet = ss.getSheetByName("Pieces") || ss.getSheets()[0];
+    if (String(sheet.getRange(1, 1).getValue()) === "Number") {   // made before the tracker layout: move the table down
+        sheet.insertRowsBefore(1, STEWARD_HEADER_ROW - 1);
+        buildStewardTracker_(sheet);
+        const oldSummary = ss.getSheetByName("Summary");
+        if (oldSummary) ss.deleteSheet(oldSummary);
+    }
+    return cache[email] = sheet;
 }
 
-function formatStewardSheet_(sheet) {
-    styleHeader_(sheet, STEWARD_COLUMNS.length);
-    const rows = Math.max(sheet.getMaxRows() - 1, 1);
-    const cols = headerMap_(sheet);
-    dropdown_(sheet.getRange(2, cols["Recommendation"], rows), RECOMMENDATIONS);
-    sheet.getRange(2, cols["Received"], rows).setNumberFormat("mmm d, yyyy");
-    sheet.getRange(2, cols["Date"], rows).setNumberFormat("mmm d, yyyy");
+/** "Mollie Sternberg" or "mollie.e.morris" -> "Mollie". */
+function firstName_(text) {
+    const word = String(text || "").trim().split(/[\s._\-+@\d]+/).filter(Boolean)[0] || "Steward";
+    return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+/** The steward table's columns, by name, from its header row. */
+function stewardCols_(sheet) {
+    const headers = sheet.getRange(STEWARD_HEADER_ROW, 1, 1, STEWARD_COLUMNS.length).getValues()[0];
+    const map = {};
+    headers.forEach((h, i) => { if (h) map[String(h)] = i + 1; });
+    return map;
+}
+
+function columnLetter_(n) {
+    let letters = "";
+    for (; n > 0; n = Math.floor((n - 1) / 26)) letters = String.fromCharCode(65 + (n - 1) % 26) + letters;
+    return letters;
+}
+
+/**
+ * The tracker above and beside the table: a title, count cards, a "reviewed so far" bar,
+ * small Type and Recommendation tables, and a chart of each. Safe to run again.
+ */
+function buildStewardTracker_(sheet) {
+    const C = STEWARD_COLORS, H = STEWARD_HEADER_ROW, top = H + 1;
+    const width = STEWARD_COLUMNS.length;
+    const cols = stewardCols_(sheet);
+    const col = h => columnLetter_(cols[h]);
+    const all = h => `${col(h)}${top}:${col(h)}`;
+    const total = `COUNTA(${all("Number")})`, done = `COUNTA(${all("Recommendation")})`;
+    const rows = Math.max(sheet.getMaxRows() - H, 1);
+    const solid = SpreadsheetApp.BorderStyle.SOLID, thick = SpreadsheetApp.BorderStyle.SOLID_MEDIUM;
+
+    const head = sheet.getRange(1, 1, H - 1, sheet.getMaxColumns());
+    head.breakApart(); head.clear(); head.clearDataValidations();
+    sheet.getRange(1, 1, sheet.getMaxRows(), sheet.getMaxColumns()).setFontFamily("Roboto");
+    sheet.setHiddenGridlines(true);
+    [48, 8, 28, 50, 24, 20, 36].forEach((h, i) => sheet.setRowHeight(i + 1, h));
+
+    // Title, with a navy rule under it.
+    const name = firstName_(sheet.getParent().getName().replace(/\s+[–-]\s+Steward Sheet\s*$/i, ""));
+    sheet.getRange(1, 1, 1, width).merge().setValue(`${name}'s Steward Tracker`).setFontSize(20)
+        .setFontWeight("bold").setFontColor(C.navy).setVerticalAlignment("middle");
+    sheet.getRange(2, 1, 1, width).setBorder(null, null, true, null, null, null, C.navy, thick);
+
+    // Count cards.
+    const card = (from, to, label, formula, format) => {
+        const a = cols[from], span = cols[to] - cols[from] + 1;
+        sheet.getRange(3, a, 1, span).merge().setValue(label).setFontWeight("bold").setFontColor("#3A4656");
+        const value = sheet.getRange(4, a, 1, span).merge().setFormula(formula)
+            .setFontSize(26).setFontWeight("bold").setFontColor(C.navy);
+        if (format) value.setNumberFormat(format);
+        sheet.getRange(3, a, 2, span).setBackground(C.card).setHorizontalAlignment("center").setVerticalAlignment("middle")
+            .setBorder(true, true, true, true, null, null, C.line, solid);
+    };
+    card("Number", "Titles", "Pieces", `=${total}`);
+    card("Form", "Garden", "Pending review", `=${total} - ${done}`);
+    card("Received", "Recommendation", "Recommended to accept",
+         `=COUNTIF(${all("Recommendation")}, "Accept") + COUNTIF(${all("Recommendation")}, "Accept with edits")`);
+    card("Date", "Notes", "Acceptance rate", `=IFERROR(${col("Received")}4 / ${done}, 0)`, "0.0%");
+
+    // How far through the pile they are.
+    sheet.getRange(5, 1, 1, width).merge().setFormula(
+        `=IF(${total} = 0, "Nothing to read yet", IF(${done} = ${total}, "All caught up! " & ${total} & " of " & ${total} & " reviewed", ` +
+        `${done} & " of " & ${total} & " reviewed, " & (${total} - ${done}) & " to go"))`)
+        .setFontColor("#5A6472").setVerticalAlignment("bottom");
+    sheet.getRange(6, 1, 1, width).merge().setFormula(
+        `=SPARKLINE(IFERROR(${done} / ${total}, 0), {"charttype", "bar"; "max", 1; "color1", "${C.header}"})`)
+        .setBackground("#EFE6EC");
+
+    // The table: plum header, banded rows, a dropdown with colors.
+    sheet.getBandings().forEach(b => b.remove());
+    sheet.getRange(H, 1, rows + 1, width).applyRowBanding()
+        .setHeaderRowColor(C.header).setFirstRowColor("#FFFFFF").setSecondRowColor(C.band);
+    sheet.getRange(H, 1, 1, width).setFontColor("#FFFFFF").setFontWeight("bold").setVerticalAlignment("middle");
+    sheet.getRange(top, 1, rows - 1, width).setVerticalAlignment("middle");
+    dropdown_(sheet.getRange(top, cols["Recommendation"], rows - 1), RECOMMENDATIONS);
+    sheet.getRange(top, cols["Received"], rows - 1).setNumberFormat("mmm d, yyyy");
+    sheet.getRange(top, cols["Date"], rows - 1).setNumberFormat("mmm d, yyyy");
+    sheet.getRange(top, cols["Titles"], rows - 1).setWrap(true);
+    sheet.getRange(top, cols["Notes"], rows - 1).setWrap(true);
     [["Number", 90], ["Titles", 260], ["Form", 90], ["Garden", 120], ["Received", 110], ["File", 70],
      ["Recommendation", 150], ["Date", 100], ["Notes", 300]].forEach(([h, w]) => sheet.setColumnWidth(cols[h], w));
-    sheet.getRange(2, cols["Titles"], rows).setWrap(true);
-    sheet.getRange(2, cols["Notes"], rows).setWrap(true);
-    sheet.getRange(1, cols["Recommendation"]).setNote(
+    sheet.getRange(H, cols["Recommendation"]).setNote(
         "After reading a piece (and leaving any comments in the file), choose your recommendation. " +
         "It goes to the garden's editors automatically, and the Date fills itself in.");
-    sheet.getRange(1, cols["Notes"]).setNote(
+    sheet.getRange(H, cols["Notes"]).setNote(
         "Anything the editors should know, like which poems you'd take when a writer sent several, " +
         "or which garden suits a piece better.");
-    const rec = sheet.getRange(2, cols["Recommendation"], rows);
+    const rec = sheet.getRange(top, cols["Recommendation"], rows - 1);
     const rule = (text, color) => SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(text)
         .setBackground(color).setRanges([rec]).build();
-    sheet.setConditionalFormatRules([rule("Accept", "#D9EAD3"), rule("Accept with edits", "#E8F1DF"),
-                                     rule("Decline", "#EEEEEE"), rule("Another garden", "#FFF2CC")]);
+    sheet.setConditionalFormatRules([rule("Accept", "#CFE8CF"), rule("Accept with edits", "#F2E27A"),
+                                     rule("Decline", "#E4E4E4"), rule("Another garden", "#E3D7EC")]);
+    fixReceivedDates_(sheet);
+
+    // Small count tables beside the cards (they stay above the table, so new rows land in the right place).
+    const t = width + 2;   // leave one narrow column as a gap
+    sheet.setColumnWidth(width + 1, 24);
+    sheet.setColumnWidth(t, 140); sheet.setColumnWidth(t + 1, 70);
+    sheet.setColumnWidth(t + 2, 24);
+    sheet.setColumnWidth(t + 3, 150); sheet.setColumnWidth(t + 4, 70);
+    const table = (r, c, header, items, column) => {
+        sheet.getRange(r, c, 1, 2).setValues([header]).setBackground(C.navy).setFontColor("#FFFFFF").setFontWeight("bold");
+        sheet.getRange(r + 1, c, items.length, 2).setValues(items.map(v => [v, ""])).setBackground(C.card);
+        items.forEach((v, i) => sheet.getRange(r + 1 + i, c + 1).setFormula(`=COUNTIF(${all(column)}, "${v}")`));
+        sheet.getRange(r, c + 1, items.length + 1, 1).setHorizontalAlignment("right");
+        sheet.getRange(r, c, items.length + 1, 2).setVerticalAlignment("middle")
+            .setBorder(true, true, true, true, null, null, C.line, solid);
+        return sheet.getRange(r, c, items.length + 1, 2);
+    };
+    const types = table(3, t, ["Type", "Count"], FORMS, "Form");
+    const recs = table(3, t + 3, ["Recommendation", "Count"], RECOMMENDATIONS, "Recommendation");
+
+    // Charts under the little tables.
+    sheet.getCharts().forEach(chart => sheet.removeChart(chart));
+    sheet.insertChart(sheet.newChart().setChartType(Charts.ChartType.COLUMN).addRange(types).setNumHeaders(1)
+        .setPosition(top + 1, t, 0, 0)
+        .setOption("title", "Pieces by type").setOption("legend", { position: "none" })
+        .setOption("colors", ["#5B84C4"]).setOption("vAxis", { minValue: 0, format: "0" })
+        .setOption("width", 470).setOption("height", 260).build());
+    sheet.insertChart(sheet.newChart().setChartType(Charts.ChartType.PIE).addRange(recs).setNumHeaders(1)
+        .setPosition(top + 15, t, 0, 0)
+        .setOption("title", "My recommendations").setOption("pieHole", 0.45)
+        .setOption("colors", ["#8CC48B", "#E9D46A", "#BDBDBD", "#B9A3C9"])
+        .setOption("width", 470).setOption("height", 260).build());
+
+    sheet.setFrozenRows(H);
 }
 
-/** A Summary tab of counts, like the tracker Mollie made. */
-function stewardSummary_(ss) {
-    const sheet = ss.insertSheet("Summary");
-    const col = h => String.fromCharCode(64 + STEWARD_COLUMNS.indexOf(h) + 1);
-    const range = h => `Pieces!${col(h)}2:${col(h)}`;
-    const count = (h, value) => `=COUNTIF(${range(h)}, "${value}")`;
-    const rows = [
-        ["Pieces", `=COUNTA(${range("Number")})`],
-        ["Still to read", `=COUNTA(${range("Number")}) - COUNTA(${range("Recommendation")})`],
-        ["Recommended", `=COUNTA(${range("Recommendation")})`],
-        ["", ""],
-        ["Accept", count("Recommendation", "Accept")],
-        ["Accept with edits", count("Recommendation", "Accept with edits")],
-        ["Decline", count("Recommendation", "Decline")],
-        ["Another garden", count("Recommendation", "Another garden")],
-        ["Acceptance rate", `=IFERROR((B5 + B6) / B3, "")`],
-        ["", ""],
-        ["Poetry", count("Form", "Poetry")],
-        ["Fiction", count("Form", "Fiction")],
-        ["Nonfiction", count("Form", "Nonfiction")]
-    ];
-    sheet.getRange(1, 1, rows.length, 2).setValues(rows);
-    sheet.getRange(9, 2).setNumberFormat("0%");
-    sheet.getRange(1, 1, rows.length, 1).setFontWeight("bold");
-    sheet.setColumnWidth(1, 160);
+/** Received dates that came over as text ("12/21/2026 10:36:12") become real dates. */
+function fixReceivedDates_(sheet) {
+    const numbers = stewardNumbers_(sheet);
+    if (!numbers.length) return;
+    const range = sheet.getRange(STEWARD_HEADER_ROW + 1, stewardCols_(sheet)["Received"], numbers.length);
+    const values = range.getValues().map(([v]) => {
+        if (v instanceof Date || !v) return [v];
+        const d = new Date(v);
+        return [isNaN(d) ? v : d];
+    });
+    range.setValues(values);
 }
 
 /** The steward sheet's numbers, read once per run. */
@@ -1054,9 +1154,11 @@ function stewardNumbers_(sheet) {
     const cache = stewardNumbers_.cache = stewardNumbers_.cache || {};
     const key = sheet.getParent().getId();
     if (!cache[key]) {
-        const col = headerMap_(sheet)["Number"];
-        cache[key] = sheet.getLastRow() > 1
-            ? sheet.getRange(2, col, sheet.getLastRow() - 1).getValues().map(r => String(r[0]).trim()) : [];
+        const H = STEWARD_HEADER_ROW, last = sheet.getLastRow();
+        const list = last > H
+            ? sheet.getRange(H + 1, stewardCols_(sheet)["Number"], last - H).getValues().map(r => String(r[0]).trim()) : [];
+        while (list.length && !list[list.length - 1]) list.pop();
+        cache[key] = list;
     }
     return cache[key];
 }
@@ -1065,34 +1167,37 @@ function stewardNumbers_(sheet) {
 function addToStewardSheet_(sheet, values, garden) {
     const number = String(values["Number"] || "").trim();
     if (!number) return;
-    const cols = headerMap_(sheet);
+    const cols = stewardCols_(sheet);
     const numbers = stewardNumbers_(sheet);
     const at = numbers.indexOf(number);
     if (at >= 0) {
-        const cell = sheet.getRange(at + 2, cols["Garden"]);
+        const cell = sheet.getRange(STEWARD_HEADER_ROW + 1 + at, cols["Garden"]);
         if (String(cell.getValue()) !== garden) cell.setValue(garden);
         return;
     }
+    let received = values["Received"];
+    if (received && !(received instanceof Date) && !isNaN(new Date(received))) received = new Date(received);
     const row = new Array(STEWARD_COLUMNS.length).fill("");
     row[cols["Number"] - 1] = number;
     row[cols["Titles"] - 1] = values["Titles"];
     row[cols["Form"] - 1] = values["Form"] || "Poetry";
     row[cols["Garden"] - 1] = garden;
-    row[cols["Received"] - 1] = values["Received"];
+    row[cols["Received"] - 1] = received;
     if (values["File"]) row[cols["File"] - 1] = `=HYPERLINK("${values["File"]}", "Open")`;
-    sheet.appendRow(row);
+    sheet.getRange(STEWARD_HEADER_ROW + 1 + numbers.length, 1, 1, row.length).setValues([row]);
     numbers.push(number);
 }
 
 /** Takes a piece off a steward's sheet when it leaves their garden, unless they already recommended it. */
 function removeFromStewardSheet_(sheet, number, fromGarden) {
-    const cols = headerMap_(sheet);
+    const cols = stewardCols_(sheet);
     const numbers = stewardNumbers_(sheet);
     const at = numbers.indexOf(number);
     if (at < 0) return;
-    const row = sheet.getRange(at + 2, 1, 1, sheet.getLastColumn()).getValues()[0];
+    const r = STEWARD_HEADER_ROW + 1 + at;
+    const row = sheet.getRange(r, 1, 1, STEWARD_COLUMNS.length).getValues()[0];
     if (String(row[cols["Garden"] - 1]) !== fromGarden || String(row[cols["Recommendation"] - 1]).trim()) return;
-    sheet.deleteRow(at + 2);
+    sheet.deleteRow(r);
     numbers.splice(at, 1);
 }
 
@@ -1149,15 +1254,16 @@ function copyRecommendations_(byNumber, lastSync) {
     Object.keys(ids).forEach(email => {
         try { if (DriveApp.getFileById(ids[email]).getLastUpdated() < lastSync) return; } catch (err) { return; }
         const sheet = stewardSheet_(email);
-        if (sheet.getLastRow() < 2) return;
-        const who = sheet.getParent().getName().replace(/\s+[–-]\s+Steward Sheet\s*$/i, "").trim();
-        const cols = headerMap_(sheet);
-        const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues();
+        const count = stewardNumbers_(sheet).length;
+        if (!count) return;
+        const who = firstName_(sheet.getParent().getName().replace(/\s+[–-]\s+Steward Sheet\s*$/i, ""));
+        const cols = stewardCols_(sheet);
+        const rows = sheet.getRange(STEWARD_HEADER_ROW + 1, 1, count, STEWARD_COLUMNS.length).getValues();
         rows.forEach((row, i) => {
             const cell = h => cols[h] ? String(row[cols[h] - 1]).trim() : "";
             const number = cell("Number"), rec = cell("Recommendation"), notes = cell("Notes");
             if (!number) return;
-            if (rec && !row[cols["Date"] - 1]) sheet.getRange(i + 2, cols["Date"]).setValue(today);
+            if (rec && !row[cols["Date"] - 1]) sheet.getRange(STEWARD_HEADER_ROW + 1 + i, cols["Date"]).setValue(today);
             (lines[number] = lines[number] || {})[who] = rec ? `${who}: ${rec}${notes ? `. Note: ${notes}` : ""}` : "";
         });
     });

@@ -60,12 +60,24 @@ function newestFirst(a, b) {
     return b.date.localeCompare(a.date) || b.no - a.no;
 }
 
-// Home page: the most recent poems.
+// Home page and Garden: the most recent pieces.
+// data-count says how many; data-one-per-author shows only each writer's newest piece.
 document.querySelectorAll('[data-list="latest"]').forEach(list => {
     const count = Number(list.dataset.count || 3);
     // Each card opens on a strip of Susan McChesney's pressed flowers
-    const strips = ["mcchesney-waves.webp", "mcchesney-gold.webp", "mcchesney-blowing.webp", "mcchesney-free-spirit.webp", "mcchesney-coming-home.webp"];
-    list.innerHTML = [...LIVE].sort(newestFirst).slice(0, count)
+    const strips = ["mcchesney-waves.webp", "mcchesney-gold.webp", "mcchesney-blowing.webp", "mcchesney-free-spirit.webp", "mcchesney-coming-home.webp",
+                    "mcchesney-sky-petals.webp", "mcchesney-river-blue.webp", "mcchesney-craggy-cliffs.webp", "mcchesney-purple-cliffs.webp", "mcchesney-exuberance.webp"];
+    let pieces = [...LIVE].sort(newestFirst);
+    if ("onePerAuthor" in list.dataset) {
+        const seen = new Set();
+        pieces = pieces.filter(p => {
+            const who = p.author.trim().toLowerCase();
+            if (seen.has(who)) return false;
+            seen.add(who);
+            return true;
+        });
+    }
+    list.innerHTML = pieces.slice(0, count)
         .map((poem, i) => labelHTML(poem, strips[i % strips.length])).join("");
 });
 

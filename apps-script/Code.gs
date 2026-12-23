@@ -38,6 +38,30 @@ const PUBLISH_COLUMNS    = ["Submission no.", "Title", "Writer", "Form", "Discip
 const DECISION_COLUMNS = ["Number", "Titles", "Form", "Received", "File", "Decision", "Edits left?", "Notes", "Stewards", "Bio"];
 const DECISIONS        = ["Accept", "Decline"];
 
+// Each garden's colors on the website (light, ink), used to tint its Decisions sheet.
+const GARDEN_COLORS = {
+    agriculture: ["#efe3c4", "#7a5c14"],
+    archaeology: ["#ecd8c8", "#8a4a2c"],
+    astrology: ["#e3ddf0", "#5b4a8a"],
+    astronomy: ["#d8dfef", "#34487a"],
+    biology: ["#d8eddf", "#2f6b45"],
+    botany: ["#dde8cd", "#456b2c"],
+    chemistry: ["#d3ebe7", "#1f6a63"],
+    compsci: ["#dde3ea", "#3d5266"],
+    ecology: ["#e1e8cb", "#55682a"],
+    entomology: ["#f3e6c0", "#86641a"],
+    geology: ["#e4ddd2", "#6a5640"],
+    marine: ["#d2e6ec", "#245f73"],
+    mathematics: ["#e0e7f3", "#3b5585"],
+    medicine: ["#f1dcdb", "#8a3a3a"],
+    neuroscience: ["#e7dbef", "#65428a"],
+    paleontology: ["#ede1c9", "#7d5a26"],
+    physics: ["#dcdff3", "#40488f"],
+    psychology: ["#f3dfd5", "#8d4b32"],
+    zoology: ["#e2e7cb", "#5c6626"],
+    uncatalogued: ["#ebe4da", "#6b5a4a"]
+};
+
 // Each Garden Steward's own sheet ("Mollie – Steward Sheet"): every piece in the gardens they steward.
 const STEWARD_SHEETS_NAME = "Steward Sheets";   // a folder inside Gardens
 const STEWARD_COLUMNS = ["Number", "Titles", "Form", "Garden", "Received", "File", "Recommendation", "Suggested garden", "Date", "Notes"];
@@ -80,6 +104,7 @@ function setup() {
     fileAllSubmissions_(submissions);
     PropertiesService.getScriptProperties().deleteProperty("STEWARDS_REFRESHED");   // make Steward sheets now
     syncDecisions();
+    Object.keys(DISCIPLINES).forEach(garden => formatDecisionsSheet_(decisionsSheet_(garden)));
     setUpDecisionsTrigger_();
     setUpPublishTab_(submissions.getParent());
     fileDraftsToGardens_(submissions.getParent());
@@ -839,38 +864,72 @@ function decisionsSheet_(discipline) {
     return cache[name] = sheet;
 }
 
+/** Colors and tidies a Decisions sheet in its garden's colors. Safe to run again. */
 function formatDecisionsSheet_(sheet) {
-    styleHeader_(sheet, sheet.getLastColumn());
+    const garden = sheet.getParent().getName().replace(/\s+Decisions\s*$/, "");
+    const [bed, ink] = GARDEN_COLORS[DISCIPLINES[garden]] || GARDEN_COLORS.uncatalogued;
+    const width = sheet.getLastColumn();
     const rows = Math.max(sheet.getMaxRows() - 1, 1);
     const cols = headerMap_(sheet);
+
+    // The whole sheet: one font, no gridlines, a tab in the garden's color.
+    sheet.getRange(1, 1, sheet.getMaxRows(), width).setFontFamily("Roboto").setVerticalAlignment("middle");
+    sheet.setHiddenGridlines(true);
+    sheet.setTabColor(ink);
+
+    // Header in the garden's ink, rows banded in its light color.
+    sheet.getBandings().forEach(b => b.remove());
+    sheet.getRange(2, 1, rows, width).setBackground(null);
+    sheet.getRange(1, 1, rows + 1, width).applyRowBanding()
+        .setHeaderRowColor(ink).setFirstRowColor("#FFFFFF").setSecondRowColor(mixHex_(bed, "#FFFFFF", 0.5));
+    sheet.getRange(1, 1, 1, width).setBackground(ink).setFontColor("#FFFFFF").setFontWeight("bold").setFontSize(11);
+    sheet.setRowHeight(1, 36);
+    sheet.setFrozenRows(1);
+    sheet.setFrozenColumns(Math.min(2, width));
+
     dropdown_(sheet.getRange(2, cols["Decision"], rows), DECISIONS);
     dropdown_(sheet.getRange(2, cols["Edits left?"], rows), ["Yes", "No"]);
     sheet.getRange(2, cols["Received"], rows).setNumberFormat("mmm d, yyyy");
+    sheet.getRange(2, cols["Number"], rows).setFontWeight("bold").setFontColor(ink);
     [["Number", 90], ["Titles", 260], ["Form", 90], ["Received", 110], ["File", 80],
-     ["Decision", 100], ["Edits left?", 90], ["Notes", 280], ["Stewards", 280], ["Bio", 320]]
+     ["Decision", 110], ["Edits left?", 95], ["Notes", 280], ["Stewards", 280], ["Bio", 320]]
         .forEach(([h, w]) => { if (cols[h]) sheet.setColumnWidth(cols[h], w); });
     sheet.getRange(2, cols["Titles"], rows).setWrap(true);
     sheet.getRange(2, cols["Notes"], rows).setWrap(true);
-    if (cols["Stewards"]) {
-        sheet.getRange(2, cols["Stewards"], rows).setWrap(true);
-        sheet.getRange(1, cols["Stewards"]).setNote(
-            "Filled in automatically: each Garden Steward's recommendation from their Steward Sheet.");
-    }
-    if (cols["Bio"]) {
-        sheet.getRange(2, cols["Bio"], rows).setWrap(true);
-        sheet.getRange(1, cols["Bio"]).setNote(
-            "The writer's bio, as it would appear with their piece. Please check its spelling and grammar, and that " +
-            "it's written in the third person (\"Jane Doe is a poet...\", not \"I am a poet...\"). Put any fixes in Notes.");
-    }
     sheet.getRange(1, cols["Decision"]).setNote(
         "Choose Accept or Decline for each piece. If you left typo fixes or suggestions as comments " +
         "in the file, choose Yes under Edits left?. Tessa is notified automatically.");
     sheet.getRange(1, cols["Notes"]).setNote(
         "Anything Tessa should know, like which poems you'd take when a writer sent several: \"Accept #2, not #3.\"");
-    const decisionRange = sheet.getRange(2, cols["Decision"], rows);
+    if (cols["Stewards"]) {
+        sheet.getRange(2, cols["Stewards"], rows).setWrap(true).setFontStyle("italic").setFontColor(ink);
+        sheet.getRange(1, cols["Stewards"]).setNote(
+            "Filled in automatically: each Garden Steward's recommendation from their Steward Sheet.");
+    }
+    if (cols["Bio"]) {
+        sheet.getRange(2, cols["Bio"], rows).setWrap(true).setFontColor("#4A4F55");
+        sheet.getRange(1, cols["Bio"]).setNote(
+            "The writer's bio, as it would appear with their piece. Please check its spelling and grammar, and that " +
+            "it's written in the third person (\"Jane Doe is a poet...\", not \"I am a poet...\"). Put any fixes in Notes.");
+    }
+
+    // Decisions and edits stand out at a glance.
+    const decision = sheet.getRange(2, cols["Decision"], rows), edits = sheet.getRange(2, cols["Edits left?"], rows);
+    const rule = (range, text, color, bold) => {
+        const r = SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(text).setBackground(color).setRanges([range]);
+        if (bold) r.setBold(true);
+        return r.build();
+    };
     sheet.setConditionalFormatRules([
-        SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo("Accept").setBackground("#D9EAD3").setRanges([decisionRange]).build(),
-        SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo("Decline").setBackground("#EEEEEE").setRanges([decisionRange]).build()]);
+        rule(decision, "Accept", "#CFE8CF", true), rule(decision, "Decline", "#E4E4E4", false),
+        rule(edits, "Yes", "#F2E27A", false), rule(edits, "No", "#EEF3EA", false)]);
+}
+
+/** Blends two hex colors: t = 0 gives a, t = 1 gives b. */
+function mixHex_(a, b, t) {
+    const n = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    const [x, y] = [n(a), n(b)];
+    return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("");
 }
 
 /** Adds a submission to its garden's Decisions sheet if it isn't there yet. Returns true if it added it. */

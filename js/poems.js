@@ -74,5 +74,6 @@ const POEMS = [
     { no: 36, title: "Hospice", author: "Chike Nzerue", discipline: "medicine", date: "2026-12-22", file: "hospice.html" },
     { no: 37, title: "Urology Waiting Room", author: "Chike Nzerue", discipline: "medicine", date: "2026-12-22", file: "urology-waiting-room.html" },
     { no: 38, title: "Pulse Check", author: "Chike Nzerue", discipline: "medicine", date: "2026-12-22", file: "pulse-check.html" },
-    { no: 39, title: "Soon After Sunset", author: "Pamela Hobart Carter", discipline: "zoology", date: "2026-12-22", file: "soon-after-sunset.html" }
+    { no: 39, title: "Soon After Sunset", author: "Pamela Hobart Carter", discipline: "zoology", date: "2026-12-22", file: "soon-after-sunset.html" },
+    { no: 40, title: "Through a City Window", author: "Pamela Hobart Carter", discipline: "physics", date: "2026-12-22", file: "through-a-city-window.html" }
 ];

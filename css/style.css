@@ -647,6 +647,7 @@ main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
 
 /* ---------- Poem page (also used by Field Notes) ---------- */
 .poem-page { max-width: 46rem; }
+.poem-page.wide-poem { max-width: 64rem; }   /* poems whose lines run long or are deeply indented */
 .poem-page .back { font-size: 0.9rem; }
 
 .poem-page h1 {

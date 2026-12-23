@@ -79,7 +79,7 @@ const POEMS = [
     { no: 41, title: "I Talk to Trees", author: "Pamela Hobart Carter", discipline: "botany", date: "2026-12-22", file: "i-talk-to-trees.html" },
     { no: 42, title: "Aura as Abecedarian", author: "Pamela Hobart Carter", discipline: "neuroscience", date: "2026-12-22", file: "aura-as-acebecerian.html" },
     { no: 43, title: "Divining", author: "Don Heneghan", discipline: "geology", date: "2026-12-22", file: "divining.html" },
-    { no: 44, title: "the cloudy mother", author: "Rebekah Wolman", discipline: "chemistry", date: "2026-12-22", file: "the-cloudy-mother.html" },
-    { no: 45, title: "Centrifugal, mineral", author: "Rebekah Wolman", discipline: "geology", date: "2026-12-22", file: "centrifugal-mineral.html" },
+    { no: 44, title: "the cloudy mother, the matter", author: "Rebekah Wolman", discipline: "chemistry", date: "2026-12-22", file: "the-cloudy-mother.html" },
+    { no: 45, title: "centrifugal, mineral", author: "Rebekah Wolman", discipline: "geology", date: "2026-12-22", file: "centrifugal-mineral.html" },
     { no: 46, title: "Theories of Form and Function", author: "Rebekah Wolman", discipline: "biology", date: "2026-12-22", file: "theories-of-form-and-function.html" }
 ];

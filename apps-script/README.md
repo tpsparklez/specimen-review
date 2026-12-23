@@ -90,15 +90,18 @@ Decisions sheet, and everyone else the garden or its Inbox is shared with as a s
 Within an hour of being shared on a garden, each steward gets their own sheet in **Gardens/Steward Sheets**,
 named after them (**Mollie – Steward Sheet**) and shared with just them. One sheet covers every garden they
 steward. It lists each piece being read there (number, titles, form, garden, received date, a link to the
-file), and they choose a **Recommendation**: Accept, Accept with edits, Decline or Another garden, with
-**Notes**. The Date fills itself in. Above the table sits their tracker: count cards (pieces, pending
+file), and they choose a **Recommendation**: Accept, Accept with edits, Decline or Another garden, a
+**Suggested garden** (for Uncatalogued pieces, or with Another garden), and **Notes**. The Date fills itself in. Above the table sits their tracker: count cards (pieces, pending
 review, recommended to accept, acceptance rate), a bar showing how many they've reviewed, small Type and
 Recommendation tables, and a chart of each. Sheets made before this layout update themselves, keeping
 everything already filled in.
 
 Every 10 minutes the script copies each recommendation into the **Stewards** column of that garden's
-Decisions sheet ("Mollie: Accept with edits. Note: one typo in line 4"), so the editors see it next to the
-piece. Running **setup** makes any missing Steward sheets straight away.
+Decisions sheet ("Mollie: Accept with edits. Note: one typo in line 4", or "Mollie: Another garden, suggests
+Botany"), so the editors see it next to the piece.
+
+The Decisions sheets also show each writer's **Bio**, so editors can check its spelling and grammar and that
+it's in the third person, and put any fixes in Notes. Running **setup** makes any missing Steward sheets straight away.
 
 **Everyone a garden is shared with gets an email when new work arrives there:** a new submission in their
 garden, or a piece you move into it by changing its Discipline. The email gives the number, the titles and

@@ -35,12 +35,12 @@ const PUBLISH_COLUMNS    = ["Submission no.", "Title", "Writer", "Form", "Discip
                             "Draft", "Publish date", "Publish", "Status", "Page"];
 
 // Each garden's Decisions sheet: what its Garden Editor sees and fills in.
-const DECISION_COLUMNS = ["Number", "Titles", "Form", "Received", "File", "Decision", "Edits left?", "Notes", "Stewards"];
+const DECISION_COLUMNS = ["Number", "Titles", "Form", "Received", "File", "Decision", "Edits left?", "Notes", "Stewards", "Bio"];
 const DECISIONS        = ["Accept", "Decline"];
 
 // Each Garden Steward's own sheet ("Mollie – Steward Sheet"): every piece in the gardens they steward.
 const STEWARD_SHEETS_NAME = "Steward Sheets";   // a folder inside Gardens
-const STEWARD_COLUMNS = ["Number", "Titles", "Form", "Garden", "Received", "File", "Recommendation", "Date", "Notes"];
+const STEWARD_COLUMNS = ["Number", "Titles", "Form", "Garden", "Received", "File", "Recommendation", "Suggested garden", "Date", "Notes"];
 const RECOMMENDATIONS = ["Accept", "Accept with edits", "Decline", "Another garden"];
 const STEWARD_HEADER_ROW = 7;   // the table's header row; the tracker's counts and charts sit above and beside it
 const STEWARD_COLORS = { header: "#9B4F72", navy: "#2F4B7C", card: "#F3F6FB", line: "#D6DEEB", band: "#F7F8FC" };
@@ -847,7 +847,7 @@ function formatDecisionsSheet_(sheet) {
     dropdown_(sheet.getRange(2, cols["Edits left?"], rows), ["Yes", "No"]);
     sheet.getRange(2, cols["Received"], rows).setNumberFormat("mmm d, yyyy");
     [["Number", 90], ["Titles", 260], ["Form", 90], ["Received", 110], ["File", 80],
-     ["Decision", 100], ["Edits left?", 90], ["Notes", 280], ["Stewards", 280]]
+     ["Decision", 100], ["Edits left?", 90], ["Notes", 280], ["Stewards", 280], ["Bio", 320]]
         .forEach(([h, w]) => { if (cols[h]) sheet.setColumnWidth(cols[h], w); });
     sheet.getRange(2, cols["Titles"], rows).setWrap(true);
     sheet.getRange(2, cols["Notes"], rows).setWrap(true);
@@ -855,6 +855,12 @@ function formatDecisionsSheet_(sheet) {
         sheet.getRange(2, cols["Stewards"], rows).setWrap(true);
         sheet.getRange(1, cols["Stewards"]).setNote(
             "Filled in automatically: each Garden Steward's recommendation from their Steward Sheet.");
+    }
+    if (cols["Bio"]) {
+        sheet.getRange(2, cols["Bio"], rows).setWrap(true);
+        sheet.getRange(1, cols["Bio"]).setNote(
+            "The writer's bio, as it would appear with their piece. Please check its spelling and grammar, and that " +
+            "it's written in the third person (\"Jane Doe is a poet...\", not \"I am a poet...\"). Put any fixes in Notes.");
     }
     sheet.getRange(1, cols["Decision"]).setNote(
         "Choose Accept or Decline for each piece. If you left typo fixes or suggestions as comments " +
@@ -882,7 +888,28 @@ function addToDecisions_(values) {
     sheet.getRange(row, cols["Form"]).setValue(values["Form"] || "Poetry");
     sheet.getRange(row, cols["Received"]).setValue(values["Received"]);
     if (values["File"]) sheet.getRange(row, cols["File"]).setFormula(`=HYPERLINK("${values["File"]}", "Open")`);
+    if (cols["Bio"] && values["Bio"]) sheet.getRange(row, cols["Bio"]).setValue(values["Bio"]);
     return true;
+}
+
+/** Once: fills the Bio column for pieces listed before the Decisions sheets had one. */
+function fillDecisionBios_(byNumber) {
+    const props = PropertiesService.getScriptProperties();
+    if (props.getProperty("BIOS_FILLED")) return;
+    Object.keys(DISCIPLINES).forEach(garden => {
+        const sheet = decisionsSheet_(garden);
+        const cols = headerMap_(sheet);
+        if (!cols["Bio"] || sheet.getLastRow() < 2) return;
+        const count = sheet.getLastRow() - 1;
+        const numbers = sheet.getRange(2, cols["Number"], count).getValues();
+        const range = sheet.getRange(2, cols["Bio"], count);
+        const bios = range.getValues().map(([bio], i) => {
+            const sub = byNumber[String(numbers[i][0]).trim()];
+            return [bio || (sub ? sub.values["Bio"] || "" : "")];
+        });
+        range.setValues(bios);
+    });
+    props.setProperty("BIOS_FILLED", "yes");
 }
 
 /**
@@ -996,12 +1023,20 @@ function stewardSheet_(email) {
         props.setProperty("STEWARD_SHEETS", JSON.stringify(latest));
     }
     const sheet = ss.getSheetByName("Pieces") || ss.getSheets()[0];
+    let rebuild = false;
     if (String(sheet.getRange(1, 1).getValue()) === "Number") {   // made before the tracker layout: move the table down
         sheet.insertRowsBefore(1, STEWARD_HEADER_ROW - 1);
-        buildStewardTracker_(sheet);
         const oldSummary = ss.getSheetByName("Summary");
         if (oldSummary) ss.deleteSheet(oldSummary);
+        rebuild = true;
     }
+    const have = stewardCols_(sheet);
+    if (!have["Suggested garden"] && have["Recommendation"]) {   // made before stewards could suggest a garden
+        sheet.insertColumnAfter(have["Recommendation"]);
+        sheet.getRange(STEWARD_HEADER_ROW, have["Recommendation"] + 1).setValue("Suggested garden");
+        rebuild = true;
+    }
+    if (rebuild) buildStewardTracker_(sheet);
     return cache[email] = sheet;
 }
 
@@ -1041,6 +1076,8 @@ function buildStewardTracker_(sheet) {
 
     const head = sheet.getRange(1, 1, H - 1, sheet.getMaxColumns());
     head.breakApart(); head.clear(); head.clearDataValidations();
+    const beside = sheet.getRange(H, width + 1, 1, sheet.getMaxColumns() - width);
+    beside.clear(); beside.clearDataValidations();
     sheet.getRange(1, 1, sheet.getMaxRows(), sheet.getMaxColumns()).setFontFamily("Roboto");
     sheet.setHiddenGridlines(true);
     [48, 8, 28, 50, 24, 20, 36].forEach((h, i) => sheet.setRowHeight(i + 1, h));
@@ -1083,18 +1120,23 @@ function buildStewardTracker_(sheet) {
     sheet.getRange(H, 1, 1, width).setFontColor("#FFFFFF").setFontWeight("bold").setVerticalAlignment("middle");
     sheet.getRange(top, 1, rows - 1, width).setVerticalAlignment("middle");
     dropdown_(sheet.getRange(top, cols["Recommendation"], rows - 1), RECOMMENDATIONS);
+    dropdown_(sheet.getRange(top, cols["Suggested garden"], rows - 1),
+              Object.keys(DISCIPLINES).filter(g => g !== "Uncatalogued"));
     sheet.getRange(top, cols["Received"], rows - 1).setNumberFormat("mmm d, yyyy");
     sheet.getRange(top, cols["Date"], rows - 1).setNumberFormat("mmm d, yyyy");
     sheet.getRange(top, cols["Titles"], rows - 1).setWrap(true);
     sheet.getRange(top, cols["Notes"], rows - 1).setWrap(true);
     [["Number", 90], ["Titles", 260], ["Form", 90], ["Garden", 120], ["Received", 110], ["File", 70],
-     ["Recommendation", 150], ["Date", 100], ["Notes", 300]].forEach(([h, w]) => sheet.setColumnWidth(cols[h], w));
+     ["Recommendation", 150], ["Suggested garden", 150], ["Date", 100], ["Notes", 300]]
+        .forEach(([h, w]) => sheet.setColumnWidth(cols[h], w));
     sheet.getRange(H, cols["Recommendation"]).setNote(
         "After reading a piece (and leaving any comments in the file), choose your recommendation. " +
         "It goes to the garden's editors automatically, and the Date fills itself in.");
+    sheet.getRange(H, cols["Suggested garden"]).setNote(
+        "For Uncatalogued pieces, or when you choose Another garden: pick the garden it belongs in. " +
+        "The editors see your suggestion with your recommendation.");
     sheet.getRange(H, cols["Notes"]).setNote(
-        "Anything the editors should know, like which poems you'd take when a writer sent several, " +
-        "or which garden suits a piece better.");
+        "Anything the editors should know, like which poems you'd take when a writer sent several.");
     const rec = sheet.getRange(top, cols["Recommendation"], rows - 1);
     const rule = (text, color) => SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(text)
         .setBackground(color).setRanges([rec]).build();
@@ -1262,9 +1304,11 @@ function copyRecommendations_(byNumber, lastSync) {
         rows.forEach((row, i) => {
             const cell = h => cols[h] ? String(row[cols[h] - 1]).trim() : "";
             const number = cell("Number"), rec = cell("Recommendation"), notes = cell("Notes");
+            const suggested = cell("Suggested garden");
             if (!number) return;
             if (rec && !row[cols["Date"] - 1]) sheet.getRange(STEWARD_HEADER_ROW + 1 + i, cols["Date"]).setValue(today);
-            (lines[number] = lines[number] || {})[who] = rec ? `${who}: ${rec}${notes ? `. Note: ${notes}` : ""}` : "";
+            const said = [rec, suggested ? `suggests ${suggested}` : ""].filter(Boolean).join(", ");
+            (lines[number] = lines[number] || {})[who] = said ? `${who}: ${said}${notes ? `. Note: ${notes}` : ""}` : "";
         });
     });
 
@@ -1437,6 +1481,7 @@ function syncDecisions() {
 
     // Garden Stewards: their own sheets, and their recommendations in the Decisions sheets.
     try { syncStewards_(byNumber, placed, lastSync); } catch (err) { console.error(err); }
+    try { fillDecisionBios_(byNumber); } catch (err) { console.error(err); }
 
     Object.keys(arrived).forEach(garden => {
         try { notifyGardeners_(garden, arrived[garden]); } catch (err) { console.error(err); }

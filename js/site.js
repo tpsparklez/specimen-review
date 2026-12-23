@@ -73,10 +73,11 @@ document.querySelectorAll('[data-list="latest"]').forEach(list => {
 // Keep this in step with the masthead on about.html.
 const GARDENERS = {
     astronomy:    { editors: ["Eric Paul Shaffer"] },
+    biology:      { editors: ["Alyssa Wang"] },
     botany:       { editors: ["Marelin Bermeo"] },
     ecology:      { editors: ["Eric Paul Shaffer"] },
     marine:       { editors: ["Patricia Pedraza-Nafziger"] },
-    medicine:     { editors: ["Monica Sharma", "Alyssa Wang"], stewards: ["Mollie Sternberg"] },
+    medicine:     { editors: ["Monica Sharma"], stewards: ["Mollie Sternberg"] },
     physics:      { editors: ["Eric Paul Shaffer"] },
     psychology:   { editors: ["Patricia Pedraza-Nafziger"] },
     uncatalogued: { stewards: ["Eric Paul Shaffer", "Mollie Sternberg"] }

@@ -81,5 +81,6 @@ const POEMS = [
     { no: 43, title: "Divining", author: "Don Heneghan", discipline: "geology", date: "2026-12-22", file: "divining.html" },
     { no: 44, title: "the cloudy mother, the matter", author: "Rebekah Wolman", discipline: "chemistry", date: "2026-12-22", file: "the-cloudy-mother.html" },
     { no: 45, title: "centrifugal, mineral", author: "Rebekah Wolman", discipline: "geology", date: "2026-12-22", file: "centrifugal-mineral.html" },
-    { no: 46, title: "Theories of Form and Function", author: "Rebekah Wolman", discipline: "biology", date: "2026-12-22", file: "theories-of-form-and-function.html" }
+    { no: 46, title: "Theories of Form and Function", author: "Rebekah Wolman", discipline: "biology", date: "2026-12-22", file: "theories-of-form-and-function.html" },
+    { no: 47, title: "The Heart Tilts", author: "Donal Byrne", discipline: "astronomy", date: "2026-12-23", file: "the-heart-tilts.html" }
 ];

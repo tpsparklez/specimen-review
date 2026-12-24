@@ -51,7 +51,6 @@ const POEMS = [
     { no: 13, title: "The Outline of a Man as a Small Tree", author: "Stephen Barile", discipline: "ecology", date: "2026-12-14", file: "the-outline-of-a-man-as-a-small-tree.html" },
     { no: 14, title: "Seed to Seed", author: "Sarthak Dassarma", discipline: "mathematics", date: "2026-12-20", file: "seed-to-seed.html" },
     { no: 15, title: "Letting Something Break", author: "Philip Gaber", discipline: "psychology", date: "2026-12-20", file: "letting-something-break.html" },
-    { no: 16, title: "Tide Table", author: "Lauren Kelley", discipline: "medicine", date: "2026-12-20", file: "tide-table.html", form: "nonfiction" },
     { no: 17, title: "Just a Beginning", author: "Louis Faber", discipline: "astronomy", date: "2026-12-20", file: "just-a-beginning.html" },
     { no: 18, title: "Tock Tick", author: "Louis Faber", discipline: "physics", date: "2026-12-20", file: "tock-tick.html" },
     { no: 19, title: "At the Border", author: "Louis Faber", discipline: "astronomy", date: "2026-12-20", file: "at-the-border.html" },

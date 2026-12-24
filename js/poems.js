@@ -84,5 +84,6 @@ const POEMS = [
     { no: 46, title: "Theories of Form and Function", author: "Rebekah Wolman", discipline: "biology", date: "2026-12-22", file: "theories-of-form-and-function.html" },
     { no: 47, title: "The Heart Tilts", author: "Donal Byrne", discipline: "astronomy", date: "2026-12-23", file: "the-heart-tilts.html" },
     { no: 48, title: "Coastal Marine, Point Reyes", author: "Jennifer Litt", discipline: "ecology", date: "2026-12-23", file: "coastal-marine-point-reyes.html" },
-    { no: 49, title: "Appreciation for Neuroscience", author: "Carla Schwartz", discipline: "neuroscience", date: "2026-12-23", file: "appreciation-for-neuroscience.html" }
+    { no: 49, title: "Appreciation for Neuroscience", author: "Carla Schwartz", discipline: "neuroscience", date: "2026-12-23", file: "appreciation-for-neuroscience.html" },
+    { no: 50, title: "Brumation in the Gloaming", author: "Paul Brooke", discipline: "zoology", date: "2026-12-23", file: "brumation-in-the-gloaming.html" }
 ];

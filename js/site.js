@@ -87,6 +87,7 @@ const GARDENERS = {
     astronomy:    { editors: ["Eric Paul Shaffer"] },
     biology:      { editors: ["Alyssa Wang"] },
     botany:       { editors: ["Marelin Bermeo"] },
+    compsci:      { editors: ["Eckart Schneider"] },
     ecology:      { editors: ["Eric Paul Shaffer"] },
     marine:       { editors: ["Patricia Pedraza-Nafziger"] },
     medicine:     { editors: ["Monica Sharma"], stewards: ["Mollie Sternberg"] },

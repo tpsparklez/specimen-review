@@ -407,6 +407,8 @@ body:has(.home-signup) .site-footer a { color: #f6f4ec; }
 .button:hover { background: var(--moss); border-color: var(--moss); color: var(--paper); }
 .button[disabled] { opacity: 0.6; cursor: progress; }
 
+.home-proof { margin: -0.4rem 0 1.4rem; font-size: 0.95rem; color: var(--faded); max-width: 34rem; }
+.home-proof a { color: inherit; text-decoration-color: var(--rule); text-underline-offset: 0.18em; }
 .latest { margin-top: 3.5rem; }
 .latest h2 { margin-top: 0; }
 

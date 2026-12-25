@@ -80,14 +80,17 @@ em { font-style: italic; }
 }
 
 /* ---------- Header and navigation ---------- */
+/* Header: a close crop of one of Susan McChesney's pressed-flower pieces, with paper tabs on top */
 .site-header {
+    --header-art: url("../images/art/mcchesney-sky-petals.webp");
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 0.75rem 2rem;
-    padding: 1.5rem clamp(1.25rem, 5vw, 4rem);
+    padding: 1.4rem clamp(1.25rem, 5vw, 4rem);
     border-bottom: 1px solid var(--rule);
+    background: var(--header-art) center 42% / cover no-repeat;
 }
 
 .wordmark {
@@ -95,6 +98,9 @@ em { font-style: italic; }
     font-size: 1.45rem;
     color: var(--ink);
     text-decoration: none;
+    background: #fff;
+    padding: 0.3rem 0.85rem 0.35rem;
+    box-shadow: 0 1px 3px rgba(30, 25, 15, 0.25);
 }
 .wordmark:hover { color: var(--moss); }
 
@@ -104,22 +110,26 @@ em { font-style: italic; }
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.6rem;
+    gap: 0.5rem 0.8rem;
 }
 .site-nav a {
+    display: inline-block;
     color: var(--ink);
     text-decoration: none;
-    padding-bottom: 2px;
+    background: #fff;
+    padding: 0.25rem 0.75rem;
+    box-shadow: 0 1px 3px rgba(30, 25, 15, 0.25);
 }
 .site-nav a:hover { color: var(--moss); }
+.header-credit { font-size: 0.75rem; opacity: 0.8; }
 .site-nav a[aria-current="page"] {
     text-decoration: underline wavy var(--moss);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.35em;
 }
 .site-nav .nav-submit {
-    border: 1px solid var(--ink);
-    padding: 0.15rem 0.7rem;
+    outline: 1px solid var(--ink);
+    outline-offset: -4px;
 }
 .site-nav .nav-submit:hover { background: var(--ink); color: var(--paper); }
 .site-nav .nav-submit[aria-current="page"] { background: var(--ink); color: var(--paper); text-decoration: none; }
@@ -1257,7 +1267,7 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
 @media (max-width: 520px) {
     body { font-size: 1rem; }
     .site-header { padding-top: 1.1rem; padding-bottom: 1.1rem; }
-    .site-nav ul { gap: 0.25rem 1.1rem; }
+    .site-nav ul { gap: 0.5rem 0.6rem; }
     .poem-text { --poem-max: 0.95rem; }
     .masthead-card { padding: 1.1rem 1.1rem 1rem; }
     .masthead-list { grid-template-columns: 1fr; gap: 0; }
@@ -1300,7 +1310,7 @@ body:has(.bed-hero[data-bed="uncatalogued"]), body[data-bed="uncatalogued"] { --
 
 /* The page below the band is a pale wash of the same color */
 body:has(.bed-hero), body[data-bed] { --bed-wash: color-mix(in srgb, var(--bed) 38%, #fdfcf8); background-color: var(--bed-wash); }
-body:has(.bed-hero) .site-header { background: var(--bed); border-bottom-color: transparent; }
+body:has(.bed-hero) .site-header { border-bottom-color: transparent; }
 body:has(.bed-hero) .site-footer { border-top-color: color-mix(in srgb, var(--bed-ink) 30%, transparent); }
 
 .bed-hero {

@@ -507,5 +507,13 @@ document.querySelectorAll('[data-feature-toggle]').forEach(function (button) {
     input.addEventListener('input', run);
 })();
 
+// Footer: credit for the pressed-flower art in the header
+document.querySelectorAll(".site-footer").forEach(footer => {
+    const credit = document.createElement("p");
+    credit.className = "header-credit";
+    credit.innerHTML = 'Header art: Susan McChesney, <em>Sky Petals</em>, pressed flowers.';
+    footer.appendChild(credit);
+});
+
 // Footer: keep the copyright range current (2025 to this year)
 document.querySelectorAll("[data-year]").forEach(el => { el.textContent = new Date().getFullYear(); });

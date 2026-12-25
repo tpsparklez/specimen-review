@@ -454,8 +454,38 @@ body:has(.home-signup) .site-footer a { color: #f6f4ec; }
     100% { transform: translate(14px, 560px) rotate(320deg); opacity: 0; }
 }
 
+/* Sketched math and molecules drift down with the leaves: x, y, z, + − × ÷, dopamine, caffeine, serotonin */
+.glyph { width: 30px; height: auto; filter: drop-shadow(0 0 1.5px #fdfcf8) drop-shadow(0 0 1px #fdfcf8);
+         animation-name: drift; animation-timing-function: linear; animation-iteration-count: infinite; }
+.g-dopamine, .g-serotonin, .g-caffeine { stroke-width: 3; }
+.g-x        { top: 20%; left: 14%; color: #3d6b4a; animation-duration: 22s; animation-delay: 3s; }
+.g-plus     { top: 24%; left: 78%; color: #6b4a2e; animation-duration: 25s; animation-delay: 9s; width: 24px; }
+.g-dopamine { top: 16%; left: 60%; color: #6e5687; animation-duration: 30s; animation-delay: 15s; width: 92px; }
+.g-y        { top: 27%; left: 22%; color: #3d6b4a; animation-duration: 24s; animation-delay: 20s; }
+.g-divide   { top: 19%; left: 70%; color: #6b4a2e; animation-duration: 26s; animation-delay: 26s; width: 26px; }
+.g-caffeine { top: 22%; left: 6%;  color: #6e5687; animation-duration: 31s; animation-delay: 31s; width: 80px; }
+.g-minus    { top: 25%; left: 84%; color: #3d6b4a; animation-duration: 23s; animation-delay: 37s; width: 24px; }
+.g-z        { top: 18%; left: 28%; color: #6b4a2e; animation-duration: 25s; animation-delay: 42s; }
+.g-serotonin{ top: 21%; left: 62%; color: #6e5687; animation-duration: 32s; animation-delay: 47s; width: 96px; }
+.g-times    { top: 26%; left: 18%; color: #3d6b4a; animation-duration: 22s; animation-delay: 53s; width: 22px; }
+
+@keyframes drift {
+    0%   { transform: translate(0, 0) rotate(-8deg); opacity: 0; }
+    8%   { opacity: 0.85; }
+    50%  { transform: translate(-22px, 250px) rotate(14deg); }
+    85%  { opacity: 0.8; }
+    100% { transform: translate(12px, 540px) rotate(-10deg); opacity: 0; }
+}
+
+@media (max-width: 860px) {
+    .glyph { width: 16px; }
+    .g-plus, .g-divide, .g-minus, .g-times { width: 13px; }
+    .g-dopamine, .g-serotonin { width: 48px; }
+    .g-caffeine { width: 42px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .leaf { animation: none; opacity: 0; }
+    .leaf, .glyph { animation: none; opacity: 0; }
 }
 
 /* Garden: falling leaves start at the line under the header and pass behind the page content */

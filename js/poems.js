@@ -91,5 +91,6 @@ const POEMS = [
     { no: 54, title: "Bare-Throated Bell Bird", author: "JK Miller", discipline: "zoology", date: "2026-12-25", file: "bare-throated-bell-bird.html" },
     { no: 55, title: "To The Bear", author: "Jeri Lewis Edwards", discipline: "zoology", date: "2026-12-25", file: "to-the-bear.html" },
     { no: 56, title: "Black Witch Moth", author: "Jeri Lewis Edwards", discipline: "entomology", date: "2026-12-25", file: "black-witch-moth.html" },
-    { no: 57, title: "The Black Bear", author: "Jeri Lewis Edwards", discipline: "zoology", date: "2026-12-25", file: "the-black-bear.html" }
+    { no: 57, title: "The Black Bear", author: "Jeri Lewis Edwards", discipline: "zoology", date: "2026-12-25", file: "the-black-bear.html" },
+    { no: 58, title: "The Brown Pelican", author: "Jeri Lewis Edwards", discipline: "marine", date: "2026-12-25", file: "the-brown-pelican.html" }
 ];

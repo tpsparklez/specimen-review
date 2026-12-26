@@ -87,5 +87,6 @@ const POEMS = [
     { no: 50, title: "Brumation in the Gloaming", author: "Paul Brooke", discipline: "zoology", date: "2026-12-23", file: "brumation-in-the-gloaming.html" },
     { no: 51, title: "Darwin", author: "Lisa Alexander Baron", discipline: "biology", date: "2026-12-23", file: "darwin.html" },
     { no: 52, title: "Thaw", author: "Kris Spencer", discipline: "ecology", date: "2026-12-23", file: "thaw.html" },
-    { no: 53, title: "Transfiguration", author: "JK Miller", discipline: "entomology", date: "2026-12-25", file: "transfiguration.html" }
+    { no: 53, title: "Transfiguration", author: "JK Miller", discipline: "entomology", date: "2026-12-25", file: "transfiguration.html" },
+    { no: 54, title: "Bare-Throated Bell Bird", author: "JK Miller", discipline: "zoology", date: "2026-12-25", file: "bare-throated-bell-bird.html" }
 ];

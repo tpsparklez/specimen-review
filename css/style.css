@@ -723,6 +723,18 @@ main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
    2. If a line still has to wrap, the rest of it drops to the next line with a
       hanging indent, the print convention for "same line, continued". */
 .poem-page article { container-type: inline-size; }
+
+/* A picture that came with the poem sits to its right; on phones it moves above the poem */
+.poem-page.has-art { max-width: 64rem; }
+.poem-with-art { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+.poem-art { grid-column: 2; grid-row: 1; margin: 0.5rem 0 0; }
+.poem-with-art .poem-text { grid-column: 1; grid-row: 1; }
+.poem-art img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+@media (max-width: 700px) {
+    .poem-with-art { grid-template-columns: 1fr; }
+    .poem-art { grid-column: 1; grid-row: 1; max-width: 13rem; margin: 0 auto; }
+    .poem-with-art .poem-text { grid-row: 2; }
+}
 .poem-text.fit-lines {
     font-size: clamp(0.8rem, calc(100cqw / var(--longest-line) / 0.61), var(--poem-max));
 }

@@ -89,5 +89,6 @@ const POEMS = [
     { no: 52, title: "Thaw", author: "Kris Spencer", discipline: "ecology", date: "2026-12-23", file: "thaw.html" },
     { no: 53, title: "Transfiguration", author: "JK Miller", discipline: "entomology", date: "2026-12-25", file: "transfiguration.html" },
     { no: 54, title: "Bare-Throated Bell Bird", author: "JK Miller", discipline: "zoology", date: "2026-12-25", file: "bare-throated-bell-bird.html" },
-    { no: 55, title: "To The Bear", author: "Jeri Lewis Edwards", discipline: "zoology", date: "2026-12-25", file: "to-the-bear.html" }
+    { no: 55, title: "To The Bear", author: "Jeri Lewis Edwards", discipline: "zoology", date: "2026-12-25", file: "to-the-bear.html" },
+    { no: 56, title: "Black Witch Moth", author: "Jeri Lewis Edwards", discipline: "entomology", date: "2026-12-25", file: "black-witch-moth.html" }
 ];

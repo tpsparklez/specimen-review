@@ -93,5 +93,6 @@ const POEMS = [
     { no: 56, title: "Black Witch Moth", author: "Jeri Lewis Edwards", discipline: "entomology", date: "2026-12-25", file: "black-witch-moth.html" },
     { no: 57, title: "The Black Bear", author: "Jeri Lewis Edwards", discipline: "zoology", date: "2026-12-25", file: "the-black-bear.html" },
     { no: 58, title: "The Brown Pelican", author: "Jeri Lewis Edwards", discipline: "marine", date: "2026-12-25", file: "the-brown-pelican.html" },
-    { no: 59, title: "PRAISE", author: "Jeri Lewis Edwards", discipline: "zoology", date: "2026-12-25", file: "praise.html" }
+    { no: 59, title: "PRAISE", author: "Jeri Lewis Edwards", discipline: "zoology", date: "2026-12-25", file: "praise.html" },
+    { no: 60, title: "Flatworms", author: "Peter Bloch Garcia", discipline: "biology", date: "2026-12-26", file: "flatworms.html" }
 ];

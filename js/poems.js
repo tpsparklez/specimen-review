@@ -96,5 +96,6 @@ const POEMS = [
     { no: 59, title: "PRAISE", author: "Jeri Lewis Edwards", discipline: "zoology", date: "2026-12-25", file: "praise.html" },
     { no: 60, title: "Flatworms", author: "Peter Bloch Garcia", discipline: "biology", date: "2026-12-26", file: "flatworms.html" },
     { no: 61, title: "The Aquarium", author: "Peter Bloch Garcia", discipline: "marine", date: "2026-12-26", file: "the-aquarium.html" },
-    { no: 62, title: "Marbles", author: "Peter Bloch Garcia", discipline: "biology", date: "2026-12-26", file: "marbles.html" }
+    { no: 62, title: "Marbles", author: "Peter Bloch Garcia", discipline: "biology", date: "2026-12-26", file: "marbles.html" },
+    { no: 63, title: "Ode to a Black Widow", author: "Michael E. Santos", discipline: "zoology", date: "2026-12-27", file: "ode-to-a-black-widow.html" }
 ];

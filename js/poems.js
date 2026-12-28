@@ -101,5 +101,6 @@ const POEMS = [
     { no: 64, title: "Watching A Fire", author: "Preston Ham", discipline: "psychology", date: "2026-12-27", file: "watching-a-fire.html" },
     { no: 65, title: "The Dandelion Principle", author: "Preston Ham", discipline: "mathematics", date: "2026-12-27", file: "the-dandelion-principle.html" },
     { no: 66, title: "Resiliency Index on the Behavior Assessment System for Children", author: "Preston Ham", discipline: "psychology", date: "2026-12-27", file: "resiliency-index-on-the-behavior-assessment-system-for-child.html" },
-    { no: 67, title: "Autumn", author: "David Roger Normand", discipline: "ecology", date: "2026-12-27", file: "autumn.html" }
+    { no: 67, title: "Autumn", author: "David Roger Normand", discipline: "ecology", date: "2026-12-27", file: "autumn.html" },
+    { no: 68, title: "Mercury's Confession", author: "Hestia", discipline: "astronomy", date: "2026-12-27", file: "mercury-s-confession.html" }
 ];

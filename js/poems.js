@@ -99,6 +99,6 @@ const POEMS = [
     { no: 62, title: "Marbles", author: "Peter Bloch Garcia", discipline: "biology", date: "2026-12-26", file: "marbles.html" },
     { no: 63, title: "Ode to a Black Widow", author: "Michael E. Santos", discipline: "zoology", date: "2026-12-27", file: "ode-to-a-black-widow.html" },
     { no: 64, title: "Watching A Fire", author: "Preston Ham", discipline: "psychology", date: "2026-12-27", file: "watching-a-fire.html" },
-    { no: 65, title: "The Dandelion Principle", author: "Preston Ham", discipline: "psychology", date: "2026-12-27", file: "the-dandelion-principle.html" },
+    { no: 65, title: "The Dandelion Principle", author: "Preston Ham", discipline: "mathematics", date: "2026-12-27", file: "the-dandelion-principle.html" },
     { no: 66, title: "Resiliency Index on the Behavior Assessment System for Children", author: "Preston Ham", discipline: "psychology", date: "2026-12-27", file: "resiliency-index-on-the-behavior-assessment-system-for-child.html" }
 ];

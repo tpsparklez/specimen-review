@@ -735,6 +735,19 @@ main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
     .poem-art { grid-column: 1; grid-row: 1; max-width: 13rem; margin: 0 auto; }
     .poem-with-art .poem-text { grid-row: 2; }
 }
+/* A poem written in side-by-side columns, each read top to bottom (e.g. That Morning in the Orchard).
+   The columns always stay side by side; the type shrinks on narrow screens instead of stacking them. */
+.poem-columns {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 5), max-content);
+    justify-content: start;
+    column-gap: clamp(0.45rem, 4.5cqw, 3.25rem);
+    font-size: clamp(0.58rem, 2.85cqw, 1.0625rem);
+    line-height: 1.75;
+    overflow-x: auto;
+}
+.poem-col { margin: 0; white-space: pre-line; }
+
 .poem-text.fit-lines {
     font-size: clamp(0.8rem, calc(100cqw / var(--longest-line) / 0.61), var(--poem-max));
 }

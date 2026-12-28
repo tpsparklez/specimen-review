@@ -114,5 +114,6 @@ const POEMS = [
     { no: 77, title: "Guinea Pig", author: "Natalie Finander", discipline: "zoology", date: "2026-12-27", file: "guinea-pig.html" },
     { no: 78, title: "Life After the Eruption of E-15", author: "Claudine R. Moreau", discipline: "geology", date: "2026-12-27", file: "life-after-the-eruption-of-e-15.html" },
     { no: 79, title: "Siblings Pray to the Cyclomedusa", author: "Claudine R. Moreau", discipline: "medicine", date: "2026-12-27", file: "siblings-pray-to-the-cyclomedusa.html" },
-    { no: 80, title: "At Strokkur, Geysir at Rest", author: "Claudine R. Moreau", discipline: "geology", date: "2026-12-27", file: "at-strokkur-geysir-at-rest.html" }
+    { no: 80, title: "At Strokkur, Geysir at Rest", author: "Claudine R. Moreau", discipline: "geology", date: "2026-12-27", file: "at-strokkur-geysir-at-rest.html" },
+    { no: 81, title: "A Physicist in Green Cathedral Camp Jumonville", author: "Claudine R. Moreau", discipline: "physics", date: "2026-12-27", file: "a-physicist-in-green-cathedral-camp-jumonville.html" }
 ];

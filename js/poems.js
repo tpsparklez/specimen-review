@@ -111,5 +111,5 @@ const POEMS = [
     { no: 74, title: "Even the Good One", author: "Natalie Finander", discipline: "biology", date: "2026-12-27", file: "even-the-good-one.html" },
     { no: 75, title: "Explanation", author: "Natalie Finander", discipline: "neuroscience", date: "2026-12-27", file: "explanation.html" },
     { no: 76, title: "Touch of the Medieval Moon", author: "Natalie Finander", discipline: "astronomy", date: "2026-12-27", file: "touch-of-the-medieval-moon.html" },
-    { no: 77, title: "Guinea Pig", author: "Natalie Finander", discipline: "uncatalogued", date: "2026-12-27", file: "guinea-pig.html" }
+    { no: 77, title: "Guinea Pig", author: "Natalie Finander", discipline: "zoology", date: "2026-12-27", file: "guinea-pig.html" }
 ];

@@ -108,5 +108,6 @@ const POEMS = [
     { no: 71, title: "That Morning in the Orchard", author: "Liron Greif", discipline: "uncatalogued", date: "2026-12-27", file: "that-morning-in-the-orchard.html" },
     { no: 72, title: "The Violet Hour Again", author: "Liron Greif", discipline: "geology", date: "2026-12-27", file: "the-violet-hour-again.html" },
     { no: 73, title: "Acipenseridae", author: "Natalie Finander", discipline: "marine", date: "2026-12-27", file: "acipenseridae.html" },
-    { no: 74, title: "Even the Good One", author: "Natalie Finander", discipline: "biology", date: "2026-12-27", file: "even-the-good-one.html" }
+    { no: 74, title: "Even the Good One", author: "Natalie Finander", discipline: "biology", date: "2026-12-27", file: "even-the-good-one.html" },
+    { no: 75, title: "Explanation", author: "Natalie Finander", discipline: "neuroscience", date: "2026-12-27", file: "explanation.html" }
 ];

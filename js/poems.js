@@ -116,5 +116,6 @@ const POEMS = [
     { no: 79, title: "Siblings Pray to the _Cyclomedusa_", author: "Claudine R. Moreau", discipline: "medicine", date: "2026-12-27", file: "siblings-pray-to-the-cyclomedusa.html" },
     { no: 80, title: "At Strokkur, Geysir at Rest", author: "Claudine R. Moreau", discipline: "geology", date: "2026-12-27", file: "at-strokkur-geysir-at-rest.html" },
     { no: 81, title: "A Physicist in Green Cathedral Camp Jumonville", author: "Claudine R. Moreau", discipline: "physics", date: "2026-12-27", file: "a-physicist-in-green-cathedral-camp-jumonville.html" },
-    { no: 82, title: "Raw Cotton in My Hands", author: "Ibn-Umar Abbasparker", discipline: "agriculture", date: "2026-12-27", file: "raw-cotton-in-my-hands.html" }
+    { no: 82, title: "Raw Cotton in My Hands", author: "Ibn-Umar Abbasparker", discipline: "agriculture", date: "2026-12-27", file: "raw-cotton-in-my-hands.html" },
+    { no: 83, title: "Oceans", author: "KB Ballentine", discipline: "marine", date: "2026-12-27", file: "oceans.html" }
 ];

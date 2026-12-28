@@ -955,24 +955,31 @@ function addToDecisions_(values) {
     return true;
 }
 
-/** Once: fills the Bio column for pieces listed before the Decisions sheets had one. */
+/** Hourly: fills any empty Bio cell on the Decisions sheets from the Submissions Log. */
 function fillDecisionBios_(byNumber) {
     const props = PropertiesService.getScriptProperties();
-    if (props.getProperty("BIOS_FILLED")) return;
+    if (Date.now() - Number(props.getProperty("BIOS_SYNCED") || 0) < 60 * 60 * 1000) return;
     Object.keys(DISCIPLINES).forEach(garden => {
-        const sheet = decisionsSheet_(garden);
-        const cols = headerMap_(sheet);
-        if (!cols["Bio"] || sheet.getLastRow() < 2) return;
-        const count = sheet.getLastRow() - 1;
-        const numbers = sheet.getRange(2, cols["Number"], count).getValues();
-        const range = sheet.getRange(2, cols["Bio"], count);
-        const bios = range.getValues().map(([bio], i) => {
-            const sub = byNumber[String(numbers[i][0]).trim()];
-            return [bio || (sub ? sub.values["Bio"] || "" : "")];
-        });
-        range.setValues(bios);
+        try {
+            const sheet = decisionsSheet_(garden);
+            const cols = headerMap_(sheet);
+            if (!cols["Bio"] || sheet.getLastRow() < 2) return;
+            const count = sheet.getLastRow() - 1;
+            const numbers = sheet.getRange(2, cols["Number"], count).getValues();
+            const range = sheet.getRange(2, cols["Bio"], count);
+            const before = range.getValues();
+            let changed = false;
+            const bios = before.map(([bio], i) => {
+                if (String(bio).trim()) return [bio];
+                const sub = byNumber[String(numbers[i][0]).trim()];
+                const fresh = sub ? String(sub.values["Bio"] || "").trim() : "";
+                if (fresh) changed = true;
+                return [fresh];
+            });
+            if (changed) range.setValues(bios);
+        } catch (err) { console.error(`Couldn't fill bios for ${garden}: ${err}`); }
     });
-    props.setProperty("BIOS_FILLED", "yes");
+    props.setProperty("BIOS_SYNCED", String(Date.now()));
 }
 
 /**
@@ -1356,8 +1363,11 @@ function copyRecommendations_(byNumber, lastSync) {
     const today = new Date();
     const lines = {};   // number -> { steward: "Mollie: Accept with edits. Note: …" or "" }
 
+    // The first time the Submissions Log gets steward notes, read every Steward Sheet, not just changed ones.
+    const firstTime = !props.getProperty("STEWARD_NOTES_LOGGED");
+    if (firstTime) props.setProperty("STEWARD_NOTES_LOGGED", "yes");
     Object.keys(ids).forEach(email => {
-        try { if (DriveApp.getFileById(ids[email]).getLastUpdated() < lastSync) return; } catch (err) { return; }
+        try { if (!firstTime && DriveApp.getFileById(ids[email]).getLastUpdated() < lastSync) return; } catch (err) { return; }
         const sheet = stewardSheet_(email);
         const count = stewardNumbers_(sheet).length;
         if (!count) return;
@@ -1373,6 +1383,28 @@ function copyRecommendations_(byNumber, lastSync) {
             const said = [rec, suggested ? `suggests ${suggested}` : ""].filter(Boolean).join(", ");
             (lines[number] = lines[number] || {})[who] = said ? `${who}: ${said}${notes ? `. Note: ${notes}` : ""}` : "";
         });
+    });
+
+    // The same notes also go in the Submissions Log's "Steward notes" column, for Tess.
+    const log = getSheet_();
+    const logCol = logColumn_(log, "Steward notes");
+    const merge = (before, mine) => {
+        let kept = String(before || "").split("\n").filter(Boolean);
+        Object.keys(mine).forEach(who => {
+            kept = kept.filter(line => line.indexOf(who + ": ") !== 0);
+            if (mine[who]) kept.push(mine[who]);
+        });
+        return kept.join("\n");
+    };
+    Object.keys(lines).forEach(number => {
+        const sub = byNumber[number];
+        if (!sub) return;
+        try {
+            const logCell = log.getRange(sub.row, logCol);
+            const was = String(logCell.getValue() || "");
+            const now = merge(was, lines[number]);
+            if (now !== was) logCell.setValue(now);
+        } catch (err) { console.error(`Couldn't log steward notes for ${number}: ${err}`); }
     });
 
     Object.keys(lines).forEach(number => {
@@ -1958,6 +1990,18 @@ function getFolder_(name, key) {
     const folder = DriveApp.createFolder(name);
     props.setProperty(key, folder.getId());
     return folder;
+}
+
+/** The column with this header in a tab, added at the end (styled like the other headers) if it's missing. */
+function logColumn_(sheet, name) {
+    const cols = headerMap_(sheet);
+    if (cols[name]) return cols[name];
+    const col = sheet.getLastColumn() + 1;
+    sheet.getRange(1, col).setValue(name);
+    sheet.getRange(1, 1).copyFormatToRange(sheet, col, col, 1, 1);
+    sheet.setColumnWidth(col, 320);
+    sheet.getRange(2, col, Math.max(sheet.getMaxRows() - 1, 1)).setWrap(true).setVerticalAlignment("top");
+    return col;
 }
 
 /** { "Header name": column number } for the first row of a tab. */

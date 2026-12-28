@@ -103,5 +103,6 @@ const POEMS = [
     { no: 66, title: "Resiliency Index on the Behavior Assessment System for Children", author: "Preston Ham", discipline: "psychology", date: "2026-12-27", file: "resiliency-index-on-the-behavior-assessment-system-for-child.html" },
     { no: 67, title: "Autumn", author: "David Roger Normand", discipline: "ecology", date: "2026-12-27", file: "autumn.html" },
     { no: 68, title: "Mercury's Confession", author: "Hestia", discipline: "astronomy", date: "2026-12-27", file: "mercury-s-confession.html" },
-    { no: 69, title: "Astra inclinant, sed non obligant", author: "Marty Goodwin", discipline: "astrology", date: "2026-12-27", file: "astra-inclinant-sed-non-obligant.html" }
+    { no: 69, title: "Astra inclinant, sed non obligant", author: "Marty Goodwin", discipline: "astrology", date: "2026-12-27", file: "astra-inclinant-sed-non-obligant.html" },
+    { no: 70, title: "Great Mother Silk of Everything", author: "Tytti Heikkinen", discipline: "zoology", date: "2026-12-27", file: "great-mother-silk-of-everything.html" }
 ];

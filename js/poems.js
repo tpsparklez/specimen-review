@@ -105,5 +105,6 @@ const POEMS = [
     { no: 68, title: "Mercury's Confession", author: "Hestia", discipline: "astronomy", date: "2026-12-27", file: "mercury-s-confession.html" },
     { no: 69, title: "Astra inclinant, sed non obligant", author: "Marty Goodwin", discipline: "astrology", date: "2026-12-27", file: "astra-inclinant-sed-non-obligant.html" },
     { no: 70, title: "Great Mother Silk of Everything", author: "Tytti Heikkinen", discipline: "zoology", date: "2026-12-27", file: "great-mother-silk-of-everything.html" },
-    { no: 71, title: "That Morning in the Orchard", author: "Liron Greif", discipline: "uncatalogued", date: "2026-12-27", file: "that-morning-in-the-orchard.html" }
+    { no: 71, title: "That Morning in the Orchard", author: "Liron Greif", discipline: "uncatalogued", date: "2026-12-27", file: "that-morning-in-the-orchard.html" },
+    { no: 72, title: "The Violet Hour Again", author: "Liron Greif", discipline: "geology", date: "2026-12-27", file: "the-violet-hour-again.html" }
 ];

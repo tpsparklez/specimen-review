@@ -34,14 +34,18 @@ function formName(piece) {
     return "Poem";
 }
 
+// A title can mark italics with underscores, e.g. "Siblings Pray to the _Cyclomedusa_" (a genus name).
+const plainTitle = t => t.replace(/_([^_]+)_/g, "$1");
+const titleHTML = t => t.replace(/_([^_]+)_/g, "<em>$1</em>");
+
 // One herbarium-style label for one piece.
 function labelHTML(poem, art) {
     const strip = art ? `<img class="label-art" src="${ROOT}images/art/${art}" alt="" loading="lazy">` : "";
     return `
-        <li data-search="${(poem.title + " " + poem.author).toLowerCase()}">
+        <li data-search="${(plainTitle(poem.title) + " " + poem.author).toLowerCase()}">
             <a class="label${art ? " has-art" : ""}" href="${ROOT}${folder(poem)}${poem.file}">${strip}
                 <span class="label-no">${padNo(poem.no)}</span>
-                <span class="label-title">${poem.title}</span>
+                <span class="label-title">${titleHTML(poem.title)}</span>
                 <dl>
                     <dt>Form</dt><dd>${formName(poem)}</dd>
                     <dt>${isProse(poem) ? "Writer" : "Poet"}</dt><dd>${poem.author}</dd>
@@ -488,7 +492,7 @@ document.querySelectorAll('[data-feature-toggle]').forEach(function (button) {
             return;
         }
         var matches = LIVE.filter(function (p) {
-            return norm(p.title + ' ' + p.author + ' ' + disciplineName(p.discipline)).indexOf(q) !== -1;
+            return norm(plainTitle(p.title) + ' ' + p.author + ' ' + disciplineName(p.discipline)).indexOf(q) !== -1;
         }).sort(newestFirst);
         var lit = {};
         matches.forEach(function (p) { lit[p.discipline] = true; });

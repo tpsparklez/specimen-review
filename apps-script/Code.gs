@@ -1797,14 +1797,17 @@ function updateCatalog_(content, piece) {
 function buildPage_(p) {
     const isProse = !!p.form;
     const pageUrl = SITE + p.folder + p.file;
-    const description = `“${p.title}” by ${p.author}, published in The Specimen Review.`;
+    // A title can mark italics with underscores, e.g. "Siblings Pray to the _Cyclomedusa_".
+    const plainTitle = p.title.replace(/_([^_]+)_/g, "$1");
+    const titleHtml = esc_(p.title).replace(/_([^_]+)_/g, "<em>$1</em>");
+    const description = `“${plainTitle}” by ${p.author}, published in The Specimen Review.`;
     const back = p.discipline === "uncatalogued"
         ? (isProse ? "More uncatalogued work" : "More uncatalogued poems")
         : `More ${p.disciplineName} ${isProse ? "work" : "poems"}`;
     const ld = {
         "@context": "https://schema.org", "@type": "CreativeWork",
         "genre": isProse ? (p.form === "fiction" ? "Fiction" : "Nonfiction") : "Poetry",
-        "name": p.title, "author": { "@type": "Person", "name": p.author },
+        "name": plainTitle, "author": { "@type": "Person", "name": p.author },
         "datePublished": p.date, "url": pageUrl,
         "isPartOf": { "@type": "WebSite", "name": "The Specimen Review", "url": SITE }
     };
@@ -1833,9 +1836,9 @@ ${p.notes.map(n => `        <p>${n}</p>`).join("\n")}
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${esc_(p.title)} — The Specimen Review</title>
+    <title>${esc_(plainTitle)} — The Specimen Review</title>
     <meta name="description" content="${esc_(description)}">
-    <meta property="og:title" content="${esc_(p.title)} — The Specimen Review">
+    <meta property="og:title" content="${esc_(plainTitle)} — The Specimen Review">
     <meta property="og:description" content="${esc_(description)}">
     <meta property="og:image" content="https://thespecimenreview.org/images/tree.webp">
     <link rel="canonical" href="${pageUrl}">
@@ -1866,7 +1869,7 @@ ${p.notes.map(n => `        <p>${n}</p>`).join("\n")}
     <a class="back" href="../disciplines/${p.discipline}.html">${esc_(back)}</a>
 
     <article>
-        <h1>${esc_(p.title)}</h1>
+        <h1>${titleHtml}</h1>
         <p class="poem-byline">by ${esc_(p.author)}</p>
 
 ${body}

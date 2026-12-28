@@ -318,7 +318,7 @@ function layoutPoem(poem) {
     if (longest > 66) poem.closest(".poem-page")?.classList.add("wide-poem");
     // Shrink the type only for lines that can fit at a comfortable size;
     // longer lines just wrap with the hanging indent.
-    if (longest <= 90) {
+    if (longest <= 100) {
         poem.style.setProperty("--longest-line", longest);
         poem.classList.add("fit-lines");
     }

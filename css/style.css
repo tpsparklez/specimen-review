@@ -748,6 +748,16 @@ main.has-leaves > *:not(.leaf-fall) { position: relative; z-index: 1; }
 }
 .poem-col { margin: 0; white-space: pre-line; }
 
+/* A poem whose phrases sit at set places across the page (e.g. Explanation).
+   Phrases on the right stay flush right; the type shrinks so the widest line still fits. */
+.poem-spaced {
+    font-size: clamp(0.5rem, calc(100cqw / 67 / 0.6), var(--poem-max, 1.0625rem));
+    line-height: 2.3;
+}
+.ps-line { display: block; position: relative; height: 2.3em; }
+.ps-seg { position: absolute; top: 0; left: 0; white-space: pre; }
+.ps-seg.ps-right { left: auto; right: calc(var(--inset, 0) * 1ch); }
+
 .poem-text.fit-lines {
     font-size: clamp(0.8rem, calc(100cqw / var(--longest-line) / 0.61), var(--poem-max));
 }

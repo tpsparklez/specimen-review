@@ -693,6 +693,10 @@ function publishRow_(sheet, row, cols) {
 
     const pagePath = piece.folder + piece.file;
     const existing = githubGet_(pagePath, true);
+    // A poem whose layout was set by hand (columns, placed phrases, a picture beside it)
+    // keeps that layout when it's republished or moved to another garden.
+    const kept = existing && keptLayout_(existing.content);
+    if (kept) { piece.keptBody = kept.body; piece.keptClasses = kept.classes; }
     githubPut_(pagePath, buildPage_(piece), existing && existing.sha, `Publish ${title} by ${writer}`);
     githubPut_("js/poems.js", updated.content, catalog.sha, `Catalog: ${title}`);
 
@@ -1804,7 +1808,9 @@ function buildPage_(p) {
         "datePublished": p.date, "url": pageUrl,
         "isPartOf": { "@type": "WebSite", "name": "The Specimen Review", "url": SITE }
     };
-    const body = isProse
+    const body = p.keptBody
+        ? `<!-- layout set by hand -->${p.keptBody}<!-- end layout -->`
+        : isProse
         ? `<div class="prose-text">\n` +
           p.lines.filter(l => l.text.trim()).map(l => `            <p>${l.html.trim()}</p>`).join("\n") +
           `\n        </div>`
@@ -1856,7 +1862,7 @@ ${p.notes.map(n => `        <p>${n}</p>`).join("\n")}
     </nav>
 </header>
 
-<main id="main" class="poem-page${isProse ? " prose-page" : ""}">
+<main id="main" class="poem-page${isProse ? " prose-page" : ""}${p.keptClasses ? " " + p.keptClasses : ""}">
     <a class="back" href="../disciplines/${p.discipline}.html">${esc_(back)}</a>
 
     <article>
@@ -1888,6 +1894,18 @@ function githubToken_() {
     const token = PropertiesService.getScriptProperties().getProperty("GITHUB_TOKEN");
     if (!token) throw new Error("add your GITHUB_TOKEN in Project Settings > Script properties.");
     return token;
+}
+
+/**
+ * The hand-set part of a published page, if it has one: the poem between the
+ * "layout set by hand" markers, and the extra page classes that go with it (wide-poem, has-art).
+ */
+function keptLayout_(html) {
+    const m = html.match(/<!-- layout set by hand -->([\s\S]*?)<!-- end layout -->/);
+    if (!m) return null;
+    const main = html.match(/<main id="main" class="([^"]*)"/);
+    const classes = main ? main[1].split(/\s+/).filter(c => c && c !== "poem-page" && c !== "prose-page").join(" ") : "";
+    return { body: m[1], classes: classes };
 }
 
 function githubGet_(path, allowMissing) {

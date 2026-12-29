@@ -88,15 +88,18 @@ document.querySelectorAll('[data-list="latest"]').forEach(list => {
 // Who tends each garden, shown under its title. Editors first, then stewards.
 // Keep this in step with the masthead on about.html.
 const GARDENERS = {
+    agriculture:  { editors: ["Sid sibo"] },
+    archaeology:  { editors: ["Sid sibo"] },
     astronomy:    { editors: ["Eric Paul Shaffer"] },
     biology:      { editors: ["Alyssa Wang"] },
     botany:       { editors: ["Marelin Bermeo"] },
     compsci:      { editors: ["Eckart Schneider"] },
-    ecology:      { editors: ["Eric Paul Shaffer"] },
-    geology:      { editors: ["Isa Duckett"] },
+    ecology:      { editors: ["Eric Paul Shaffer"], stewards: ["Sid sibo"] },
+    geology:      { editors: ["Isa Duckett"], stewards: ["Iris J Delong"] },
     marine:       { editors: ["Patricia Pedraza-Nafziger"] },
     medicine:     { editors: ["Monica Sharma"], stewards: ["Mollie Sternberg", "Kamna Balhara"] },
-    physics:      { editors: ["Eric Paul Shaffer"] },
+    paleontology: { editors: ["Iris J Delong"] },
+    physics:      { editors: ["Eric Paul Shaffer"], stewards: ["Iris J Delong"] },
     psychology:   { editors: ["Patricia Pedraza-Nafziger"] },
     uncatalogued: { stewards: ["Eric Paul Shaffer", "Mollie Sternberg"] }
 };

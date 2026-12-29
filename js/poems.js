@@ -121,5 +121,6 @@ const POEMS = [
     { no: 84, title: "Spectroscopy of an Unnamed Star", author: "Robert Yosef", discipline: "astronomy", date: "2026-12-28", file: "spectroscopy-of-an-unnamed-star.html" },
     { no: 85, title: "Radiocarbon Calibration", author: "Robert Yosef", discipline: "archaeology", date: "2026-12-28", file: "radiocarbon-calibration.html" },
     { no: 86, title: "Phase Transition", author: "Robert Yosef", discipline: "physics", date: "2026-12-28", file: "phase-transition.html" },
-    { no: 87, title: "DNA", author: "Luchang Zhu", discipline: "biology", date: "2026-12-28", file: "dna.html" }
+    { no: 87, title: "DNA", author: "Luchang Zhu", discipline: "biology", date: "2026-12-28", file: "dna.html" },
+    { no: 88, title: "Curb Appeal", author: "Michael S. Rollain", discipline: "entomology", date: "2026-12-28", file: "curb-appeal.html" }
 ];

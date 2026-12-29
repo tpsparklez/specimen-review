@@ -22,6 +22,7 @@ const SHEET_NAME   = "Specimen Review Submissions Log";
 const MAX_BYTES    = 10 * 1024 * 1024; // 10 MB
 const SEND_CONFIRMATION_TO_POET = true;
 const DRAFT_ACCEPTANCE_EMAIL = true;      // the first time a piece is published, put an email to its writer in Gmail Drafts
+const DRAFT_DECLINE_EMAIL = true;         // when a submission's Status is Declined, put a kind note to its writer in Gmail Drafts (never sent for you)
 const TREE_IMAGE   = "https://thespecimenreview.org/images/tree-email.png";
 
 const GITHUB_REPO   = "tpsparklez/specimen-review";
@@ -807,6 +808,101 @@ https://thespecimenreview.org`, {
 }
 
 
+// ---------- Decline notes ----------
+//
+// When a submission's Status is set to Declined, a kind note to the writer goes into Gmail Drafts
+// within about 10 minutes (the syncDecisions timer). Nothing is ever sent for you: open Drafts,
+// read it over, and press Send. The "Decline email" column in your Log records which ones are
+// drafted, so each writer gets one note. Type anything (like "Sent myself") in that column to skip one.
+
+/** Run this from the editor to draft notes for every Declined submission right now. */
+function draftDeclines() {
+    const log = getSheet_();
+    const data = log.getDataRange().getValues();
+    const headers = data[0].map(String);
+    const byNumber = {};
+    for (let r = 1; r < data.length; r++) {
+        const values = {};
+        headers.forEach((h, i) => { values[h] = data[r][i]; });
+        const number = String(values["Number"]).trim();
+        if (number) byNumber[number] = { row: r + 1, values: values };
+    }
+    const made = draftNewDeclines_(log, byNumber);
+    Logger.log(`Drafted ${made} decline note${made === 1 ? "" : "s"}. They're waiting in Gmail Drafts.`);
+}
+
+/** Drafts a note for each Declined row whose "Decline email" cell is empty. Returns how many it drafted. */
+function draftNewDeclines_(log, byNumber) {
+    let col = null, made = 0;
+    Object.keys(byNumber).forEach(n => {
+        const sub = byNumber[n], v = sub.values;
+        if (String(v["Status"]).trim() !== "Declined") return;
+        if (String(v["Decline email"] || "").trim()) return;
+        col = col || logColumn_(log, "Decline email");
+        const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "MMM d, yyyy");
+        const drafted = draftDecline_(v);
+        log.getRange(sub.row, col).setValue(drafted ? `Drafted ${stamp}` : "No email address");
+        v["Decline email"] = "done";
+        if (drafted) made++;
+    });
+    return made;
+}
+
+/** The first name to greet a writer by, with ALL-CAPS names softened ("MARY ANN" -> "Mary"). */
+function greetingName_(name) {
+    let first = String(name || "").trim().split(/\s+/)[0] || "";
+    if (first.length > 2 && first === first.toUpperCase() && /[A-Z]/.test(first) && first.indexOf(".") < 0) {
+        first = first.charAt(0) + first.slice(1).toLowerCase();
+    }
+    return first || "friend";
+}
+
+/** Puts one kind decline note in Gmail Drafts. Returns true if it made the draft. */
+function draftDecline_(values) {
+    const email = String(values["Email"] || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return false;
+    const firstName = greetingName_(values["Name"]);
+    const titles = String(values["Titles"] || "").replace(/\s+/g, " ").trim();
+    const number = String(values["Number"] || "").trim();
+
+    const p1 = "Thank you so much for sending your work to The Specimen Review, and for your patience while our team read it. It means a great deal that you trusted us with your writing.";
+    const p2 = "We truly appreciated the chance to spend time with your work. After a lot of careful thought, we've decided not to plant it in our Garden this time. This is never an easy note to write, and it isn't a judgment of your talent or of the worth of your writing. So many of our choices come down to fit and to balancing each of our gardens, and we know your work will find a home where it belongs.";
+    const p3 = "We would genuinely love to read more from you, and we hope you'll send us something new whenever you're ready. Our gardens are always growing, and we read all year.";
+    const p4 = "Thank you again for sharing your work with us. We're cheering you on.";
+
+    GmailApp.createDraft(email, `Your submission to The Specimen Review${number ? ` (${number})` : ""}`,
+`Dear ${firstName},
+
+${p1}
+
+${titles ? `  ${titles}\n` : ""}${number ? `  Submission number: ${number}\n` : ""}
+${p2}
+
+${p3}
+
+${p4}
+
+With warmth,
+The Specimen Review
+https://thespecimenreview.org`, {
+        name: "The Specimen Review",
+        htmlBody: `
+<div>
+<p>Dear ${esc_(firstName)},</p>
+<p>${esc_(p1)}</p>
+<p style="margin-left:24px;">${titles ? esc_(titles) + "<br>" : ""}${number ? "Submission number: " + esc_(number) : ""}</p>
+<p>${esc_(p2)}</p>
+<p>${esc_(p3)}</p>
+<p>${esc_(p4)}</p>
+<p>With warmth,<br>The Specimen Review<br>
+<a href="https://thespecimenreview.org">thespecimenreview.org</a></p>
+<p><a href="https://thespecimenreview.org"><img src="${TREE_IMAGE}" width="60" alt="The Specimen Review tree" style="border:0;width:60px;height:auto;"></a></p>
+</div>`
+    });
+    return true;
+}
+
+
 // ---------- Garden folders ----------
 //
 // Gardens/Astronomy/Astronomy Inbox   new work, and anything still being read
@@ -1525,6 +1621,9 @@ function syncDecisions() {
         const number = String(values["Number"]).trim();
         if (number) byNumber[number] = { row: r + 1, values: values };
     }
+
+    // Declined submissions: a kind note to each writer, waiting in Gmail Drafts.
+    try { if (DRAFT_DECLINE_EMAIL) draftNewDeclines_(log, byNumber); } catch (err) { console.error(err); }
 
     // 1. List each piece still being read in its garden (only when it's new there, so this stays quick).
     const check = {}, arrived = {}, placed = [];

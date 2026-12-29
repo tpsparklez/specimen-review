@@ -110,7 +110,7 @@ document.querySelectorAll(".bed-hero[data-bed]").forEach(hero => {
     const parts = [group(people.editors, "Garden Editor"), group(people.stewards, "Garden Steward")].filter(Boolean);
     const line = document.createElement("p");
     line.className = "bed-tended";
-    line.innerHTML = "Tended by " + parts.join(" and ");
+    line.innerHTML = "Tended by " + parts.join(", with ");
     hero.appendChild(line);
 });
 

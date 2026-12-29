@@ -93,8 +93,9 @@ const GARDENERS = {
     botany:       { editors: ["Marelin Bermeo"] },
     compsci:      { editors: ["Eckart Schneider"] },
     ecology:      { editors: ["Eric Paul Shaffer"] },
+    geology:      { editors: ["Isa Duckett"] },
     marine:       { editors: ["Patricia Pedraza-Nafziger"] },
-    medicine:     { editors: ["Monica Sharma"], stewards: ["Mollie Sternberg"] },
+    medicine:     { editors: ["Monica Sharma"], stewards: ["Mollie Sternberg", "Kamna Balhara"] },
     physics:      { editors: ["Eric Paul Shaffer"] },
     psychology:   { editors: ["Patricia Pedraza-Nafziger"] },
     uncatalogued: { stewards: ["Eric Paul Shaffer", "Mollie Sternberg"] }

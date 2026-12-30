@@ -71,6 +71,12 @@ const STEWARD_HEADER_ROW = 7;   // the table's header row; the tracker's counts 
 const STEWARD_COLORS = { header: "#9B4F72", navy: "#2F4B7C", card: "#F3F6FB", line: "#D6DEEB", band: "#F7F8FC" };
 
 const NEWSLETTER_COLUMNS = ["Signed up", "Email", "Status", "Last sent"];
+
+// Print preorders (Issue I). Each order from the Issues page lands in the "Preorders" tab.
+// Add contributors' complimentary copies there by hand, with Type "Contributor" and Paid "Complimentary".
+const PREORDER_PRICE = 20;   // dollars per copy, US shipping included
+const PREORDER_COLUMNS = ["Received", "Order", "Type", "Name", "Email", "Copies", "Total", "Address", "Address line 2",
+                          "City", "State", "ZIP", "Country", "Paid", "Shipped", "Tracking", "Notes"];
 const NOTIFY_GARDENERS = true;
 const FIELD_NOTES_NAME = "Field Notes";   // a folder of shortcuts to every prose piece, for the Field Notes Editor            // email a garden's editors when a new piece arrives there
 const EMAILS_KEPT_FOR_SUBMISSIONS = 20;  // daily emails held back so submissions always get through
@@ -136,6 +142,7 @@ function doPost(e) {
 
         if (data.type === "newsletter") return json_(addToNewsletter_(clean_(data.email, 200)));
         if (data.type === "unsubscribe") return json_(unsubscribe_(clean_(data.email, 200), clean_(data.token, 100)));
+        if (data.type === "preorder") return json_(addPreorder_(data));
 
         // The form tags prose titles like "[Fiction] My Story"; split that back apart.
         let titles = clean_(data.titles, 500);
@@ -247,6 +254,99 @@ function addToNewsletter_(email) {
     } finally {
         lock.releaseLock();
     }
+}
+
+// ---------- Print preorders ----------
+
+/** Saves a preorder from the Issues page to the Preorders tab and emails the editors. */
+function addPreorder_(data) {
+    const order = {
+        name: clean_(data.name, 200), email: clean_(data.email, 200),
+        address: clean_(data.address, 200), address2: clean_(data.address2, 200),
+        city: clean_(data.city, 100), state: clean_(data.state, 50), zip: clean_(data.zip, 20),
+        notes: clean_(data.notes, 500),
+        copies: Math.min(Math.max(parseInt(data.copies, 10) || 1, 1), 10)
+    };
+    if (!order.name || !order.address || !order.city || !order.state || !order.zip) {
+        return { ok: false, error: "Some required fields are empty." };
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(order.email)) return { ok: false, error: "The email address isn't valid." };
+    if (!/^\d{5}(-\d{4})?$/.test(order.zip)) return { ok: false, error: "The ZIP code should be 5 digits." };
+    const total = order.copies * PREORDER_PRICE;
+
+    const lock = LockService.getScriptLock();
+    lock.waitLock(30000);
+    let number;
+    try {
+        const sheet = preordersTab_(getSheet_().getParent());
+        number = nextPreorderNumber_(sheet);
+        appendByHeader_(sheet, {
+            "Received": new Date(), "Order": number, "Type": "Preorder", "Name": order.name, "Email": order.email,
+            "Copies": order.copies, "Total": total, "Address": order.address, "Address line 2": order.address2,
+            "City": order.city, "State": order.state, "ZIP": "'" + order.zip, "Country": "United States",
+            "Paid": "Not yet", "Notes": order.notes
+        });
+    } finally {
+        lock.releaseLock();
+    }
+
+    try {
+        MailApp.sendEmail({
+            to: EDITOR_EMAIL,
+            replyTo: order.email,
+            name: "Specimen Review Preorders",
+            subject: `New preorder ${number}: ${order.name} (${order.copies} ${order.copies === 1 ? "copy" : "copies"}, $${total})`,
+            htmlBody: `
+                <div style="font-family: Courier New, monospace; font-size: 14px; color: #1E2620;">
+                    <p><strong>${esc_(number)}</strong>: ${order.copies} ${order.copies === 1 ? "copy" : "copies"} of Issue I, $${total}.</p>
+                    <p>${esc_(order.name)}<br>${esc_(order.address)}${order.address2 ? "<br>" + esc_(order.address2) : ""}<br>
+                       ${esc_(order.city)}, ${esc_(order.state)} ${esc_(order.zip)}</p>
+                    <p>${esc_(order.email)}${order.notes ? "<br>Note: " + esc_(order.notes) : ""}</p>
+                    <p>It's in the Preorders tab. Mark it Paid once the PayPal payment arrives.</p>
+                </div>`
+        });
+    } catch (err) { console.error(err); }   // the order is saved either way
+
+    return { ok: true, order: number, total: total };
+}
+
+/** Run once from the function dropdown to make the Preorders tab now, before the first order arrives. */
+function setUpPreorders() {
+    preordersTab_(getSheet_().getParent());
+}
+
+/** P-001, P-002, ... one more than the highest order number so far. */
+function nextPreorderNumber_(sheet) {
+    const col = headerMap_(sheet)["Order"];
+    let highest = 0;
+    if (sheet.getLastRow() > 1) {
+        sheet.getRange(2, col, sheet.getLastRow() - 1, 1).getValues().forEach(r => {
+            const m = String(r[0]).match(/^P-(\d+)$/);
+            if (m) highest = Math.max(highest, Number(m[1]));
+        });
+    }
+    return "P-" + String(highest + 1).padStart(3, "0");
+}
+
+function preordersTab_(spreadsheet) {
+    let sheet = spreadsheet.getSheetByName("Preorders");
+    if (!sheet) {
+        sheet = spreadsheet.insertSheet("Preorders");
+        sheet.getRange(1, 1, 1, PREORDER_COLUMNS.length).setValues([PREORDER_COLUMNS]);
+        styleHeader_(sheet, PREORDER_COLUMNS.length);
+        const rows = sheet.getMaxRows() - 1;
+        const col = name => PREORDER_COLUMNS.indexOf(name) + 1;
+        sheet.getRange(2, col("Received"), rows).setNumberFormat("mmm d, yyyy");
+        sheet.getRange(2, col("Shipped"), rows).setNumberFormat("mmm d, yyyy");
+        sheet.getRange(2, col("Total"), rows).setNumberFormat("$#,##0");
+        dropdown_(sheet.getRange(2, col("Type"), rows), ["Preorder", "Contributor", "Gift"]);
+        dropdown_(sheet.getRange(2, col("Paid"), rows), ["Not yet", "Paid", "Complimentary", "Refunded"]);
+        [["Received", 110], ["Order", 70], ["Type", 100], ["Name", 170], ["Email", 210], ["Copies", 60], ["Total", 60],
+         ["Address", 200], ["Address line 2", 130], ["City", 120], ["State", 55], ["ZIP", 65], ["Country", 110],
+         ["Paid", 110], ["Shipped", 100], ["Tracking", 150], ["Notes", 240]]
+            .forEach(([name, width]) => sheet.setColumnWidth(col(name), width));
+    }
+    return sheet;
 }
 
 function newsletterTab_(spreadsheet) {

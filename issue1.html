@@ -35,7 +35,7 @@
     <div class="issues-layout">
     <div>
     <h1>Issues</h1>
-    <p class="lede">Issue I of <em>The Specimen Review</em> publishes in late January 2027.</p>
+    <p class="lede">Issue I of <em>The Specimen Review</em> publishes online in late January 2027, and in print in early February.</p>
 
     <a class="callout has-art" href="submit.html">
         <img class="callout-art" src="images/art/mcchesney-river-blue.webp" alt="" width="1384" height="1003">
@@ -43,6 +43,73 @@
         <span>Send poems or short prose by January 10, 2027 to be considered for our first issue.</span>
         <span class="callout-credit">Art: Susan McChesney, <em>River Blue</em></span>
     </a>
+
+    <section class="preorder" aria-labelledby="preorder-title">
+        <h2 id="preorder-title">Preorder the print edition</h2>
+        <p>Issue I will be a full-color, perfect-bound book with Susan McChesney's pressed flowers throughout.
+            Copies are mailed in early February 2027.</p>
+        <p class="preorder-price">$20 a copy, including US shipping</p>
+        <p class="preorder-note">Every contributor to Issue I receives a complimentary copy, so there's no need to order your own.</p>
+
+        <form class="form preorder-form" id="preorder-form" novalidate>
+            <div class="field">
+                <label for="po-name">Name</label>
+                <input type="text" id="po-name" name="name" autocomplete="name" required>
+            </div>
+            <div class="field">
+                <label for="po-email">Email</label>
+                <span class="hint" id="po-email-hint">We'll write here if anything about your order changes.</span>
+                <input type="email" id="po-email" name="email" autocomplete="email" required aria-describedby="po-email-hint">
+            </div>
+            <div class="field">
+                <label for="po-copies">Copies</label>
+                <select id="po-copies" name="copies">
+                    <option value="1">1 copy ($20)</option>
+                    <option value="2">2 copies ($40)</option>
+                    <option value="3">3 copies ($60)</option>
+                    <option value="4">4 copies ($80)</option>
+                    <option value="5">5 copies ($100)</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="po-address">Street address</label>
+                <input type="text" id="po-address" name="address" autocomplete="address-line1" required>
+            </div>
+            <div class="field">
+                <label for="po-address2">Apartment, suite, etc. <span class="optional">(optional)</span></label>
+                <input type="text" id="po-address2" name="address2" autocomplete="address-line2">
+            </div>
+            <div class="preorder-row">
+                <div class="field">
+                    <label for="po-city">City</label>
+                    <input type="text" id="po-city" name="city" autocomplete="address-level2" required>
+                </div>
+                <div class="field">
+                    <label for="po-state">State</label>
+                    <input type="text" id="po-state" name="state" autocomplete="address-level1" maxlength="20" required>
+                </div>
+                <div class="field">
+                    <label for="po-zip">ZIP</label>
+                    <input type="text" id="po-zip" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10" required>
+                </div>
+            </div>
+            <div class="field">
+                <label for="po-notes">Note <span class="optional">(optional)</span></label>
+                <input type="text" id="po-notes" name="notes" maxlength="300">
+            </div>
+            <div class="honeypot" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+            <button class="button" type="submit">Place my preorder</button>
+            <p class="form-status" id="preorder-status" role="status" aria-live="polite"></p>
+            <p class="preorder-small">We ship within the US for now. Outside the US? Email
+                <a href="mailto:thespecimenreview@gmail.com">thespecimenreview@gmail.com</a> and we'll work out shipping with you.</p>
+        </form>
+
+        <div class="preorder-receipt" id="preorder-receipt" hidden tabindex="-1">
+            <h3>Thank you! Your order number is <span id="po-number"></span>.</h3>
+            <p id="po-pay-text"></p>
+            <p><a class="button" id="po-pay" href="#" target="_blank" rel="noopener" hidden>Pay with PayPal</a></p>
+        </div>
+    </section>
 
     <form class="newsletter" novalidate>
         <label class="newsletter-label" for="newsletter-email">Want Issue I in your inbox the day it comes out?</label>
@@ -78,5 +145,6 @@
 <script src="js/site.js"></script>
 <script src="js/config.js"></script>
 <script src="js/newsletter.js"></script>
+<script src="js/preorder.js"></script>
 </body>
 </html>

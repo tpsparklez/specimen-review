@@ -1485,3 +1485,67 @@ body[data-bed] .prose-heading { color: var(--bed-ink); }
 .preorder-receipt h3 { margin-top: 1rem; }
 .preorder-receipt h3 span { font-family: var(--mono); color: var(--moss); }
 @media (max-width: 600px) { .preorder-row { grid-template-columns: 1fr; } .preorder { padding: 1.25rem; } }
+
+/* ---------- Homepage preorder card ---------- */
+.preorder-card {
+    position: relative;
+    display: flex;
+    gap: 1.2rem;
+    align-items: center;
+    max-width: 34rem;
+    margin: -0.5rem 0 2rem;
+    padding: 1rem 1.2rem 1rem 1rem;
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    box-shadow: 3px 3px 0 var(--rule);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.95rem;
+}
+.preorder-card::after {   /* a pressed leaf tucked into the corner */
+    content: "";
+    position: absolute;
+    right: -14px;
+    top: -18px;
+    width: 46px;
+    height: 46px;
+    background: url(../images/leaf2-sm.webp) center / contain no-repeat;
+    transform: rotate(32deg);
+    pointer-events: none;
+}
+.preorder-card:hover { color: var(--ink); border-color: var(--moss); box-shadow: 3px 3px 0 var(--moss); }
+.preorder-card-book {
+    flex: 0 0 auto;
+    width: 5.6rem;
+    box-shadow: 1px 1px 0 #d8cfb8, 3px 3px 0 #f6f2e6, 4px 4px 0 #d8cfb8, 0 8px 16px rgba(30, 38, 32, 0.25);
+    transition: transform 0.25s ease;
+}
+.preorder-card-book img { display: block; width: 100%; height: auto; }
+.preorder-card:hover .preorder-card-book { transform: translateY(-3px); }
+.preorder-card-text { display: block; }
+.preorder-card-tag {
+    display: inline-block;
+    margin-bottom: 0.35rem;
+    padding: 0.05rem 0.5rem;
+    background: #f1e6c8;
+    border: 1px dashed #b08d4c;
+    font-size: 0.72rem;
+    color: #6b5326;
+    transform: rotate(-2deg);
+}
+.preorder-card-title {
+    display: block;
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    color: var(--moss);
+    margin-bottom: 0.2rem;
+}
+.preorder-card-link {
+    display: inline-block;
+    margin-top: 0.5rem;
+    color: var(--moss);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) { .preorder-card-book { transition: none; } .preorder-card:hover .preorder-card-book { transform: none; } }
+@media (max-width: 480px) { .preorder-card-book { width: 4.4rem; } .preorder-card { gap: 0.9rem; } }

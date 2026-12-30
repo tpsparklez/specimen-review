@@ -124,5 +124,6 @@ const POEMS = [
     { no: 87, title: "DNA", author: "Luchang Zhu", discipline: "biology", date: "2026-12-28", file: "dna.html" },
     { no: 88, title: "Curb Appeal", author: "Michael S. Rollain", discipline: "entomology", date: "2026-12-28", file: "curb-appeal.html" },
     { no: 89, title: "Radiated Tortoise", author: "Michael S. Rollain", discipline: "zoology", date: "2026-12-28", file: "radiated-tortoise.html" },
-    { no: 90, title: "A Zoom Meeting with Myself from a Parallel Reality", author: "Kaitz Brebner", discipline: "psychology", date: "2026-12-29", file: "a-zoom-meeting-with-myself-from-a-parallel-reality.html", form: "nonfiction" }
+    { no: 90, title: "A Zoom Meeting with Myself from a Parallel Reality", author: "Kaitz Brebner", discipline: "psychology", date: "2026-12-29", file: "a-zoom-meeting-with-myself-from-a-parallel-reality.html", form: "nonfiction" },
+    { no: 91, title: "Cemetery tree", author: "David Roger Normand", discipline: "ecology", date: "2026-12-30", file: "cemetery-tree.html" }
 ];

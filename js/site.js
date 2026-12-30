@@ -90,17 +90,17 @@ document.querySelectorAll('[data-list="latest"]').forEach(list => {
 const GARDENERS = {
     agriculture:  { editors: ["Sid sibo"] },
     archaeology:  { editors: ["Sid sibo"] },
-    astronomy:    { editors: ["Eric Paul Shaffer"] },
+    astronomy:    { editors: ["Eric Paul Shaffer"], stewards: ["Lkhamaa Sanjaadorj"] },
     biology:      { editors: ["Alyssa Wang"] },
     botany:       { editors: ["Marelin Bermeo"] },
     compsci:      { editors: ["Eckart Schneider"] },
     ecology:      { editors: ["Eric Paul Shaffer"], stewards: ["Sid sibo"] },
     geology:      { editors: ["Isa Duckett"], stewards: ["Iris J Delong"] },
-    marine:       { editors: ["Patricia Pedraza-Nafziger"] },
+    marine:       { editors: ["Patricia Pedraza-Nafziger"], stewards: ["Rebecca Johnson Bista"] },
     medicine:     { editors: ["Monica Sharma"], stewards: ["Mollie Sternberg", "Kamna Balhara"] },
     paleontology: { editors: ["Iris J Delong"] },
     physics:      { editors: ["Eric Paul Shaffer"], stewards: ["Iris J Delong"] },
-    psychology:   { editors: ["Patricia Pedraza-Nafziger"] },
+    psychology:   { editors: ["Patricia Pedraza-Nafziger"], stewards: ["Rebecca Johnson Bista"] },
     uncatalogued: { stewards: ["Eric Paul Shaffer", "Mollie Sternberg"] }
 };
 

@@ -49,7 +49,8 @@ if (preorderForm) {
             const payText = document.getElementById("po-pay-text");
             const payButton = document.getElementById("po-pay");
             if (PREORDER_PAY_URL) {
-                payText.textContent = `To finish, pay $${result.total} with PayPal. Please add your order number, ${result.order}, in the PayPal note so we can match your payment.`;
+                const copies = Number(order.copies);
+                payText.textContent = `To finish, pay with PayPal: choose ${copies} ${copies === 1 ? "copy" : "copies"} ($${result.total}), and add your order number, ${result.order}, in the order-number box so we can match your payment.`;
                 payButton.href = PREORDER_PAY_URL;
                 payButton.hidden = false;
             } else {

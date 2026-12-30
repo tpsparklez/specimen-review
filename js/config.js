@@ -10,4 +10,4 @@ const INBOX_URL = "https://script.google.com/macros/s/AKfycbzZxNsUEwpZfs6ePmgFg_
   Make a PayPal payment link for $20 (or one that lets the buyer choose a quantity) and paste it here.
   While this is empty, readers are told we'll email them a payment link.
 */
-const PREORDER_PAY_URL = "";
+const PREORDER_PAY_URL = "https://www.paypal.com/ncp/payment/6FVG55Y3GA7FQ";

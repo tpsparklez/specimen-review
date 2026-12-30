@@ -122,12 +122,20 @@ function readAsBase64(file) {
     });
 }
 
+// "A newsletter or group: Baltimore Mineral Society", or just one of the two.
+function heardAbout() {
+    const choice = form.heard.value;
+    const detail = form.heardDetail.value.trim();
+    return [choice, detail].filter(Boolean).join(": ");
+}
+
 function mailtoFallback() {
     const subject = encodeURIComponent(`Submission: ${taggedTitles()} (${form.discipline.value})`);
     const body = encodeURIComponent(
         `Name: ${form.name.value}\nDiscipline: ${form.discipline.value}\n` +
         `Titles: ${taggedTitles()}\nSimultaneous: ${form.simultaneous.checked ? "yes" : "no"}\n` +
-        `OK to share on Instagram: ${form.instagram.checked ? "yes" : "no"}\n\n` +
+        `OK to share on Instagram: ${form.instagram.checked ? "yes" : "no"}\n` +
+        `Heard about us: ${heardAbout() || "(not given)"}\n\n` +
         `Bio: ${bio.value}\n\n(My manuscript is attached.)`);
     return `mailto:${EDITOR_EMAIL}?subject=${subject}&body=${body}`;
 }
@@ -162,6 +170,7 @@ form.addEventListener("submit", async event => {
             discipline: form.discipline.value,
             simultaneous: form.simultaneous.checked,
             instagram: form.instagram.checked,
+            heard: heardAbout(),
             website: form.website.value,           // spam trap
             file: { name: file.name, type: file.type || "application/octet-stream", data: await readAsBase64(file) }
         };

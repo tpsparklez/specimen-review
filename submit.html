@@ -105,6 +105,29 @@
                         <textarea id="bio" name="bio" rows="4" aria-describedby="bio-hint bio-count"></textarea>
                         <span class="word-count" id="bio-count" aria-live="polite">0 / 50 words</span>
                     </div>
+
+                    <div class="field">
+                        <label for="heard">How did you hear about us? <span class="optional">(optional)</span></label>
+                        <select id="heard" name="heard">
+                            <option value="">Choose one</option>
+                            <option value="Poets &amp; Writers">Poets &amp; Writers</option>
+                            <option value="Chill Subs">Chill Subs</option>
+                            <option value="Duotrope">Duotrope</option>
+                            <option value="The Submission Grinder">The Submission Grinder</option>
+                            <option value="Instagram">Instagram</option>
+                            <option value="A newsletter or group">A newsletter or group</option>
+                            <option value="A friend or colleague">A friend or colleague</option>
+                            <option value="Another journal">Another journal</option>
+                            <option value="Search engine">Search engine</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="heard-detail">Tell us more <span class="optional">(optional)</span></label>
+                        <span class="hint" id="heard-detail-hint">Which group, journal or friend? We'd love to thank them.</span>
+                        <input type="text" id="heard-detail" name="heardDetail" maxlength="200" aria-describedby="heard-detail-hint">
+                    </div>
                 </fieldset>
 
                 <fieldset>

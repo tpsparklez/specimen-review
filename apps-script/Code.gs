@@ -149,6 +149,7 @@ function doPost(e) {
         const bio = clean_(data.bio, 1000);
         const simultaneous = data.simultaneous ? "Yes" : "No";
         const instagram = data.instagram ? "Yes" : "No";
+        const heard = clean_(data.heard, 250);
 
         if (!name || !titles || !discipline) throw new Error("Some required fields are empty.");
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("The email address isn't valid.");
@@ -164,6 +165,7 @@ function doPost(e) {
         let id, fileUrl, blob;
         try {
             const sheet = getSheet_();
+            logColumn_(sheet, "Heard about us");   // adds the column the first time
             id = nextSubmissionNumber_(sheet);
 
             const extension = data.file.name.split(".").pop().toLowerCase();
@@ -178,7 +180,8 @@ function doPost(e) {
             appendByHeader_(sheet, {
                 "Received": new Date(), "Number": id, "Status": "New", "Name": name, "Email": email,
                 "Form": form, "Discipline": discipline, "Titles": titles, "Bio": bio,
-                "Simultaneous": simultaneous, "File": fileUrl, "Notes": "", "Instagram OK": instagram
+                "Simultaneous": simultaneous, "File": fileUrl, "Notes": "", "Instagram OK": instagram,
+                "Heard about us": heard
             });
         } finally {
             lock.releaseLock();
@@ -190,7 +193,7 @@ function doPost(e) {
         try { listed = addToDecisions_(piece); }
         catch (err) { console.error(err); }   // the 10-minute sync will add it instead
 
-        sendEditorEmail_(id, name, email, form, discipline, titles, bio, simultaneous, fileUrl, blob, instagram);
+        sendEditorEmail_(id, name, email, form, discipline, titles, bio, simultaneous, fileUrl, blob, instagram, heard);
         if (SEND_CONFIRMATION_TO_POET) sendConfirmation_(email, name, titles, discipline, id);
         if (listed) {
             try { notifyGardeners_(discipline, [piece]); } catch (err) { console.error(err); }
@@ -413,7 +416,7 @@ function unsubscribe_(email, token) {
 
 // ---------- Emails ----------
 
-function sendEditorEmail_(id, name, email, form, discipline, titles, bio, simultaneous, fileUrl, blob, instagram) {
+function sendEditorEmail_(id, name, email, form, discipline, titles, bio, simultaneous, fileUrl, blob, instagram, heard) {
     MailApp.sendEmail({
         to: EDITOR_EMAIL,
         replyTo: email,
@@ -430,6 +433,7 @@ function sendEditorEmail_(id, name, email, form, discipline, titles, bio, simult
                     <tr><td><em>Titles</em></td><td>${esc_(titles)}</td></tr>
                     <tr><td><em>Simultaneous</em></td><td>${simultaneous}</td></tr>
                     <tr><td><em>Instagram OK</em></td><td>${instagram}</td></tr>
+                    <tr><td><em>Heard about us</em></td><td>${esc_(heard) || "(not given)"}</td></tr>
                     <tr><td valign="top"><em>Bio</em></td><td>${esc_(bio) || "(none)"}</td></tr>
                 </table>
                 <p>The manuscript is attached and saved in Drive: <a href="${fileUrl}">open file</a>.</p>

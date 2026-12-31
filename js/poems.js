@@ -125,5 +125,6 @@ const POEMS = [
     { no: 88, title: "Curb Appeal", author: "Michael S. Rollain", discipline: "entomology", date: "2026-12-28", file: "curb-appeal.html" },
     { no: 89, title: "Radiated Tortoise", author: "Michael S. Rollain", discipline: "zoology", date: "2026-12-28", file: "radiated-tortoise.html" },
     { no: 90, title: "A Zoom Meeting with Myself from a Parallel Reality", author: "Kaitz Brebner", discipline: "psychology", date: "2026-12-29", file: "a-zoom-meeting-with-myself-from-a-parallel-reality.html", form: "nonfiction" },
-    { no: 91, title: "Cemetery Tree", author: "David Roger Normand", discipline: "ecology", date: "2026-12-30", file: "cemetery-tree.html" }
+    { no: 91, title: "Cemetery Tree", author: "David Roger Normand", discipline: "ecology", date: "2026-12-30", file: "cemetery-tree.html" },
+    { no: 92, title: "Lionfish at the Acquario di Livorno", author: "Eric Brown", discipline: "marine", date: "2026-12-30", file: "lionfish-at-the-acquario-di-livorno.html" }
 ];

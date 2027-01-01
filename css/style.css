@@ -1120,7 +1120,7 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
 /* About: the masthead card is pasted onto the corner of Exuberance, like a label on a sheet */
 .masthead-sheet {
     display: grid;
-    grid-template-columns: minmax(0, 36rem) minmax(0, 20rem);
+    grid-template-columns: minmax(0, 36rem) minmax(0, 32rem);
     align-items: end;
 }
 .masthead-sheet .masthead-card {
@@ -1313,7 +1313,7 @@ body:has([data-list="fieldnotes"]) .site-header { border-bottom-color: var(--rul
     .issues-plate { max-width: 24rem; margin: 0 auto 1rem; }
     .masthead-sheet { grid-template-columns: 1fr; }
     .masthead-sheet .masthead-card { margin: 0; }
-    .masthead-plate { max-width: 18rem; margin: 2.5rem auto 0; }
+    .masthead-plate { max-width: 28rem; margin: 2.5rem auto 0; }
     .band-grid { width: auto; grid-template-columns: minmax(0, 1fr); }
     .band-art { max-width: 28rem; }
     .spread { display: block; }

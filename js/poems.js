@@ -127,5 +127,6 @@ const POEMS = [
     { no: 90, title: "A Zoom Meeting with Myself from a Parallel Reality", author: "Kaitz Brebner", discipline: "psychology", date: "2026-12-29", file: "a-zoom-meeting-with-myself-from-a-parallel-reality.html", form: "nonfiction" },
     { no: 91, title: "Cemetery Tree", author: "David Roger Normand", discipline: "ecology", date: "2026-12-30", file: "cemetery-tree.html" },
     { no: 92, title: "Lionfish at the Acquario di Livorno", author: "Eric Brown", discipline: "marine", date: "2026-12-30", file: "lionfish-at-the-acquario-di-livorno.html" },
-    { no: 93, title: "Dream of the Leopard Seal", author: "Eric Brown", discipline: "marine", date: "2026-12-30", file: "dream-of-the-leopard-seal-with-a-line-from-milton.html" }
+    { no: 93, title: "Dream of the Leopard Seal", author: "Eric Brown", discipline: "marine", date: "2026-12-30", file: "dream-of-the-leopard-seal-with-a-line-from-milton.html" },
+    { no: 94, title: "Lionfish at the Acquario di Livorno", author: "Eric Brown", discipline: "marine", date: "2027-01-01", file: "lionfish-at-the-acquario-di-livorno-2.html" }
 ];

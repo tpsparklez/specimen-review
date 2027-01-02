@@ -129,5 +129,6 @@ const POEMS = [
     { no: 92, title: "Lionfish at the Acquario di Livorno", author: "Eric Brown", discipline: "marine", date: "2026-12-30", file: "lionfish-at-the-acquario-di-livorno.html" },
     { no: 93, title: "Dream of the Leopard Seal", author: "Eric Brown", discipline: "marine", date: "2026-12-30", file: "dream-of-the-leopard-seal-with-a-line-from-milton.html" },
     { no: 94, title: "Lionfish at the Acquario di Livorno", author: "Eric Brown", discipline: "marine", date: "2027-01-01", file: "lionfish-at-the-acquario-di-livorno-2.html" },
-    { no: 95, title: "INNERVATION", author: "Marissa M. Zhu", discipline: "medicine", date: "2027-01-02", file: "innervation.html" }
+    { no: 95, title: "INNERVATION", author: "Marissa M. Zhu", discipline: "medicine", date: "2027-01-02", file: "innervation.html" },
+    { no: 96, title: "Daylily", author: "Joseph M. Recchia", discipline: "botany", date: "2027-01-02", file: "daylily.html" }
 ];

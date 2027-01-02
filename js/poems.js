@@ -131,5 +131,6 @@ const POEMS = [
     { no: 94, title: "Lionfish at the Acquario di Livorno", author: "Eric Brown", discipline: "marine", date: "2027-01-01", file: "lionfish-at-the-acquario-di-livorno-2.html" },
     { no: 95, title: "INNERVATION", author: "Marissa M. Zhu", discipline: "medicine", date: "2027-01-02", file: "innervation.html" },
     { no: 96, title: "Daylily", author: "Joseph M. Recchia", discipline: "botany", date: "2027-01-02", file: "daylily.html" },
-    { no: 97, title: "Living Lava Land", author: "Patrick ten Brink", discipline: "ecology", date: "2027-01-02", file: "living-lava-land.html" }
+    { no: 97, title: "Living Lava Land", author: "Patrick ten Brink", discipline: "ecology", date: "2027-01-02", file: "living-lava-land.html" },
+    { no: 98, title: "Racing Sandpipers", author: "Patrick ten Brink", discipline: "ecology", date: "2027-01-02", file: "racing-sandpipers.html" }
 ];
